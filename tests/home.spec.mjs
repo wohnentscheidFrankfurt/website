@@ -473,7 +473,9 @@ test.describe("English start page", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Wohnentscheid Frankfurt" })).toHaveCount(1);
   });
 
-  test("the flyer is the English one and links to the English event", async ({ page }) => {
+  // Skipped on 30.11.2026 as a workaround: the Get Together of 28.11. is over and no next event is entered yet.
+  // Re-enable with the next event.
+  test.skip("the flyer is the English one and links to the English event", async ({ page }) => {
     await page.goto("/en/");
     await expect(next(page).getByRole("heading", { name: "Next event", exact: true })).toHaveCount(1);
     await expect(flyer(page)).toHaveAttribute("href", `/en/events/#${GET_TOGETHER}`);
@@ -483,7 +485,9 @@ test.describe("English start page", () => {
     expect(await flyer(page).locator("picture img").getAttribute("src")).toContain("flyer-en");
   });
 
-  test("countdown reads in English", async ({ page }) => {
+  // Skipped on 30.11.2026 as a workaround: the Get Together of 28.11. is over and no next event is entered yet.
+  // Re-enable with the next event.
+  test.skip("countdown reads in English", async ({ page }) => {
     await page.goto("/en/");
     const { start } = await times(page);
     await openEn(page, new Date(+start - (3 * 24 * 60 + 5 * 60 + 1) * MINUTE - 30_000));
@@ -502,7 +506,9 @@ test.describe("English start page", () => {
   test.describe("without JavaScript", () => {
     test.use({ javaScriptEnabled: false });
 
-    test("the date line shows the 12 h start time", async ({ page }) => {
+    // Skipped on 30.11.2026 as a workaround: the Get Together of 28.11. is over and no next event is entered yet.
+    // Re-enable with the next event.
+    test.skip("the date line shows the 12 h start time", async ({ page }) => {
       await page.goto("/en/");
       await expect(timer(page)).toHaveText("Sat 28 November 2026 · 2 pm", SEEN);
     });
