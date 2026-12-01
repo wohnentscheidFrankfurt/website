@@ -20,11 +20,11 @@ gallery:
     caption: "Musik von Mistelfink zum Eingrooven"
   - kind: photo
     src: "../../assets/events/2026-11-28-get-together/ag-inseln.jpg"
-    alt: "Menschen stehen in kleinen Gruppen an Pinnwänden mit Plakaten und reden."
+    alt: "Menschen stehen in einer Gruppe an einer Pinnwand mit Plakaten und reden."
     caption: "An den AG-Inseln"
   - kind: flipchart
     src: "../../assets/events/2026-11-28-get-together/flipchart-boden.jpg"
-    alt: "Flipchart der AG Boden, öffentlicher Wohnungsbau und Genossenschaften mit vielen roten und blauen Klebepunkten"
+    alt: "Flipchart der AG Boden, ABG und Genossenschaften mit vielen roten und blauen Klebepunkten"
     caption: "Boden, öffentlicher Wohnungsbau & Genossenschaften"
   - kind: flipchart
     src: "../../assets/events/2026-11-28-get-together/flipchart-mieten-klima.jpg"
@@ -32,11 +32,11 @@ gallery:
     caption: "Mieten & Klima"
   - kind: flipchart
     src: "../../assets/events/2026-11-28-get-together/flipchart-wohnen-fuer-alle.jpg"
-    alt: "Flipchart der AG Wohnen für Alle? an einer Pinnwand. Davor liest eine Person."
+    alt: "Flipchart der AG Wohnen für Alle? an einer Pinnwand. Davor schreibt eine Person."
     caption: "Wohnen für Alle?"
   - kind: flipchart
     src: "../../assets/events/2026-11-28-get-together/punkte-kleben.jpg"
-    alt: "Drei Menschen an einer Pinnwand. Eine Person klebt einen Punkt auf ein Plakat."
+    alt: "Drei Menschen an einer Pinnwand. Eine Person zeigt auf ein Plakat."
     caption: "Punkte kleben für das Stimmungsbild"
   - kind: photo
     src: "../../assets/events/2026-11-28-get-together/abschlussrunde.jpg"
@@ -54,15 +54,15 @@ en:
     - alt: "The hall of the Villa Gründergeist with people on chairs. High windows at the back."
     - alt: "Mistelfink plays in front of large windows: two guitar players at the microphone, between them a person on a cajón."
       caption: "Music by Mistelfink to warm up"
-    - alt: "People stand in small groups at boards with posters and talk."
+    - alt: "People stand in a group at a board with posters and talk."
       caption: "At the working group tables"
-    - alt: "Flip chart of the group Land, public housing and cooperatives with many red and blue dots"
+    - alt: "Flip chart of the group Land, ABG and cooperatives with many red and blue dots"
       caption: "Land, public housing & cooperatives"
     - alt: "Flip chart of the group Rents and climate with many red and blue dots"
       caption: "Rents & climate"
-    - alt: "Flip chart of the group Housing for all? on a board. A person reads it."
+    - alt: "Flip chart of the group Housing for all? on a board. A person writes on it."
       caption: "Housing for all?"
-    - alt: "Three people at a board. One person sticks a dot on a poster."
+    - alt: "Three people at a board. One person points at a poster."
       caption: "Putting dots on the posters"
     - alt: "Many people stand together in the hall of the Villa Gründergeist."
       caption: "Closing round"

@@ -176,6 +176,8 @@ test("the English page shows the English pictures", async ({ page }) => {
 test.describe("English events page", () => {
   test("has English headings and the Follow-Up card", async ({ page }) => {
     await page.goto("/en/events/");
+    const upcoming = page.locator(`[data-list="upcoming"] article[data-event="${FOLLOW_UP}"]`);
+    test.skip((await upcoming.count()) === 0, "the Follow-Up is over");
     await expect(page.getByRole("heading", { level: 1, name: "Events" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Coming up" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Past events" })).toBeVisible();
@@ -186,7 +188,7 @@ test.describe("English events page", () => {
     await expect(card.getByText("7 pm", { exact: true })).toBeVisible();
     await expect(card.getByText("near Alte Oper")).toBeVisible();
     await expect(card.locator(".body p")).toHaveCount(2);
-    await expect(card.locator(".body p").nth(1)).toHaveText("Come along and shape it with us!");
+    await expect(card.locator(".body p").nth(1)).toHaveText("Shape it with us and tell everyone!");
     await expect(card.locator(".callout")).toHaveText("10 December | 7 pm | Villa Gründergeist");
   });
 

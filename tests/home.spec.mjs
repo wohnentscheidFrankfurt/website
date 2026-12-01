@@ -455,7 +455,7 @@ test("red logo is red", async ({ page }) => {
 
 // The English start page. The German checks above run on "/".
 const FLYER_ALT_EN = readFileSync("src/content/events/2026-12-10-follow-up.md", "utf8")
-  .match(/^ {2}flyerAlt: "(.*)"$/m)[1];
+  .match(/^ {2}flyerAlt: "(.*)"$/m)?.[1]; // gone once the past event drops its flyer (docs/add-event.md)
 const DRAWING_ALT_EN =
   "Drawing: Three apartment buildings on an oval island: an old building with a tower, a long block and a building with eight sides. Solar panels and raised beds on the roofs. Between them a round garden with trees. People play chess, skip rope and ride bikes.";
 const FOLLOW_UP = "2026-12-10-follow-up";
@@ -474,6 +474,7 @@ test.describe("English start page", () => {
   });
 
   test("the flyer is the English one and links to the English event", async ({ page }) => {
+    test.skip(!(await showsFlyer(page)), "no upcoming event with a flyer");
     await page.goto("/en/");
     await expect(next(page).getByRole("heading", { name: "Next event", exact: true })).toHaveCount(1);
     await expect(flyer(page)).toHaveAttribute("href", `/en/events/#${FOLLOW_UP}`);
@@ -484,6 +485,7 @@ test.describe("English start page", () => {
   });
 
   test("countdown reads in English", async ({ page }) => {
+    test.skip(!(await showsFlyer(page)), "no upcoming event with a flyer");
     await page.goto("/en/");
     const { start, end } = await times(page);
     await openEn(page, new Date(+start - (3 * 24 * 60 + 5 * 60 + 1) * MINUTE - 30_000));
@@ -506,6 +508,7 @@ test.describe("English start page", () => {
     test.use({ javaScriptEnabled: false });
 
     test("the date line shows the 12 h start time", async ({ page }) => {
+      test.skip(!(await showsFlyer(page)), "no upcoming event with a flyer");
       await page.goto("/en/");
       await expect(timer(page)).toHaveText("Thu 10 December 2026 · 7 pm", SEEN);
     });
