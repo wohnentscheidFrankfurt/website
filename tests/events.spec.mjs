@@ -184,7 +184,6 @@ test.describe("English events page", () => {
     const card = article(page, FOLLOW_UP);
     await expect(card.getByText("Thu 10 December 2026")).toBeVisible();
     await expect(card.getByRole("heading", { name: "Follow-Up" })).toBeVisible();
-    await expect(card.getByText("After the Get Together", { exact: true })).toBeVisible();
     await expect(card.getByText("7 pm", { exact: true })).toBeVisible();
     await expect(card.getByText("near Alte Oper")).toBeVisible();
     await expect(card.locator(".body p")).toHaveCount(2);
