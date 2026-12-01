@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 
 const GET_TOGETHER = "2026-11-28-get-together";
 const KICKOFF = "2026-10-03-auftakt";
+const FOLLOW_UP = "2026-12-10-follow-up";
 const article = (page, id) => page.locator(`article[data-event="${id}"]`);
 
 test("events page sorts every event by the build day", async ({ page }) => {
@@ -83,6 +84,30 @@ test("upcoming cards show the invitation, past cards the review", async ({ page 
   const past = article(page, KICKOFF);
   await expect(page.locator(`[data-list="past"] article[data-event="${KICKOFF}"]`)).toHaveCount(1);
   await expect(past.getByText("Zum Auftakt kamen viele Menschen")).toBeVisible();
+  if (await page.locator(`[data-list="past"] article[data-event="${GET_TOGETHER}"]`).count()) {
+    await expect(getTogether.locator(".review")).toHaveText(/^Danke an alle, die am 28\. November beim Get Together waren!/);
+  }
+});
+
+// The review of the Get Together: four photos across the full width, four pictures with tape in the row between.
+test("Get Together gallery shows photos and the dot-voted flip charts", async ({ page, request }) => {
+  await page.goto("/veranstaltungen/");
+  const gallery = article(page, GET_TOGETHER).locator(".gallery");
+  const links = await gallery.locator("li a").evaluateAll((els) => els.map((e) => ({
+    kind: e.closest("li").className, href: e.getAttribute("href"),
+  })));
+  expect(links.map((l) => l.kind)).toEqual(
+    ["photo", "photo", "photo", "flipchart", "flipchart", "flipchart", "flipchart", "photo"]);
+  for (const link of links) expect((await request.get(link.href)).status()).toBe(200);
+  await expect(gallery.locator("figcaption")).toHaveText([
+    "Musik von Mistelfink zum Eingrooven",
+    "An den AG-Inseln",
+    "Boden, öffentlicher Wohnungsbau & Genossenschaften",
+    "Mieten & Klima",
+    "Wohnen für Alle?",
+    "Punkte kleben für das Stimmungsbild",
+    "Abschlussrunde",
+  ]);
 });
 
 // Every picture links to its large image, at the size of the original. PhotoSwipe needs width and height.
@@ -134,11 +159,11 @@ for (const path of ["/veranstaltungen/", "/en/events/"]) test(`card pictures are
   }
 });
 
-// Both events have an English picture (en.image). The English page shows it, not the German one.
+// Every event has an English picture (en.image). The English page shows it, not the German one.
 test("the English page shows the English pictures", async ({ page }) => {
   const sources = async (path) => {
     await page.goto(path);
-    return Promise.all([GET_TOGETHER, KICKOFF].map((id) => article(page, id).locator(".picture img").getAttribute("src")));
+    return Promise.all([FOLLOW_UP, GET_TOGETHER, KICKOFF].map((id) => article(page, id).locator(".picture img").getAttribute("src")));
   };
   const german = await sources("/veranstaltungen/");
   const english = await sources("/en/events/");
@@ -149,21 +174,39 @@ test("the English page shows the English pictures", async ({ page }) => {
 });
 
 test.describe("English events page", () => {
-  // Skipped on 30.11.2026 as a workaround: the Get Together of 28.11. is over and no next event is entered yet.
-  // Re-enable with the next event.
-  test.skip("has English headings and the Get Together card", async ({ page }) => {
+  test("has English headings and the Follow-Up card", async ({ page }) => {
     await page.goto("/en/events/");
     await expect(page.getByRole("heading", { level: 1, name: "Events" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Coming up" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Past events" })).toBeVisible();
-    const card = article(page, GET_TOGETHER);
-    await expect(card.getByText("Sat 28 November 2026")).toBeVisible();
-    await expect(card.getByRole("heading", { name: "Get Together: Housing for All" })).toBeVisible();
-    await expect(card.getByText("2 pm – about 5:30 pm · Doors open 1:30 pm")).toBeVisible();
+    const card = article(page, FOLLOW_UP);
+    await expect(card.getByText("Thu 10 December 2026")).toBeVisible();
+    await expect(card.getByRole("heading", { name: "Follow-Up" })).toBeVisible();
+    await expect(card.getByText("After the Get Together", { exact: true })).toBeVisible();
+    await expect(card.getByText("7 pm", { exact: true })).toBeVisible();
     await expect(card.getByText("near Alte Oper")).toBeVisible();
     await expect(card.locator(".body p")).toHaveCount(2);
-    await expect(card.locator(".body p").nth(1)).toHaveText("Everyone is welcome. Come and bring your friends!");
-    await expect(card.locator(".callout")).toHaveText("28 November | 2 pm | Villa Gründergeist");
+    await expect(card.locator(".body p").nth(1)).toHaveText("Come along and shape it with us!");
+    await expect(card.locator(".callout")).toHaveText("10 December | 7 pm | Villa Gründergeist");
+  });
+
+  test("the Get Together card shows the English review and captions", async ({ page }) => {
+    await page.goto("/en/events/");
+    const past = article(page, GET_TOGETHER);
+    await expect(past.locator(".review")).toHaveText(/^Thank you to everyone who came to the Get Together on 28 November!/);
+    await expect(past.locator("figcaption")).toHaveText([
+      "Music by Mistelfink to warm up",
+      "At the working group tables",
+      "Land, public housing & cooperatives",
+      "Rents & climate",
+      "Housing for all?",
+      "Putting dots on the posters",
+      "Closing round",
+    ]);
+    await expect(past.locator(".gallery img")).toHaveCount(8);
+    for (const alt of await past.locator(".gallery img").evaluateAll((els) => els.map((e) => e.alt))) {
+      expect(alt.length).toBeGreaterThan(0);
+    }
   });
 
   test("the past card shows the English review and captions", async ({ page }) => {

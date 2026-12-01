@@ -15,6 +15,10 @@
 4. Write the German text below the fields.
 5. After the event, add the optional fields `review` (text) and `gallery` (`kind: photo` or `flipchart`, `src`, `alt`,
    `caption`). Photos go in `src/assets/events/<file-name>/`.
+   Strip the metadata (EXIF, GPS) and keep the long edge at about 2000 px. Pictures in one row share one aspect ratio.
+   Remove the flyer then: the fields `flyer`, `flyerAlt`, `en.flyer`, `en.flyerAlt` and the files.
+   A past event renders no flyer, and an image that is imported but not rendered reaches `dist/` as its original.
+   A test catches that.
 6. Optional flyer: set `flyer` and `flyerAlt`, both or none. The build fails if only one is set.
    Put the file in `src/assets/events/<file-name>/flyer.png`. Cut off the white print margin first.
    `flyer` points to it. `flyerAlt` repeats the full text of the flyer.
