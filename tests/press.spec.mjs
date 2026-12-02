@@ -8,7 +8,11 @@ const INK = "rgb(17, 17, 17)";
 const TEXT = "rgb(29, 27, 23)";
 // The colours of the table on b-side.ms/quartier, in its order.
 const COLOURS = ["#ccffcc", "#ccffff", "#ccccff", "#ffcccc", "#ffffcc"];
-const IDS = [...readFileSync("src/content/press.yaml", "utf8").matchAll(/^- id: (\S+)$/gm)].map((m) => m[1]);
+const SOURCE = readFileSync("src/content/press.yaml", "utf8");
+const IDS = [...SOURCE.matchAll(/^- id: (\S+)$/gm)].map((m) => m[1]);
+// Language of each report: its `lang`, German when the entry has none.
+const LANGS = Object.fromEntries(SOURCE.split(/^(?=- id: )/m).slice(1).map((block) =>
+  [block.match(/^- id: (\S+)$/m)[1], block.match(/^\s+lang: (\w+)$/m)?.[1] ?? "de"]));
 const CONTACT = {
   de: {
     title: "Presseanfragen",
@@ -93,17 +97,14 @@ for (const [lang, path] of Object.entries(PATHS)) {
     }
   });
 
-  test(`${path}: German headlines carry lang only on the English page`, async ({ page }) => {
+  test(`${path}: outlet and headline carry lang where the report's language differs from the page`, async ({ page }) => {
     await page.goto(path);
-    if (lang === "de") {
-      await expect(page.locator("ul[data-press] [lang]")).toHaveCount(0);
-    } else {
-      for (const part of [".outlet", ".hl"]) {
-        const langs = await clips(page).locator(part).evaluateAll((els) => els.map((el) => el.getAttribute("lang")));
-        expect(langs).toEqual(IDS.map(() => "de"));
-      }
-      await expect(clips(page).locator(".date[lang]")).toHaveCount(0);
+    for (const part of [".outlet", ".hl"]) {
+      const found = await clips(page).evaluateAll((els, sel) =>
+        els.map((el) => [el.dataset.pressEntry, el.querySelector(sel).getAttribute("lang")]), part);
+      expect(found).toEqual(found.map(([id]) => [id, LANGS[id] === lang ? null : LANGS[id]]));
     }
+    await expect(clips(page).locator(".date[lang]")).toHaveCount(0);
   });
 
   test(`${path}: all clipping text is #1d1b17`, async ({ page }) => {

@@ -60,15 +60,10 @@ test("text on every paper colour reaches 7:1 at the darkest point", () => {
   }
 });
 
-test("the YAML file holds the seven first reports", () => {
-  const ids = [...readFileSync("src/content/press.yaml", "utf8").matchAll(/^- id: (\S+)$/gm)].map((m) => m[1]);
-  expect(ids).toEqual([
-    "2026-11-29-fr",
-    "2026-11-12-fr",
-    "2026-11-12-entwicklungsstadt",
-    "2026-10-02-faz-podcast",
-    "2026-10-01-faz",
-    "2026-09-24-fr-interview",
-    "2026-09-24-fr-hintergrund",
-  ]);
+// Holds for any list: adding a report must not break the tests (docs/add-press.md).
+test("ids in the YAML file are unique and start with a date", () => {
+  const ids = idsInFile(readFileSync("src/content/press.yaml", "utf8"));
+  expect(ids.length).toBeGreaterThan(0);
+  expect(new Set(ids).size).toBe(ids.length);
+  for (const id of ids) expect(id).toMatch(/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/);
 });
