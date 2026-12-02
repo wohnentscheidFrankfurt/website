@@ -1,0 +1,68 @@
+import { readFileSync } from "node:fs";
+import { test, expect } from "@playwright/test";
+import { dateLine, pressEntry, sortPress } from "../../src/lib/press.ts";
+
+// WCAG relative luminance of "#rrggbb".
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+// color-mix(in srgb, hex share, #000): every channel times share.
+function mix(hex: string, share: number): string {
+  return "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * share).toString(16).padStart(2, "0")).join("");
+}
+
+test("the date line names date, kind and extras", () => {
+  const d = new Date("2026-10-02");
+  expect(dateLine({ date: d, kind: "podcast", from: "3:17" }, "de")).toBe("2. Oktober 2026 · Podcast, ab 3:17");
+  expect(dateLine({ date: d, kind: "podcast", from: "3:17" }, "en")).toBe("2 October 2026 · Podcast, from 3:17");
+  expect(dateLine({ date: new Date("2026-10-01"), kind: "article", paywall: "FAZ+" }, "de")).toBe("1. Oktober 2026 · Artikel · FAZ+");
+  expect(dateLine({ date: new Date("2026-09-24"), kind: "background" }, "en")).toBe("24 September 2026 · Background");
+});
+
+test("newest first, same day keeps the file order", () => {
+  const entries = [
+    { id: "a", date: new Date("2026-09-24") },
+    { id: "b", date: new Date("2026-11-12") },
+    { id: "c", date: new Date("2026-11-12") },
+    { id: "d", date: new Date("2026-09-24") },
+  ];
+  expect(sortPress(entries).map((e) => e.id)).toEqual(["b", "c", "a", "d"]);
+});
+
+test("the schema refuses a wrong kind, http and a bad start", () => {
+  const ok = { id: "x", date: "2026-11-29", outlet: "FR", title: "T", url: "https://www.fr.de/a", kind: "article" };
+  expect(pressEntry.safeParse(ok).success).toBe(true);
+  expect(pressEntry.safeParse({ ...ok, kind: "blog" }).success).toBe(false);
+  expect(pressEntry.safeParse({ ...ok, url: "http://www.fr.de/a" }).success).toBe(false);
+  expect(pressEntry.safeParse({ ...ok, from: "3 min" }).success).toBe(false);
+  expect(pressEntry.parse(ok).lang).toBe("de");
+});
+
+test("text on every paper colour reaches 7:1 at the darkest point", () => {
+  for (const paper of ["#ccffcc", "#ccffff", "#ccccff", "#ffcccc", "#ffffcc"]) {
+    expect(contrast("#1d1b17", mix(paper, 0.93))).toBeGreaterThanOrEqual(7);
+  }
+});
+
+test("the YAML file holds the seven first reports", () => {
+  const ids = [...readFileSync("src/content/press.yaml", "utf8").matchAll(/^- id: (\S+)$/gm)].map((m) => m[1]);
+  expect(ids).toEqual([
+    "2026-11-29-fr",
+    "2026-11-12-fr",
+    "2026-11-12-entwicklungsstadt",
+    "2026-10-02-faz-podcast",
+    "2026-10-01-faz",
+    "2026-09-24-fr-interview",
+    "2026-09-24-fr-hintergrund",
+  ]);
+});

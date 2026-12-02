@@ -1,7 +1,8 @@
 import { defineCollection } from "astro:content";
-import { glob } from "astro/loaders";
+import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { englishProblems } from "./lib/event-english.ts";
+import { pressEntry } from "./lib/press.ts";
 
 const events = defineCollection({
   loader: glob({ pattern: "*.md", base: "src/content/events" }),
@@ -45,4 +46,10 @@ const events = defineCollection({
     }),
 });
 
-export const collections = { events };
+// Reports about us, one list (docs/add-press.md).
+const press = defineCollection({
+  loader: file("src/content/press.yaml"),
+  schema: pressEntry,
+});
+
+export const collections = { events, press };

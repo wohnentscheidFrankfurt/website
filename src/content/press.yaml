@@ -1,0 +1,53 @@
+# Reports about the Wohnentscheid, one entry each. The page sorts them newest first.
+# How to add one, and the rules for titles and quotes: docs/add-press.md.
+
+- id: 2026-11-29-fr
+  date: 2026-11-29
+  outlet: Frankfurter Rundschau
+  title: "13.000 leere Wohnungen: Initiative arbeitet an Frankfurter Wohnentscheid"
+  url: https://www.fr.de/frankfurt/13-000-leere-wohnungen-initiative-will-frankfurter-wohnentscheid-erzwingen-94613652.html
+  kind: article
+
+- id: 2026-11-12-fr
+  date: 2026-11-12
+  outlet: Frankfurter Rundschau
+  title: "Vision bezahlbares Frankfurt: Wohnentscheid lädt zum Mitarbeiten ein"
+  url: https://www.fr.de/frankfurt/vision-bezahlbares-frankfurt-wohnentscheid-laedt-zum-mitarbeiten-ein-94587373.html
+  kind: article
+
+- id: 2026-11-12-entwicklungsstadt
+  date: 2026-11-12
+  outlet: Entwicklungsstadt
+  title: "Bezahlbares Wohnen in Frankfurt: Bürgerinitiative bereitet Entscheid vor"
+  url: https://www.entwicklungsstadt.de/bezahlbares-wohnen-in-frankfurt-buergerinitiative-bereitet-entscheid-vor/
+  kind: article
+
+- id: 2026-10-02-faz-podcast
+  date: 2026-10-02
+  outlet: FAZ-Podcast Rhein-Main
+  title: "Bürgerbegehren gegen hohe Mieten in Frankfurt geplant"
+  url: https://www.faz.net/podcasts/rhein-main-feierabendbriefing/frankfurter-autozulieferer-avo-carbon-droht-abwicklung-201283882.html
+  kind: podcast
+  from: "3:17"
+
+- id: 2026-10-01-faz
+  date: 2026-10-01
+  outlet: Frankfurter Allgemeine
+  title: "Frankfurt: Initiative plant Bürgerbegehren gegen hohe Mieten"
+  url: https://www.faz.net/aktuell/rhein-main/frankfurt/frankfurt-initiative-plant-buergerbegehren-gegen-hohe-mieten-201279981.html
+  kind: article
+  paywall: FAZ+
+
+- id: 2026-09-24-fr-interview
+  date: 2026-09-24
+  outlet: Frankfurter Rundschau
+  title: "Neue Initiative will Bürgerentscheid für bezahlbares Wohnen in Frankfurt"
+  url: https://www.fr.de/frankfurt/neue-initiative-will-buergerentscheid-fuer-bezahlbares-wohnen-in-frankfurt-94509049.html
+  kind: interview
+
+- id: 2026-09-24-fr-hintergrund
+  date: 2026-09-24
+  outlet: Frankfurter Rundschau
+  title: "Mit Silbertablett und viel Speed für eine bessere Welt"
+  url: https://www.fr.de/frankfurt/mit-silbertablett-und-viel-speed-fuer-eine-bessere-welt-94509172.html
+  kind: background

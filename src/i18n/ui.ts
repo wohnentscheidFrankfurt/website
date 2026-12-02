@@ -1,6 +1,7 @@
 // Dictionary of the frame and page strings, German and English.
 // Not here: legal texts, mails and event content. Link texts inside a sentence are split into before, link and after.
 import type { Lang } from "./routes";
+import type { PressKind } from "../lib/press";
 
 export interface Ui {
   titles: { home: string; events: string; imprint: string; privacy: string; thanks: string; error: string; confirm: string };
@@ -64,6 +65,8 @@ export interface Ui {
     qrAlt: string;
   };
   events: { title: string; upcoming: string; past: string; none: string };
+  // Press page: labels of the kinds of report and the word before an audio start ("ab 3:17").
+  press: { kinds: Record<PressKind, string>; from: string };
   signup: {
     thanksTitle: string;
     thanksP1: string;
@@ -164,6 +167,10 @@ const de: Ui = {
     qrAlt: "QR-Code zur Signal-Gruppe des Wohnentscheids",
   },
   events: { title: "Veranstaltungen", upcoming: "Demnächst", past: "Rückblick", none: "Neue Termine folgen bald." },
+  press: {
+    kinds: { article: "Artikel", interview: "Interview", background: "Hintergrund", podcast: "Podcast", radio: "Radio", tv: "TV" },
+    from: "ab",
+  },
   signup: {
     thanksTitle: "Fast geschafft",
     thanksP1: "Schau in dein Postfach und bestätige deine Anmeldung. Der Link gilt 72 Stunden.",
@@ -264,6 +271,10 @@ const en: Ui = {
     qrAlt: "QR code for the Signal group of Wohnentscheid Frankfurt",
   },
   events: { title: "Events", upcoming: "Coming up", past: "Past events", none: "New dates will follow soon." },
+  press: {
+    kinds: { article: "Article", interview: "Interview", background: "Background", podcast: "Podcast", radio: "Radio", tv: "TV" },
+    from: "from",
+  },
   signup: {
     thanksTitle: "Almost done",
     thanksP1: "Look in your inbox and confirm your sign-up. The link is valid for 72 hours.",
