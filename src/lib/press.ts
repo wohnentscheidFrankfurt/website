@@ -38,12 +38,14 @@ export function sortPress<T extends { id: string; date: Date }>(entries: T[], or
   return [...entries].sort((a, b) => +b.date - +a.date || order.indexOf(a.id) - order.indexOf(b.id));
 }
 
-/** "2. Oktober 2026 · Podcast, ab 3:17" or "1 October 2026 · Article · FAZ+" */
+/** "2. Oktober 2026 · Podcast, ab 3:17" or "1 October 2026 · Article · FAZ+".
+ *  Non-breaking spaces after "·" and in "ab 3:17": in a narrow column the dot starts the next line
+ *  and "ab" never ends a line. */
 export function dateLine(e: { date: Date; kind: PressKind; paywall?: string; from?: string }, lang: Lang): string {
   const t = ui[lang].press;
   const day = new Intl.DateTimeFormat(lang === "de" ? "de-DE" : "en-GB", {
     day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin",
   }).format(e.date);
-  const kind = e.from ? `${t.kinds[e.kind]}, ${t.from} ${e.from}` : t.kinds[e.kind];
-  return [day, kind, e.paywall].filter(Boolean).join(" · ");
+  const kind = e.from ? `${t.kinds[e.kind]}, ${t.from}\u00a0${e.from}` : t.kinds[e.kind];
+  return [day, kind, e.paywall].filter(Boolean).join(" ·\u00a0");
 }

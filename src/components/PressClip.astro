@@ -23,7 +23,7 @@ const quote = e.quote && (e.lang === "de" ? `„${e.quote}“` : `“${e.quote}�
       <span class="outlet" lang={textLang}>{e.outlet}</span>
       <span class="hl" lang={textLang}>{e.title}</span>
       {quote && <span class="quote" lang={textLang}>{quote}</span>}
-      <span class="date">{dateLine(e, lang)} <span class="arrow" aria-hidden="true">↗</span></span>
+      <span class="date">{dateLine(e, lang)}&nbsp;<span class="arrow" aria-hidden="true">↗</span></span>
     </span>
   </a>
 </li>

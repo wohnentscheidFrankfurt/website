@@ -146,6 +146,40 @@ for (const [lang, path] of Object.entries(PATHS)) {
     }
   });
 
+  test(`${path}: date lines wrap cleanly in narrow columns`, async ({ page }) => {
+    await page.goto(path);
+    // The tilt moves the words of one line up or down. It does not change where lines break.
+    await page.addStyleTag({ content: "li[data-press-entry] { rotate: none !important; }" });
+    for (const width of [320, 390, 720, 768, 820, 900, 1024, 1400]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => document.fonts.ready);
+      const lines = await clips(page).locator(".date").evaluateAll((els) => els.flatMap((el) => {
+        // The words of the line with their vertical position, split at every kind of space.
+        const words = [];
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          for (const match of node.textContent.matchAll(/[^\s]+/g)) {
+            const range = document.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            words.push({ word: match[0], top: range.getClientRects()[0].top });
+          }
+        }
+        const rows = [];
+        for (const { word, top } of words) {
+          const row = rows.at(-1);
+          if (row && Math.abs(row.top - top) < 2) row.words.push(word);
+          else rows.push({ top, words: [word] });
+        }
+        return rows.map((row) => row.words);
+      }));
+      for (const words of lines) {
+        expect(words, `at ${width} px: the arrow stands alone`).not.toEqual(["↗"]);
+        expect(["·", "ab", "from"], `at ${width} px: ${words.join(" ")}`).not.toContain(words.at(-1));
+      }
+    }
+  });
+
   test(`${path}: no horizontal scroll at 320 px`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await page.goto(path);

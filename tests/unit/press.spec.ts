@@ -23,10 +23,10 @@ function mix(hex: string, share: number): string {
 
 test("the date line names date, kind and extras", () => {
   const d = new Date("2026-10-02");
-  expect(dateLine({ date: d, kind: "podcast", from: "3:17" }, "de")).toBe("2. Oktober 2026 · Podcast, ab 3:17");
-  expect(dateLine({ date: d, kind: "podcast", from: "3:17" }, "en")).toBe("2 October 2026 · Podcast, from 3:17");
-  expect(dateLine({ date: new Date("2026-10-01"), kind: "article", paywall: "FAZ+" }, "de")).toBe("1. Oktober 2026 · Artikel · FAZ+");
-  expect(dateLine({ date: new Date("2026-09-24"), kind: "background" }, "en")).toBe("24 September 2026 · Background");
+  expect(dateLine({ date: d, kind: "podcast", from: "3:17" }, "de")).toBe("2. Oktober 2026 ·\u00a0Podcast, ab\u00a03:17");
+  expect(dateLine({ date: d, kind: "podcast", from: "3:17" }, "en")).toBe("2 October 2026 ·\u00a0Podcast, from\u00a03:17");
+  expect(dateLine({ date: new Date("2026-10-01"), kind: "article", paywall: "FAZ+" }, "de")).toBe("1. Oktober 2026 ·\u00a0Artikel ·\u00a0FAZ+");
+  expect(dateLine({ date: new Date("2026-09-24"), kind: "background" }, "en")).toBe("24 September 2026 ·\u00a0Background");
 });
 
 test("newest first, same day keeps the file order", () => {

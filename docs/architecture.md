@@ -136,6 +136,8 @@
     (the gradient ends at 93 %). A grey date line would not.
   - Outlet in a serif system font (Georgia), headline verbatim in Archivo capitals, optional quote, then the date line:
     date, kind, `ab 3:17` for audio, `FAZ+` for a paywall. The link opens the article in the same tab.
+    In a narrow column a `·` starts a line and never ends one. `ab 3:17` stays together, and the arrow stays
+    with the last word (non-breaking spaces).
   - A quote is only a sentence of a person of the initiative, as printed. Sentences of others stay out (copyright).
   - Nothing comes from the media's sites: no logos, favicons or players.
   - The press contact is a mail button like the active view of the map: white, black frame, black shadow down right.
@@ -364,8 +366,9 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
 - `tests/join.spec.mjs`: "Mitmachen" (texts, mail link, menu item, jump below the header) and the band
   "Bleib informiert" (place, texts, mail subject and body, Signal link, QR code unscaled, columns, focus rings).
 - `tests/press.spec.mjs`: press page in both languages: one clipping per report, newest first, same day in file
-  order, colour order, links in the same tab, date lines, `lang` on the English page, text colour, three columns
-  from 720 px, 320 px, focus ring, contact block, button look, reduced motion.
+  order, colour order, links in the same tab, date lines, `lang` where the report's language differs, text colour,
+  three columns from 720 px, no split words and clean date line wraps from 320 to 1400 px, 320 px, focus ring,
+  contact block, button look, reduced motion.
 - `tests/legal.spec.mjs`: Impressum, Datenschutz and their English pages: title, headings, texts word for word, addresses, mail and
   authority links, text column, no horizontal scroll at 320 px.
 - `tests/share.spec.mjs`: the share button with a stand-in for the share sheet (only the file, closed sheet, refused
