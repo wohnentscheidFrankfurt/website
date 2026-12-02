@@ -81,8 +81,8 @@ test.describe("Mitmachen", () => {
       await expect(item).toHaveAttribute("href", "/#mitmachen");
       await expect(item).not.toHaveAttribute("aria-current", /.*/);
     }
-    // The items in order: Veranstaltungen, then Mitmachen.
-    await expect(page.locator("nav.desktop-nav a")).toHaveText(["Veranstaltungen", "Mitmachen"]);
+    // The items in order: Veranstaltungen, Mitmachen, Presse.
+    await expect(page.locator("nav.desktop-nav a")).toHaveText(["Veranstaltungen", "Mitmachen", "Presse"]);
     // From the events page to the start page, the heading below the sticky header.
     await item.click();
     await expect(page).toHaveURL(/\/#mitmachen$/);
@@ -102,7 +102,7 @@ test.describe("Mitmachen", () => {
     const menu = page.locator("#menu");
     await expect(menu).toBeVisible();
     // "" is the Instagram mark: an icon link without text.
-    await expect(menu.locator("a")).toHaveText(["Startseite", "Veranstaltungen", "Mitmachen", "", "Show the English version"]);
+    await expect(menu.locator("a")).toHaveText(["Startseite", "Veranstaltungen", "Mitmachen", "Presse", "", "Show the English version"]);
     const item = menu.getByRole("link", { name: "Mitmachen" });
     await expect(item).toHaveAttribute("href", "/#mitmachen");
     await expect(item).not.toHaveAttribute("aria-current", /.*/);
@@ -410,7 +410,7 @@ test.describe("English start page: Get involved and Stay informed", () => {
     const item = page.locator("nav.desktop-nav").getByRole("link", { name: "Get involved" });
     await expect(item).toHaveAttribute("href", "/en/#get-involved");
     await expect(item).not.toHaveAttribute("aria-current", /.*/);
-    await expect(page.locator("nav.desktop-nav a")).toHaveText(["Events", "Get involved"]);
+    await expect(page.locator("nav.desktop-nav a")).toHaveText(["Events", "Get involved", "Press"]);
     await item.click();
     await expect(page).toHaveURL(/\/en\/#get-involved$/);
     const heading = section(page).getByRole("heading", { name: "Get involved" });
