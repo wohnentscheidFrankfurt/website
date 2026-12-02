@@ -30,7 +30,8 @@ const other = noindex ? undefined : counterpart(here);
 const german = lang === "de" ? here : other;
 const english = lang === "en" ? here : other;
 // The build re-encodes the picture, so its URL carries a hash and a new picture gets a new URL in the apps' caches.
-const previewJpeg = await getImage({ src: preview, format: "jpeg", quality: 80, width: 1200, height: 630 });
+const previewJpeg = await getImage({ src: preview, format: "jpeg", quality: 80, width: 1200, height: 630,
+  background: "#fff" });
 // iOS paints transparency black, so the home screen icon gets a white ground.
 const touchIcon = await getImage({ src: logo, format: "png", width: 180, height: 180, background: "#fff" });
 // The same file as the header heart (Heart.astro), so the browser loads it once.

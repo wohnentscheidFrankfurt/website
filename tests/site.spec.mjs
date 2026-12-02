@@ -215,6 +215,8 @@ for (const path of [...PAGES, ...PAGES_EN, ...NOINDEX_PAGES]) {
     const intro = (await page.locator("[data-intro] p").innerText()).trim();
     const logoAlt = await page.locator("h1 img").getAttribute("alt");
     const drawingAlt = await page.locator("[data-hero] .stage img").getAttribute("alt");
+    // One picture for every page and both languages.
+    const startImage = await page.locator('meta[property="og:image"]').getAttribute("content");
     await page.goto(path);
     const meta = await page.evaluate(() => {
       const all = {};
@@ -234,7 +236,9 @@ for (const path of [...PAGES, ...PAGES_EN, ...NOINDEX_PAGES]) {
     expect(meta["description"]).toBe(intro);
     expect(meta["og:description"]).toBe(intro);
     // Absolute and https on our origin: apps ignore relative picture URLs.
-    expect(meta["og:image"]).toMatch(new RegExp(`^${ORIGIN}/_astro/preview\\.[\\w-]+\\.jpe?g$`));
+    expect(meta["og:image"].startsWith(`${ORIGIN}/_astro/preview.`)).toBe(true);
+    expect(meta["og:image"]).toMatch(/\.jpe?g$/);
+    expect(meta["og:image"]).toBe(startImage);
     expect(meta["og:image:type"]).toBe("image/jpeg");
     expect(meta["og:image:width"]).toBe("1200");
     expect(meta["og:image:height"]).toBe("630");
