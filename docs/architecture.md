@@ -123,6 +123,23 @@
   The images `src/assets/map/teaser.png` and `teaser-en.png` are screenshots of the maps. To refresh one, run
   `tests/browser/tools/teaser_image.mjs <map file> <png>` in the map repo and copy the result here. For the English
   image take `output/online/sozialraum-frankfurt.en.html`. The tool needs network: it loads tiles from basemap.de.
+- The press page `/presse/` (`src/views/Press.astro`) shows every report about us, newest first, then a press contact.
+  Reports are one YAML list, `src/content/press.yaml`, schema `pressEntry` in `src/lib/press.ts`. How to add one:
+  `add-press.md`. Reports of the same day keep their order in the file: `getCollection` does not keep it, so the
+  view reads the ids from the raw file (`idsInFile`).
+  - Each report is a torn newspaper clipping (`src/components/PressClip.astro`), tilted in turns, no tape.
+    The link carries the focus ring and the shadow; the inner `.paper` carries the tear. A `clip-path` on the link
+    would cut off both. The grain is SVG noise as a `data:` URI.
+  - The paper colours cycle in the order of the table on b-side.ms/quartier: `#ccffcc`, `#ccffff`, `#ccccff`,
+    `#ffcccc`, `#ffffcc`. The variable is `--clip`, because `--paper` is the page white.
+  - All clipping text is `#1d1b17`, the date line too. It keeps at least 7:1 at the darkest point of every colour
+    (the gradient ends at 93 %). A grey date line would not.
+  - Outlet in a serif system font (Georgia), headline verbatim in Archivo capitals, optional quote, then the date line:
+    date, kind, `ab 3:17` for audio, `FAZ+` for a paywall. The link opens the article in the same tab.
+  - A quote is only a sentence of a person of the initiative, as printed. Sentences of others stay out (copyright).
+  - Nothing comes from the media's sites: no logos, favicons or players.
+  - The press contact is a mail button like the active view of the map: white, black frame, black shadow down right.
+    It opens a mail to info@ with subject "Presseanfrage" ("Press enquiry").
 - Spacing: one scale with two steps in `src/styles/global.css`. The frame sets the space, not the block.
   - `--space-l: clamp(96px, 12vw, 160px)`: the start page. Its blocks below the hero stand this far apart
     (`.stack-l`), and it ends this far before the band (`Base` prop `space="l"`). Landing pages leave much air
@@ -151,7 +168,7 @@ German is the main language. English is a second version under `/en/`. No Astro 
 - Route table: `src/i18n/routes.ts` holds every page with its German and English path. `route(lang, key)` gives a path.
   `counterpart(path)` gives the same page in the other language and throws for an unknown path.
   So a page without a counterpart fails the build, not the reader.
-  English paths: `/en/`, `/en/events/`, `/en/imprint/`, `/en/privacy/`, `/en/thanks/`, `/en/error/`, `/en/confirm/`.
+  English paths: `/en/`, `/en/events/`, `/en/press/`, `/en/imprint/`, `/en/privacy/`, `/en/thanks/`, `/en/error/`, `/en/confirm/`.
 - Dictionary: `src/i18n/ui.ts` holds the strings of the frame and the pages in both languages. A link inside a
   sentence is split into before, link and after. Legal texts, mails and event content are not in it.
   `ui.ts` is the source of the English strings. New English text follows the tone rules below, and the user
@@ -164,6 +181,8 @@ German is the main language. English is a second version under `/en/`. No Astro 
 - Switch: `LangSwitch.astro` sits in the header at every width. It shows "EN" or "DE", links
   `counterpart(path)` and carries `lang` and `hreflang` of its target. Its accessible name is in the target language.
   The phone menu ends with the same link as text ("Show the English version", "Zur deutschen Version").
+- Press: the English page shows the same clippings. Outlet, headline and quote stay in the language of the report
+  and carry its `lang`. The check for German words on English pages skips `[lang="de"]`.
 - Anchors: German `mitmachen` and `bleib-informiert`, English `get-involved` and `stay-informed` (`ANCHORS` in
   `ui.ts`). Scripts and CSS select the band by `[data-band]`, never by id.
 - Events: every event has an `en:` block (how: `add-event.md`). It has the same fields as the German text, plus
@@ -342,6 +361,9 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
   without JavaScript. The tape in the grid: only flip charts, four tears, over the edge, tilt in turns, inside the page, a tap on it opens the picture.
 - `tests/join.spec.mjs`: "Mitmachen" (texts, mail link, menu item, jump below the header) and the band
   "Bleib informiert" (place, texts, mail subject and body, Signal link, QR code unscaled, columns, focus rings).
+- `tests/press.spec.mjs`: press page in both languages: one clipping per report, newest first, same day in file
+  order, colour order, links in the same tab, date lines, `lang` on the English page, text colour, three columns
+  from 720 px, 320 px, focus ring, contact block, button look, reduced motion.
 - `tests/legal.spec.mjs`: Impressum, Datenschutz and their English pages: title, headings, texts word for word, addresses, mail and
   authority links, text column, no horizontal scroll at 320 px.
 - `tests/share.spec.mjs`: the share button with a stand-in for the share sheet (only the file, closed sheet, refused
@@ -365,7 +387,7 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
 - `tests/glide.spec.mjs`: links to the current page glide (top on four pages, heart, "Mitmachen"): no reload, many
   positions in between. The anchor lands at its `scroll-margin-top`, also when content above grows. Back, reduced
   motion, stop by wheel, key or Back, a second click, the clicks left to the browser, focus, phone menu.
-- `tests/unit/`: date logic, menu items, glide logic, no EXIF and no raster original in `dist/` and the server files in `server/`
+- `tests/unit/`: date logic, press list (schema, order, date line, contrast), menu items, glide logic, no EXIF and no raster original in `dist/` and the server files in `server/`
   (Caddyfile, units, `deploy.sh`).
 - `tests/api/`: token, address check, rate limit, config, mail texts and the routes of the API (`node:test`,
   part of `npm test`).

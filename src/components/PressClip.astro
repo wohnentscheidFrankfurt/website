@@ -1,0 +1,69 @@
+---
+// One report on the press page as a torn newspaper clipping (docs/architecture.md, Content: press).
+// The link carries focus ring and shadow; the inner .paper carries the tear. A clip-path on the link
+// would cut off its own outline and shadow.
+import type { CollectionEntry } from "astro:content";
+import type { Lang } from "../i18n/routes";
+import { berlinDay } from "../lib/events";
+import { dateLine } from "../lib/press";
+
+interface Props {
+  entry: CollectionEntry<"press">;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const e = entry.data;
+// Outlet, headline and quote stay in the language of the report.
+const textLang = e.lang === lang ? undefined : e.lang;
+const quote = e.quote && (e.lang === "de" ? `„${e.quote}“` : `“${e.quote}”`);
+---
+<li data-press-entry={e.id} data-day={berlinDay(e.date)}>
+  <a href={e.url}>
+    <span class="paper">
+      <span class="outlet" lang={textLang}>{e.outlet}</span>
+      <span class="hl" lang={textLang}>{e.title}</span>
+      {quote && <span class="quote" lang={textLang}>{quote}</span>}
+      <span class="date">{dateLine(e, lang)} <span class="arrow" aria-hidden="true">↗</span></span>
+    </span>
+  </a>
+</li>
+
+<style>
+  /* The paper colour cycles in the order of the table on b-side.ms/quartier.
+     --clip, not --paper: --paper is the page white in global.css. */
+  li { --clip: #ccffcc; rotate: -1.2deg; }
+  li:nth-child(5n + 2) { --clip: #ccffff; }
+  li:nth-child(5n + 3) { --clip: #ccccff; }
+  li:nth-child(5n + 4) { --clip: #ffcccc; }
+  li:nth-child(5n + 5) { --clip: #ffffcc; }
+  li:nth-child(even) { rotate: 1.4deg; }
+  li:nth-child(3n) { rotate: -0.4deg; }
+
+  a {
+    display: block; color: #1d1b17; text-decoration: none;
+    filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.22));
+  }
+  a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  a:hover .hl { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+  /* Paper: grain as SVG noise in a data: URI (no file, nothing from other origins), darker towards the bottom.
+     All text is #1d1b17: at least 7:1 at the darkest point of every colour (tests/unit/press.spec.ts). */
+  .paper {
+    display: block; padding: 26px 18px;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.2 0 0 0 0 0.2 0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    background: var(--grain), linear-gradient(180deg, var(--clip), color-mix(in srgb, var(--clip) 93%, #000));
+    clip-path: polygon(0 2%, 8% 0, 22% 1.5%, 37% 0.3%, 55% 1.8%, 71% 0, 88% 1.2%, 100% 0.2%, 99.2% 25%, 100% 52%,
+      99% 78%, 100% 98.8%, 86% 100%, 70% 98.5%, 52% 100%, 36% 98.6%, 19% 100%, 4% 98.7%, 0 100%, 0.8% 74%, 0 48%, 1% 23%);
+  }
+  .outlet {
+    display: block; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid currentColor;
+    font: 700 0.8rem/1.2 Georgia, "Times New Roman", serif; text-transform: uppercase; letter-spacing: 0.12em;
+  }
+  .hl {
+    display: block; overflow-wrap: anywhere;
+    font-family: var(--slab); font-stretch: var(--tight); font-weight: 800; font-size: 1.6rem; line-height: 1.02;
+    text-transform: uppercase;
+  }
+  .quote { display: block; margin-top: 10px; font: italic 400 1rem/1.45 Georgia, "Times New Roman", serif; }
+  .date { display: block; margin-top: 12px; font: 400 0.8rem/1.3 Georgia, "Times New Roman", serif; }
+</style>

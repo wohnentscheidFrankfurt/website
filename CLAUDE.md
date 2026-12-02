@@ -37,8 +37,8 @@ live only in the archive clone `../website-archiv` (`docs/architecture.md`, Depl
 
 ## Layout
 
-- `src/pages/`: one file per page (start, events, Impressum, Datenschutz, `/danke/`, `/fehler/`, `/bestaetigen/`),
-  English twins in `src/pages/en/`. `src/views/`: bodies of the start, events and after-form pages, shared by both languages.
+- `src/pages/`: one file per page (start, events, Presse, Impressum, Datenschutz, `/danke/`, `/fehler/`, `/bestaetigen/`),
+  English twins in `src/pages/en/`. `src/views/`: bodies of the start, events, press and after-form pages, shared by both languages.
   `src/i18n/`: route table (`routes.ts`) and dictionary (`ui.ts`).
   `src/layouts/Base.astro`: frame of every page (language, meta tags, base styles).
 - `integrations/`: Astro integrations. `map.mjs` checks the map repo `../sozialraum-frankfurt` and copies its HTML
@@ -47,8 +47,9 @@ live only in the archive clone `../website-archiv` (`docs/architecture.md`, Depl
 - `src/components/`: header, menu, heart, footer (three columns), event card, flyer with countdown and share sticker,
   "Mitmachen" (`Join`), language switch (`LangSwitch`), band "Bleib informiert" above the footer (`StayInformed`),
   map teaser on the start page (`MapTeaser`; English only while the English map is online), the Instagram mark of footer and phone menu (`InstagramIcon`),
-  the event gallery with its PhotoSwipe lightbox (`Gallery`).
+  the event gallery with its PhotoSwipe lightbox (`Gallery`), the press clipping (`PressClip`).
 - `src/content/events/`: one Markdown file per event. `src/lib/events.ts`: date logic.
+- `src/content/press.yaml`: one entry per report about us. `src/lib/press.ts`: its schema, order and date line.
 - `src/lib/nav.ts`: menu items. The desktop bar and the phone menu both read them. `src/lib/social.ts`: our
   Instagram and GitHub addresses. `src/lib/glide.ts`: the glide on links to the current page (curve and duration
   at the top).
@@ -57,7 +58,7 @@ live only in the archive clone `../website-archiv` (`docs/architecture.md`, Depl
   units and `set-secrets.sh`, the source of the live files.
 - `tests/`: Playwright checks (desktop Chrome, Chrome at 390 px with touch, iPhone in WebKit). `tests/api/`: `node:test` checks of the API.
 - `docs/`: the living docs. They describe the project as it is now; Git keeps the past. `architecture.md`
-  (reference and explanation: build, checks, server, deploy), `add-event.md` and `newsletter-qr.md` (how-to).
+  (reference and explanation: build, checks, server, deploy), `add-event.md`, `add-press.md` and `newsletter-qr.md` (how-to).
 - `dist/`, `node_modules/`, `test-results/`: not in Git.
 
 ## Way of working (confirmed by the user)

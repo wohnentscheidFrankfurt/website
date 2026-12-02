@@ -1,14 +1,14 @@
 // Checks that hold for every page. Add new pages to PAGES.
 import { test, expect } from "@playwright/test";
 
-const PAGES = ["/", "/veranstaltungen/", "/impressum/", "/datenschutz/"];
+const PAGES = ["/", "/veranstaltungen/", "/presse/", "/impressum/", "/datenschutz/"];
 // The English pages.
-const PAGES_EN = ["/en/", "/en/events/", "/en/imprint/", "/en/privacy/"];
+const PAGES_EN = ["/en/", "/en/events/", "/en/press/", "/en/imprint/", "/en/privacy/"];
 const ORIGIN = "https://wohnentscheid-frankfurt.de";
 // German page and English page of every pair that exists.
 const COUNTERPART = { "/": "/en/", "/veranstaltungen/": "/en/events/", "/en/": "/", "/en/events/": "/veranstaltungen/",
   "/impressum/": "/en/imprint/", "/datenschutz/": "/en/privacy/", "/en/imprint/": "/impressum/",
-  "/en/privacy/": "/datenschutz/" };
+  "/en/privacy/": "/datenschutz/", "/presse/": "/en/press/", "/en/press/": "/presse/" };
 const NAME = { de: "EN – Show the English version", en: "DE – Deutsche Version anzeigen" };
 const GERMAN_ONLY = ["Veranstaltungen", "Mitmachen", "Bleib informiert", " Uhr", "Einlass", "Startseite", "Datenschutz", "Impressum"];
 // German names that stay on the two English legal pages: the binding note and the authority.
@@ -190,6 +190,8 @@ for (const path of [...PAGES_EN, "/en/thanks/", "/en/error/", "/en/confirm/"]) {
   test(`${path} shows no German words and links English pages`, async ({ page }) => {
     await page.goto(path);
     let text = await page.locator("body").evaluate((el) => el.innerText);
+    // Text marked German stays German on purpose, e.g. the headlines on the press page.
+    for (const german of await page.locator('body [lang="de"]').allInnerTexts()) text = text.replaceAll(german, "");
     for (const allowed of LEGAL_EN_ALLOWED[path] ?? []) text = text.replaceAll(allowed, "");
     for (const word of GERMAN_ONLY) expect(text).not.toContain(word);
     const footer = page.locator("footer");

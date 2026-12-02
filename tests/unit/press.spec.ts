@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
-import { dateLine, pressEntry, sortPress } from "../../src/lib/press.ts";
+import { dateLine, idsInFile, pressEntry, sortPress } from "../../src/lib/press.ts";
 
 // WCAG relative luminance of "#rrggbb".
 function luminance(hex: string): number {
@@ -30,13 +30,19 @@ test("the date line names date, kind and extras", () => {
 });
 
 test("newest first, same day keeps the file order", () => {
+  // The collection may hand the entries over in any order.
   const entries = [
+    { id: "d", date: new Date("2026-09-24") },
+    { id: "c", date: new Date("2026-11-12") },
     { id: "a", date: new Date("2026-09-24") },
     { id: "b", date: new Date("2026-11-12") },
-    { id: "c", date: new Date("2026-11-12") },
-    { id: "d", date: new Date("2026-09-24") },
   ];
-  expect(sortPress(entries).map((e) => e.id)).toEqual(["b", "c", "a", "d"]);
+  expect(sortPress(entries, ["a", "b", "c", "d"]).map((e) => e.id)).toEqual(["b", "c", "a", "d"]);
+});
+
+test("the ids in the file, in their order", () => {
+  const source = "# comment\n\n- id: 2026-11-12-fr\n  date: 2026-11-12\n\n- id: \"2026-11-12-fr-2\"\n  title: \"- id: no\"\n- id: '2026-09-24-x'\n";
+  expect(idsInFile(source)).toEqual(["2026-11-12-fr", "2026-11-12-fr-2", "2026-09-24-x"]);
 });
 
 test("the schema refuses a wrong kind, http and a bad start", () => {

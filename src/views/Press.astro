@@ -1,0 +1,74 @@
+---
+// Press page: every report about us as a clipping, newest first, then the press contact.
+// Entries: src/content/press.yaml (docs/add-press.md).
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import PressClip from "../components/PressClip.astro";
+import { idsInFile, sortPress } from "../lib/press";
+import source from "../content/press.yaml?raw";
+import type { Lang } from "../i18n/routes";
+import { ui } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const MAIL = "info@wohnentscheid-frankfurt.de";
+
+const entries = sortPress(
+  (await getCollection("press")).map((entry) => ({ entry, id: entry.id, date: entry.data.date })),
+  idsInFile(source),
+);
+---
+<Base lang={lang} title={t.titles.press}>
+  <h1>{t.press.title}</h1>
+  <div class="stack-m">
+    <ul data-press>
+      {entries.map(({ entry }) => <PressClip entry={entry} lang={lang} />)}
+    </ul>
+    <section data-press-contact>
+      <h2>{t.press.contactTitle}</h2>
+      <p>{t.press.contactText}</p>
+      <a class="press-mail" href={`mailto:${MAIL}?subject=${encodeURIComponent(t.press.mailSubject)}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="1.5" /><path d="M3.5 6l8.5 7 8.5-7" /></svg>
+        {t.press.button}
+      </a>
+      <p class="address">{MAIL}</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  h1 { margin: 32px 0 24px; font-size: clamp(2.25rem, 9vw, 4rem); }
+  h2 { margin: 0 0 12px; font-size: clamp(1.625rem, 4vw, 2rem); }
+
+  /* One column; three from 720 px. The padding leaves room for the tilt. */
+  ul { display: grid; gap: 26px; margin: 0; padding: 8px 6px 0; list-style: none; }
+  @media (min-width: 720px) {
+    ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: start; }
+  }
+
+  section p { margin: 0 0 16px; }
+  section .address { margin: 14px 0 0; font-size: 0.9375rem; }
+
+  /* The mail button looks like the active view of the map: white, black frame, black shadow down right,
+     like a misprint. It is as wide as its text. */
+  .press-mail {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 48px; box-sizing: border-box;
+    padding: 9px 20px 10px 16px; background: #fff; color: var(--ink); text-decoration: none;
+    box-shadow: inset 0 0 0 2px var(--ink), 4px 4px 0 var(--ink);
+    font-family: var(--slab); font-stretch: var(--wide); font-weight: 700; font-size: 1.25rem; line-height: 1.1;
+    transition: translate 120ms ease, box-shadow 120ms ease;
+  }
+  .press-mail svg {
+    width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round;
+  }
+  .press-mail:hover { translate: -1px -1px; box-shadow: inset 0 0 0 2px var(--ink), 5px 5px 0 var(--ink); }
+  .press-mail:active { translate: 3px 3px; box-shadow: inset 0 0 0 2px var(--ink), 1px 1px 0 var(--ink); }
+  .press-mail:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
+  @media (prefers-reduced-motion: reduce) {
+    .press-mail { transition: none; }
+    .press-mail:hover, .press-mail:active { translate: none; }
+  }
+</style>

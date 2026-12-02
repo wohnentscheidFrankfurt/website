@@ -1,10 +1,11 @@
 // Route table of the site: every page has a German and an English path. Pure, no Astro imports.
 export type Lang = "de" | "en";
-export type RouteKey = "home" | "events" | "imprint" | "privacy" | "thanks" | "error" | "confirm";
+export type RouteKey = "home" | "events" | "press" | "imprint" | "privacy" | "thanks" | "error" | "confirm";
 
 export const ROUTES: Record<RouteKey, Record<Lang, string>> = {
   home: { de: "/", en: "/en/" },
   events: { de: "/veranstaltungen/", en: "/en/events/" },
+  press: { de: "/presse/", en: "/en/press/" },
   imprint: { de: "/impressum/", en: "/en/imprint/" },
   privacy: { de: "/datenschutz/", en: "/en/privacy/" },
   thanks: { de: "/danke/", en: "/en/thanks/" },

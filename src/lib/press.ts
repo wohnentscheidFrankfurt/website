@@ -28,9 +28,14 @@ export const pressEntry = z.object({
   quote: z.string().min(1).optional(),
 });
 
-/** Newest first. Reports of the same day keep their order in the file. */
-export function sortPress<T extends { date: Date }>(entries: T[]): T[] {
-  return [...entries].sort((a, b) => +b.date - +a.date);
+/** The ids of press.yaml in file order. getCollection does not keep that order. */
+export function idsInFile(source: string): string[] {
+  return [...source.matchAll(/^-\s+id:\s*["']?([^"'\s]+)["']?\s*$/gm)].map((m) => m[1]);
+}
+
+/** Newest first. Reports of the same day keep their order in the file (`order`: ids in file order). */
+export function sortPress<T extends { id: string; date: Date }>(entries: T[], order: string[]): T[] {
+  return [...entries].sort((a, b) => +b.date - +a.date || order.indexOf(a.id) - order.indexOf(b.id));
 }
 
 /** "2. Oktober 2026 · Podcast, ab 3:17" or "1 October 2026 · Article · FAZ+" */

@@ -4,7 +4,7 @@ import type { Lang } from "./routes";
 import type { PressKind } from "../lib/press";
 
 export interface Ui {
-  titles: { home: string; events: string; imprint: string; privacy: string; thanks: string; error: string; confirm: string };
+  titles: { home: string; events: string; press: string; imprint: string; privacy: string; thanks: string; error: string; confirm: string };
   frame: {
     homeLink: string;
     desktopNav: string;
@@ -65,8 +65,16 @@ export interface Ui {
     qrAlt: string;
   };
   events: { title: string; upcoming: string; past: string; none: string };
-  // Press page: labels of the kinds of report and the word before an audio start ("ab 3:17").
-  press: { kinds: Record<PressKind, string>; from: string };
+  // Press page. kinds: labels of the kinds of report; from: the word before an audio start ("ab 3:17").
+  press: {
+    title: string;
+    contactTitle: string;
+    contactText: string;
+    button: string;
+    mailSubject: string;
+    kinds: Record<PressKind, string>;
+    from: string;
+  };
   signup: {
     thanksTitle: string;
     thanksP1: string;
@@ -89,6 +97,7 @@ const de: Ui = {
   titles: {
     home: "Wohnentscheid Frankfurt",
     events: "Veranstaltungen – Wohnentscheid Frankfurt",
+    press: "Presse – Wohnentscheid Frankfurt",
     imprint: "Impressum – Wohnentscheid Frankfurt",
     privacy: "Datenschutz – Wohnentscheid Frankfurt",
     thanks: "Fast geschafft – Wohnentscheid Frankfurt",
@@ -168,6 +177,11 @@ const de: Ui = {
   },
   events: { title: "Veranstaltungen", upcoming: "Demnächst", past: "Rückblick", none: "Neue Termine folgen bald." },
   press: {
+    title: "Presse",
+    contactTitle: "Presseanfragen",
+    contactText: "Ihr wollt über uns berichten? Schreibt uns. Wir antworten schnell.",
+    button: "Schreibt uns",
+    mailSubject: "Presseanfrage",
     kinds: { article: "Artikel", interview: "Interview", background: "Hintergrund", podcast: "Podcast", radio: "Radio", tv: "TV" },
     from: "ab",
   },
@@ -193,6 +207,7 @@ const en: Ui = {
   titles: {
     home: "Wohnentscheid Frankfurt",
     events: "Events – Wohnentscheid Frankfurt",
+    press: "Press – Wohnentscheid Frankfurt",
     imprint: "Imprint – Wohnentscheid Frankfurt",
     privacy: "Privacy – Wohnentscheid Frankfurt",
     thanks: "Almost done – Wohnentscheid Frankfurt",
@@ -272,6 +287,11 @@ const en: Ui = {
   },
   events: { title: "Events", upcoming: "Coming up", past: "Past events", none: "New dates will follow soon." },
   press: {
+    title: "Press",
+    contactTitle: "Press enquiries",
+    contactText: "Want to report on us? Write to us. We answer quickly.",
+    button: "Write to us",
+    mailSubject: "Press enquiry",
     kinds: { article: "Article", interview: "Interview", background: "Background", podcast: "Podcast", radio: "Radio", tv: "TV" },
     from: "from",
   },
