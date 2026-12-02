@@ -64,6 +64,13 @@ const quote = e.quote && (e.lang === "de" ? `„${e.quote}“` : `“${e.quote}�
     font-family: var(--slab); font-stretch: var(--tight); font-weight: 800; font-size: 1.6rem; line-height: 1.02;
     text-transform: uppercase;
   }
+  /* Three columns from 720 px (src/views/Press.astro). Up to about 860 px a column is too narrow for the longest
+     words ("BÜRGERENTSCHEID", "ENTWICKLUNGSSTADT") at full size, so headline and outlet scale with the column:
+     text width is about 33.3vw − 72px; the longest headline word needs 8.2 times the font size, the outlet 15 times. */
+  @media (min-width: 720px) {
+    .hl { font-size: min(1.6rem, calc(3.9vw - 9px)); }
+    .outlet { font-size: min(0.8rem, calc(2.2vw - 4.8px)); }
+  }
   .quote { display: block; margin-top: 10px; font: italic 400 1rem/1.45 Georgia, "Times New Roman", serif; }
   .date { display: block; margin-top: 12px; font: 400 0.8rem/1.3 Georgia, "Times New Roman", serif; }
 </style>

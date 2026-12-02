@@ -122,6 +122,29 @@ for (const [lang, path] of Object.entries(PATHS)) {
     expect(new Set(await lefts()).size).toBe(1);
   });
 
+  test(`${path}: no word breaks and nothing is cut off, from 320 to 1400 px`, async ({ page }) => {
+    await page.goto(path);
+    for (const width of [320, 390, 720, 768, 820, 900, 1024, 1400]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => document.fonts.ready);
+      const problems = await clips(page).locator(".outlet, .hl").evaluateAll((els) => els.flatMap((el) => {
+        const found = [];
+        if (el.scrollWidth > el.clientWidth) found.push(`too wide: ${el.textContent}`);
+        const node = el.firstChild;
+        // Every word stands on one line: a word that wraps has two client rects.
+        // A break after a hyphen ("Rhein-|Main") is fine, so the parts between hyphens count as words.
+        for (const match of node.textContent.matchAll(/[^\s-]+/g)) {
+          const range = document.createRange();
+          range.setStart(node, match.index);
+          range.setEnd(node, match.index + match[0].length);
+          if (range.getClientRects().length > 1) found.push(`split: ${match[0]}`);
+        }
+        return found;
+      }));
+      expect(problems, `at ${width} px`).toEqual([]);
+    }
+  });
+
   test(`${path}: no horizontal scroll at 320 px`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await page.goto(path);
