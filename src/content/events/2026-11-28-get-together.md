@@ -35,6 +35,14 @@ gallery:
     alt: "Flipchart der AG Wohnen für Alle? an einer Pinnwand. Davor schreibt eine Person."
     caption: "Wohnen für Alle?"
   - kind: flipchart
+    src: "../../assets/events/2026-11-28-get-together/flipchart-junges-wohnen.jpg"
+    alt: "Flipchart der AG Junges Wohnen mit roten und blauen Klebepunkten. Zwei Hände halten es vor hohen Fenstern hoch."
+    caption: "Junges Wohnen"
+  - kind: flipchart
+    src: "../../assets/events/2026-11-28-get-together/flipchart-leerstand.jpg"
+    alt: "Zwei Plakate der AG Leerstand, Umnutzung und Aufstockung an einer Pinnwand. Links fünf Forderungen mit vielen roten Klebepunkten, rechts eine Mindmap."
+    caption: "Leerstand, Umnutzung & Aufstockung"
+  - kind: flipchart
     src: "../../assets/events/2026-11-28-get-together/punkte-kleben.jpg"
     alt: "Drei Menschen an einer Pinnwand. Eine Person zeigt auf ein Plakat."
     caption: "Punkte kleben für das Stimmungsbild"
@@ -62,6 +70,10 @@ en:
       caption: "Rents & climate"
     - alt: "Flip chart of the group Housing for all? on a board. A person writes on it."
       caption: "Housing for all?"
+    - alt: "Flip chart of the group Housing for young people with red and blue dots. Two hands hold it up in front of high windows."
+      caption: "Housing for young people"
+    - alt: "Two posters of the group Empty buildings, new use and extra floors on a board. On the left five demands with many red dots, on the right a mind map."
+      caption: "Empty buildings, new use & extra floors"
     - alt: "Three people at a board. One person points at a poster."
       caption: "Putting dots on the posters"
     - alt: "Many people stand together in the hall of the Villa Gründergeist."

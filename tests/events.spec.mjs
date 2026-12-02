@@ -97,7 +97,7 @@ test("Get Together gallery shows photos and the dot-voted flip charts", async ({
     kind: e.closest("li").className, href: e.getAttribute("href"),
   })));
   expect(links.map((l) => l.kind)).toEqual(
-    ["photo", "photo", "photo", "flipchart", "flipchart", "flipchart", "flipchart", "photo"]);
+    ["photo", "photo", "photo", "flipchart", "flipchart", "flipchart", "flipchart", "flipchart", "flipchart", "photo"]);
   for (const link of links) expect((await request.get(link.href)).status()).toBe(200);
   await expect(gallery.locator("figcaption")).toHaveText([
     "Musik von Mistelfink zum Eingrooven",
@@ -105,6 +105,8 @@ test("Get Together gallery shows photos and the dot-voted flip charts", async ({
     "Boden, öffentlicher Wohnungsbau & Genossenschaften",
     "Mieten & Klima",
     "Wohnen für Alle?",
+    "Junges Wohnen",
+    "Leerstand, Umnutzung & Aufstockung",
     "Punkte kleben für das Stimmungsbild",
     "Abschlussrunde",
   ]);
@@ -201,10 +203,12 @@ test.describe("English events page", () => {
       "Land, public housing & cooperatives",
       "Rents & climate",
       "Housing for all?",
+      "Housing for young people",
+      "Empty buildings, new use & extra floors",
       "Putting dots on the posters",
       "Closing round",
     ]);
-    await expect(past.locator(".gallery img")).toHaveCount(8);
+    await expect(past.locator(".gallery img")).toHaveCount(10);
     for (const alt of await past.locator(".gallery img").evaluateAll((els) => els.map((e) => e.alt))) {
       expect(alt.length).toBeGreaterThan(0);
     }
