@@ -219,6 +219,7 @@ Each event card shows a square share picture (rules: `add-event.md`). On the sta
 Header: like b-side, only the black heart links home (34 px in a 48 px target). The link name is
 "Wohnentscheid Frankfurt – Startseite". The name itself stands on the start page, in the red logo.
 From 900 px the menu items follow in one line. Below, the roof burger opens the house menu.
+The items are Veranstaltungen, Mitmachen and Presse (`src/lib/nav.ts`).
 Like on b-side, an item turns orange (`--hover`) on hover, the language switch a darker orange. Nothing in the bar is underlined.
 The heart turns orange (`--hover`) on hover too, as on b-side. It is an img, so on hover its own file becomes a CSS mask
 over an orange background.
@@ -230,6 +231,7 @@ the right end of the bar on desktop and left of the burger on phones. Like on b-
 white Instagram mark after the items (40 px in a 48 px target, name "Instagram"). It ends with a text link to the
 other language. On phones without JavaScript the switch sits right of the bar, so at 320 px the row is tight.
 On short screens (up to 600 px high) the menu list is tighter, so it fits on phones held sideways.
+There the list starts `15dvh + 24px` from the top. A fourth item would push the last link off a 568×320 screen.
 The phone menu closes on a click on an item. Otherwise a jump within the page leaves it open.
 The heart is `heart.svg`, black (ink #111) like on b-side. It beats twice ("lub-dub", scale to 1.2, 1 s
 each) and then stays. So it stops after 2 seconds, within 5 (WCAG 2.2.2). It beats only on a new visit, on any page.
@@ -271,7 +273,7 @@ Band "Bleib informiert": black, white text, white buttons, white focus rings. Fr
 Under the form stands only the line "Oder schreib an …". The privacy page is one short scroll away in the footer.
 
 Footer: three centred columns (stacked under 720 px). B-side has a black link bar above them.
-We leave it out: the band "Bleib informiert" sits right above, and the bar would only repeat links. The column "Wohnentscheid Frankfurt" links Startseite, Veranstaltungen, Impressum and Datenschutz.
+We leave it out: the band "Bleib informiert" sits right above, and the bar would only repeat links. The column "Wohnentscheid Frankfurt" links Startseite, Veranstaltungen, Presse, Impressum and Datenschutz.
 The column "Andere Plattformen" links Instagram and GitHub (the account `wohnentscheidFrankfurt`), each with its
 icon in front of the name, like b-side. Only the name is underlined.
 All links are plain, nothing loads from outside. "Schreib uns" in the column "Mitmachen" jumps to

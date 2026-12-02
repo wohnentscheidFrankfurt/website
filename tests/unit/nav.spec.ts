@@ -1,14 +1,16 @@
 import { test, expect } from "@playwright/test";
 import { navItems, isCurrent } from "../../src/lib/nav.ts";
 
-test("the navigation lists the events page and Mitmachen", () => {
+test("the navigation lists the events page, Mitmachen and the press page", () => {
   expect(navItems("de")).toEqual([
     { href: "/veranstaltungen/", label: "Veranstaltungen" },
     { href: "/#mitmachen", label: "Mitmachen" },
+    { href: "/presse/", label: "Presse" },
   ]);
   expect(navItems("en")).toEqual([
     { href: "/en/events/", label: "Events" },
     { href: "/en/#get-involved", label: "Get involved" },
+    { href: "/en/press/", label: "Press" },
   ]);
 });
 

@@ -116,7 +116,8 @@ for (const path of [...PAGES, ...PAGES_EN, ...NOINDEX_PAGES]) {
     }
     const first = footer.locator(".footer-columns section").first();
     await expect(first.getByRole("heading")).toHaveText("Wohnentscheid Frankfurt");
-    await expect(first.locator("a")).toHaveText(["Startseite", "Veranstaltungen", "Impressum", "Datenschutz"]);
+    await expect(first.locator("a")).toHaveText(["Startseite", "Veranstaltungen", "Presse", "Impressum", "Datenschutz"]);
+    await expect(first.getByRole("link", { name: "Presse" })).toHaveAttribute("href", "/presse/");
     await expect(first.getByRole("link", { name: "Impressum" })).toHaveAttribute("href", "/impressum/");
     await expect(first.getByRole("link", { name: "Datenschutz" })).toHaveAttribute("href", "/datenschutz/");
     await expectPlatforms(footer);
@@ -151,7 +152,8 @@ for (const path of [...PAGES_EN, "/en/thanks/", "/en/error/", "/en/confirm/"]) {
       await expect(footer.getByRole("heading", { name })).toBeVisible();
     }
     const first = footer.locator(".footer-columns section").first();
-    await expect(first.locator("a")).toHaveText(["Home", "Events", "Imprint", "Privacy"]);
+    await expect(first.locator("a")).toHaveText(["Home", "Events", "Press", "Imprint", "Privacy"]);
+    await expect(first.getByRole("link", { name: "Press" })).toHaveAttribute("href", "/en/press/");
     await expect(first.getByRole("link", { name: "Imprint" })).toHaveAttribute("href", "/en/imprint/");
     await expect(first.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/en/privacy/");
     await expect(footer.getByRole("link", { name: "Write to us" })).toHaveAttribute("href", "/en/#get-involved");

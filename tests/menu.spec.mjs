@@ -387,7 +387,7 @@ test("the phone menu of the English pages is English", async ({ page }, testInfo
   await expect(menu(page)).toHaveAttribute("aria-label", "Menu");
   await openMenu(page);
   // The Instagram link is an icon: it has no text, only its name.
-  await expect(menu(page).locator("a")).toHaveText(["Home", "Events", "Get involved", "", "Zur deutschen Version"]);
+  await expect(menu(page).locator("a")).toHaveText(["Home", "Events", "Get involved", "Press", "", "Zur deutschen Version"]);
   await expect(menu(page).locator("a[aria-current=page]")).toHaveText("Events");
   await expect(page.getByRole("link", { name: "Wohnentscheid Frankfurt – Home" })).toBeVisible();
 });
@@ -416,7 +416,7 @@ test.describe("without JavaScript", () => {
     expect(switchBox.x + switchBox.width).toBeLessThanOrEqual(header.x + header.width);
     expect(switchBox.y).toBeGreaterThanOrEqual(header.y);
     expect(switchBox.y + switchBox.height).toBeLessThanOrEqual(header.y + header.height);
-    for (const name of english ? ["Events", "Get involved"] : ["Veranstaltungen", "Mitmachen"]) {
+    for (const name of english ? ["Events", "Get involved", "Press"] : ["Veranstaltungen", "Mitmachen", "Presse"]) {
       const item = page.locator("nav.desktop-nav").getByRole("link", { name });
       await expect(item).toBeVisible();
       const box = await item.boundingBox();
@@ -458,13 +458,14 @@ test.describe("phone menu", () => {
     if (testInfo.project.name === DESKTOP) await page.setViewportSize({ width: 390, height: 844 });
   });
 
-  test("burger opens the menu with both items", async ({ page }) => {
+  test("burger opens the menu with all items", async ({ page }) => {
     await page.goto("/");
     await expect(burger(page)).toHaveAttribute("aria-controls", "menu");
     await expect(menu(page)).toHaveAttribute("aria-label", "Menü");
     await openMenu(page);
     await expect(menu(page).getByRole("link", { name: "Startseite" })).toBeVisible();
     await expect(menu(page).getByRole("link", { name: "Veranstaltungen" })).toBeVisible();
+    await expect(menu(page).getByRole("link", { name: "Presse" })).toBeVisible();
   });
 
   test("current item is marked and coloured", async ({ page }) => {
