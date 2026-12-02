@@ -1,11 +1,20 @@
 ---
 // Frame of every page: language, meta tags, base styles, main area, the band "Bleib informiert" and footer.
 // Indexable pages link their counterpart in the other language (hreflang). x-default is the German page.
+// Every page carries a link preview (Open Graph) and the icons. Texts come from the start page: its intro and alts.
 import "../styles/global.css";
+import { getImage } from "astro:assets";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import StayInformed from "../components/StayInformed.astro";
 import { counterpart, type Lang } from "../i18n/routes";
+import { ui } from "../i18n/ui";
+// preview.png: the start page hero as a link preview, made with sharp on a white 1200×630 canvas.
+// The drawing utopie.png resized to 945×590 (lanczos3) at left 245, top 28.
+// logo-red.png resized to 470×342 (lanczos3) at left 30, top 24, half on the drawing.
+import preview from "../assets/brand/preview.png";
+import logo from "../assets/brand/logo.png";
+import heart from "../assets/brand/heart.svg";
 interface Props {
   title: string;
   lang: Lang;
@@ -20,6 +29,14 @@ const here = Astro.url.pathname;
 const other = noindex ? undefined : counterpart(here);
 const german = lang === "de" ? here : other;
 const english = lang === "en" ? here : other;
+// The build re-encodes the picture, so its URL carries a hash and a new picture gets a new URL in the apps' caches.
+const previewJpeg = await getImage({ src: preview, format: "jpeg", quality: 80, width: 1200, height: 630 });
+// iOS paints transparency black, so the home screen icon gets a white ground.
+const touchIcon = await getImage({ src: logo, format: "png", width: 180, height: 180, background: "#fff" });
+// The same file as the header heart (Heart.astro), so the browser loads it once.
+const icon = await getImage({ src: heart, format: "svg", width: 80, height: 80 });
+const locale = { de: "de_DE", en: "en_GB" };
+const description = ui[lang].start.intro;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -31,6 +48,22 @@ const english = lang === "en" ? here : other;
     {!noindex && <link rel="alternate" hreflang="en" href={origin + english} />}
     {!noindex && <link rel="alternate" hreflang="x-default" href={origin + german} />}
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={icon.src} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={touchIcon.src} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Wohnentscheid Frankfurt" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={origin + here} />
+    <meta property="og:locale" content={locale[lang]} />
+    <meta property="og:locale:alternate" content={locale[lang === "de" ? "en" : "de"]} />
+    <meta property="og:image" content={origin + previewJpeg.src} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${ui[lang].start.logoAlt}. ${ui[lang].start.drawingAlt}`} />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <Header lang={lang} />

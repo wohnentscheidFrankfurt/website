@@ -205,3 +205,40 @@ for (const path of [...PAGES_EN, "/en/thanks/", "/en/error/", "/en/confirm/"]) {
     for (const href of hrefs.filter((h) => h.startsWith("/"))) expect(href.startsWith("/en/")).toBe(true);
   });
 }
+
+// Link preview (Open Graph): every page built by Astro, both languages, noindex pages too.
+// Picture and texts come from the start page of the same language: its drawing, its red logo and its intro.
+for (const path of [...PAGES, ...PAGES_EN, ...NOINDEX_PAGES]) {
+  const lang = path.startsWith("/en/") ? "en" : "de";
+  test(`${path} has a link preview`, async ({ page }) => {
+    await page.goto(lang === "en" ? "/en/" : "/");
+    const intro = (await page.locator("[data-intro] p").innerText()).trim();
+    const logoAlt = await page.locator("h1 img").getAttribute("alt");
+    const drawingAlt = await page.locator("[data-hero] .stage img").getAttribute("alt");
+    await page.goto(path);
+    const meta = await page.evaluate(() => {
+      const all = {};
+      for (const el of document.head.querySelectorAll("meta[property], meta[name]")) {
+        const key = el.getAttribute("property") ?? el.getAttribute("name");
+        all[key] = el.getAttribute("content");
+      }
+      return all;
+    });
+    const title = await page.title();
+    expect(meta["og:type"]).toBe("website");
+    expect(meta["og:site_name"]).toBe("Wohnentscheid Frankfurt");
+    expect(meta["og:title"]).toBe(title);
+    expect(meta["og:url"]).toBe(ORIGIN + path);
+    expect(meta["og:locale"]).toBe(lang === "de" ? "de_DE" : "en_GB");
+    expect(meta["og:locale:alternate"]).toBe(lang === "de" ? "en_GB" : "de_DE");
+    expect(meta["description"]).toBe(intro);
+    expect(meta["og:description"]).toBe(intro);
+    // Absolute and https on our origin: apps ignore relative picture URLs.
+    expect(meta["og:image"]).toMatch(new RegExp(`^${ORIGIN}/_astro/preview\\.[\\w-]+\\.jpe?g$`));
+    expect(meta["og:image:type"]).toBe("image/jpeg");
+    expect(meta["og:image:width"]).toBe("1200");
+    expect(meta["og:image:height"]).toBe("630");
+    expect(meta["og:image:alt"]).toBe(`${logoAlt}. ${drawingAlt}`);
+    expect(meta["twitter:card"]).toBe("summary_large_image");
+  });
+}

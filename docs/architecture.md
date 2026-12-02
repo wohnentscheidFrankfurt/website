@@ -270,6 +270,18 @@ word and icon (9.5:1), white ring, black offset shadow. Paper plane and "Teilen"
 Only icon and word tilt: a tilted box would grow sideways and make phones scroll. It hangs 8 px over the flyer's
 edge, inside the 16 px gutter. It covers the end of the flyer's last lines; the shared image is complete.
 
+Link preview and icons: every page built by Astro carries Open Graph tags (`Base.astro`), noindex pages too.
+A shared link then shows the start page drawing with the red logo, title and intro, instead of a guessed image.
+The picture `src/assets/brand/preview.png` is white, 1200×630, with no text but the logo's name. So one picture
+serves both languages. Its recipe stands next to its import. The build re-encodes it to JPEG (about 120 KB, WhatsApp
+drops pictures over about 600 KB). Its URL carries a hash: apps cache previews by URL, so a new picture reaches new
+shares at once and old shares later. `og:image` is absolute; most apps ignore a relative URL.
+Title is the page title, description the start page intro (`ui.start.intro`), the picture's alt the logo's and
+the drawing's alt. Locale `de_DE` or `en_GB`. Some apps crop a small square from the middle and cut the logo; the
+large preview shows all. The map pages are not built by Astro and have no preview yet.
+The tab icon is the black heart (the header's file). The home screen icon (`apple-touch-icon`) is `logo.png` at
+180 px on white, because iOS paints transparency black. Apple Mail shows it when a preview has no picture.
+
 Band "Bleib informiert": black, white text, white buttons, white focus rings. From 900 px three columns
 (heading, mail, Signal), below stacked. The QR code brings its own white quiet zone and shows from 900 px only.
 Under the form stands only the line "Oder schreib an …". The privacy page is one short scroll away in the footer.
@@ -351,6 +363,9 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
   Language, one h1, white background, footer links, no horizontal scroll, no robots meta.
   Nothing loads from other origins. Brand fonts: family, case and width; date bars on the events page,
   visible headings only.
+- `tests/site.spec.mjs` also checks the link preview tags on every page.
+  `tests/preview.spec.mjs`: the files behind them (JPEG 1200×630 under 300 KB without EXIF, heart icon, opaque
+  180 px home screen icon), desktop only.
 - `tests/menu.spec.mjs`: the heart as brand (links home, size, link name), desktop bar,
   burger switch at 900 px. Phone menu (open, close, focus), sticky header.
   Header heart: black, beats twice, not again after a page change, reload or back. Orange on hover.
