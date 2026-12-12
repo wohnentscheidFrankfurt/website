@@ -454,10 +454,13 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
     `http.log.error`, which the global `exclude` drops.
   - `caddy validate` prints "Unnecessary header_up Host". That is expected: the line is needed when the upstream is
     plain HTTP, as in the test.
+- The site block imports `/etc/caddy/extra/*.caddy`. Such files hold temporary routes that are not in Git, for
+  example the Forderungs-Werkstatt. With no file there is no route; Caddy only warns.
 - Rollout order for a changed Caddyfile: Caddyfile to the server first (needs the user's go), then `./deploy.sh`.
   With the old Caddyfile an API outage on the English sign-up ends in an empty 502 instead of `/en/error/`.
   With the old Caddyfile the map loads but has no tiles.
   With the old Caddyfile `/newsletter` is a 404.
+  Create `/etc/caddy/extra/` (root, `chmod 750`, group `caddy`) before copying the file.
 - The API lives in `/opt/wohnentscheid-api`, owned by `deploy`. Node 24 comes from the NodeSource apt repo
   (key in `/etc/apt/keyrings/`, origin in `Unattended-Upgrade::Origins-Pattern`). Ubuntu's own `nodejs` 22
   cannot run `.ts`.

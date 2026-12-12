@@ -10,6 +10,9 @@
 
 # The site. Caddy gets the HTTPS certificates on its own and redirects HTTP to HTTPS.
 wohnentscheid-frankfurt.de {
+	# Temporary routes that live only on the server (none in Git). No file, no route.
+	import /etc/caddy/extra/*.caddy
+
 	# /api/* goes to the sign-up API on this machine, everything else is the static site.
 	# Do not add trusted_proxies anywhere: without it reverse_proxy replaces a client-sent X-Forwarded-For
 	# with the real address. The API trusts the first entry of that header for its rate limit.
