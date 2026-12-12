@@ -454,11 +454,8 @@ test("red logo is red", async ({ page }) => {
 });
 
 // The English start page. The German checks above run on "/".
-const FLYER_ALT_EN = readFileSync("src/content/events/2026-12-10-follow-up.md", "utf8")
-  .match(/^ {2}flyerAlt: "(.*)"$/m)?.[1]; // gone once the past event drops its flyer (docs/add-event.md)
 const DRAWING_ALT_EN =
   "Drawing: Three apartment buildings on an oval island: an old building with a tower, a long block and a building with eight sides. Solar panels and raised beds on the roofs. Between them a round garden with trees. People play chess, skip rope and ride bikes.";
-const FOLLOW_UP = "2026-12-10-follow-up";
 
 test.describe("English start page", () => {
   async function openEn(page, now) {
@@ -475,11 +472,16 @@ test.describe("English start page", () => {
 
   test("the flyer is the English one and links to the English event", async ({ page }) => {
     test.skip(!(await showsFlyer(page)), "no upcoming event with a flyer");
+    const id = (await flyer(page).getAttribute("href")).split("#")[1];
+    await page.goto("/en/events/");
+    const card = page.locator(`article[data-event="${id}"]`);
+    const name = `${(await card.locator("h3").textContent()).trim()} – ${(await card.locator(".bar").textContent()).trim()}`;
+    const alt = readFileSync(`src/content/events/${id}.md`, "utf8").match(/^ {2}flyerAlt: "(.*)"$/m)[1];
     await page.goto("/en/");
     await expect(next(page).getByRole("heading", { name: "Next event", exact: true })).toHaveCount(1);
-    await expect(flyer(page)).toHaveAttribute("href", `/en/events/#${FOLLOW_UP}`);
-    await expect(flyer(page).locator("picture img")).toHaveAttribute("alt", FLYER_ALT_EN);
-    await expect(flyer(page)).toHaveAccessibleName("Follow-Up – Thu 10 December 2026");
+    await expect(flyer(page)).toHaveAttribute("href", `/en/events/#${id}`);
+    await expect(flyer(page).locator("picture img")).toHaveAttribute("alt", alt);
+    await expect(flyer(page)).toHaveAccessibleName(name);
     // The English flyer file, not the German one.
     expect(await flyer(page).locator("picture img").getAttribute("src")).toContain("flyer-en");
   });
@@ -509,8 +511,12 @@ test.describe("English start page", () => {
 
     test("the date line shows the 12 h start time", async ({ page }) => {
       test.skip(!(await showsFlyer(page)), "no upcoming event with a flyer");
+      const id = (await flyer(page).getAttribute("href")).split("#")[1];
+      await page.goto("/en/events/");
+      const bar = (await page.locator(`article[data-event="${id}"] .bar`).textContent()).trim();
       await page.goto("/en/");
-      await expect(timer(page)).toHaveText("Thu 10 December 2026 · 7 pm", SEEN);
+      // "Thu 10 December 2026 · 7 pm"
+      await expect(timer(page)).toHaveText(new RegExp(`^${bar} · \\d{1,2}(:\\d{2})? [ap]m$`), SEEN);
     });
   });
 });

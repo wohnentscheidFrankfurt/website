@@ -3,7 +3,6 @@ import { test, expect } from "@playwright/test";
 
 const GET_TOGETHER = "2026-11-28-get-together";
 const KICKOFF = "2026-10-03-auftakt";
-const FOLLOW_UP = "2026-12-10-follow-up";
 const article = (page, id) => page.locator(`article[data-event="${id}"]`);
 
 test("events page sorts every event by the build day", async ({ page }) => {
@@ -165,7 +164,7 @@ for (const path of ["/veranstaltungen/", "/en/events/"]) test(`card pictures are
 test("the English page shows the English pictures", async ({ page }) => {
   const sources = async (path) => {
     await page.goto(path);
-    return Promise.all([FOLLOW_UP, GET_TOGETHER, KICKOFF].map((id) => article(page, id).locator(".picture img").getAttribute("src")));
+    return Promise.all([GET_TOGETHER, KICKOFF].map((id) => article(page, id).locator(".picture img").getAttribute("src")));
   };
   const german = await sources("/veranstaltungen/");
   const english = await sources("/en/events/");
@@ -176,21 +175,10 @@ test("the English page shows the English pictures", async ({ page }) => {
 });
 
 test.describe("English events page", () => {
-  test("has English headings and the Follow-Up card", async ({ page }) => {
+  test("has English headings", async ({ page }) => {
     await page.goto("/en/events/");
-    const upcoming = page.locator(`[data-list="upcoming"] article[data-event="${FOLLOW_UP}"]`);
-    test.skip((await upcoming.count()) === 0, "the Follow-Up is over");
     await expect(page.getByRole("heading", { level: 1, name: "Events" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "Coming up" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Past events" })).toBeVisible();
-    const card = article(page, FOLLOW_UP);
-    await expect(card.getByText("Thu 10 December 2026")).toBeVisible();
-    await expect(card.getByRole("heading", { name: "Follow-Up" })).toBeVisible();
-    await expect(card.getByText("7 pm", { exact: true })).toBeVisible();
-    await expect(card.getByText("near Alte Oper")).toBeVisible();
-    await expect(card.locator(".body p")).toHaveCount(2);
-    await expect(card.locator(".body p").nth(1)).toHaveText("Shape it with us and tell everyone!");
-    await expect(card.locator(".callout")).toHaveText("10 December | 7 pm | Villa Gründergeist");
   });
 
   test("the Get Together card shows the English review and captions", async ({ page }) => {

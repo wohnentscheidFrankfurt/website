@@ -135,7 +135,7 @@ const de: Ui = {
     drawingAlt:
       "Zeichnung: Drei Wohnhäuser auf einer ovalen Insel, ein Altbau mit Turm, ein langer Block und ein achteckiger Bau. Auf den Dächern Solarzellen und Hochbeete. Dazwischen ein runder Garten mit Bäumen. Menschen spielen Schach, springen Seil und fahren Rad.",
     intro:
-      "Unsere Utopie: Bezahlbarer Wohnraum für Alle. Seit Anfang Oktober entwickeln wir Forderungen, um einen neuen Bürgerentscheid vorzubereiten. Am 10. Dezember geht es beim Follow-Up weiter.",
+      "Unsere Utopie: Bezahlbarer Wohnraum für Alle. Seit Anfang Oktober entwickeln wir Forderungen, um einen neuen Bürgerentscheid vorzubereiten.",
     nextOne: "Nächste Veranstaltung",
     nextMany: "Nächste Veranstaltungen",
     none: "Neue Termine folgen bald.",
@@ -247,7 +247,7 @@ const en: Ui = {
     drawingAlt:
       "Drawing: Three apartment buildings on an oval island: an old building with a tower, a long block and a building with eight sides. Solar panels and raised beds on the roofs. Between them a round garden with trees. People play chess, skip rope and ride bikes.",
     intro:
-      "Our dream: good homes that everyone can pay for. Since October, we have been writing demands to prepare a new citizens' referendum. On 10 December, we continue at the Follow-Up.",
+      "Our dream: good homes that everyone can pay for. Since October, we have been writing demands to prepare a new citizens' referendum.",
     nextOne: "Next event",
     nextMany: "Next events",
     none: "New dates will follow soon.",
