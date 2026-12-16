@@ -151,6 +151,8 @@ test("localizedArticle falls back to the German credit, and takes an English one
 
 test("titleLines counts the lines of a chart title at full size", () => {
   expect(titleLines("Wem gehört Frankfurt?")).toBe(1);
+  // As many characters, but wider ones.
+  expect(titleLines("Woher kommt Wohnraum?")).toBe(2);
   expect(titleLines("Wem gehören die Wohnungen in Frankfurt?")).toBe(2);
 });
 

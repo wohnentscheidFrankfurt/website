@@ -78,9 +78,9 @@ const digits = Math.max(...bars.map((bar) => bar.text.length));
   .rows li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
   .rows .track { height: 32px; }
   .label { min-width: 0; font-size: 0.875rem; line-height: 1.2; }
-  /* The type of the number is set here, so 1ch is the width of one of its digits. */
+  /* The type of the number is set here, so 1ch is the width of one of its digits. A % is wider, so there is some spare. */
   .line {
-    align-self: stretch; padding-right: calc(var(--digits) * 1ch + 12px);
+    align-self: stretch; padding-right: calc((var(--digits) + 0.5) * 1ch + 12px);
     font-family: var(--slab); font-stretch: var(--wide); font-weight: 700; font-size: 1.25rem;
   }
   .plot { position: relative; display: flex; align-items: center; height: 100%; }

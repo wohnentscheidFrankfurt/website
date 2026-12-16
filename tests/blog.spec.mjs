@@ -340,14 +340,17 @@ for (const lang of ["de", "en"]) {
   for (const size of [...WINDOWS, { width: 320, height: 568 }]) {
     test(`${lang}: a chart with ${MOST_BARS} bars fits the window at ${size.width} × ${size.height}`, async ({ page }) => {
       // A chart with a filled part has another layout and few bars.
-      await openNewestWith(page, /<Bars\b(?![^]*\bpart:)/, "Bars without part");
+      await openNewestWith(page, /<Bars\b(?:(?!\bpart:|\/>)[^])*\/>/, "Bars without part");
       await page.setViewportSize(size);
-      const chart = page.locator("[data-bars]").first();
+      const chart = page.locator("[data-bars]:has([data-label])").first();
       // Every label takes two lines on a phone, the most the guide allows.
       await chart.evaluate((el, count) => {
         const list = el.querySelector("ul");
         while (list.children.length < count) list.append(list.lastElementChild.cloneNode(true));
         for (const label of list.querySelectorAll("[data-label]")) label.textContent = "Organisationen ohne Erwerbszweck";
+        // As wide as four characters get.
+        for (const number of list.querySelectorAll("b")) number.textContent = "+37%";
+        list.style.setProperty("--digits", 4);
       }, MOST_BARS);
       await page.evaluate(() => document.fonts.ready);
       const m = await chart.evaluate((el) => {

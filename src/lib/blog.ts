@@ -213,8 +213,7 @@ function capitalWidth(letter: string): number {
 
 /** Width in em of the widest word of a title in capitals. The text line divided by it is the largest font size that fits. */
 export function widestWord(title: string): number {
-  const widths = unbroken(title.toUpperCase()).map((word) => [...word].reduce((sum, c) => sum + capitalWidth(c), 0));
-  return Number(Math.max(...widths).toFixed(2));
+  return Number(Math.max(...unbroken(title).map(capitalsWidth)).toFixed(2));
 }
 
 /** Width of a title in characters: the longest word or half the title, whichever is larger. */
@@ -223,9 +222,15 @@ export function titleMeasure(title: string): number {
   return Math.max(longest, Math.ceil(title.length / 2));
 }
 
-/** Lines of a chart title at full size (6rem) on a page of full width. About 21 characters fit a line. */
+/** Width of a text in capitals in em, rounded up. */
+const capitalsWidth = (text: string): number => [...text.toUpperCase()].reduce((sum, c) => sum + capitalWidth(c), 0);
+
+/**
+ * Lines of a chart title at full size (6rem) on a page of full width (1088 px, so 11.33 em). Measured titles are about
+ * an eighth narrower than the sum of their rounded widths, so a sum up to 12.7 em fits one line.
+ */
 export function titleLines(title: string): number {
-  return title.length > 21 ? 2 : 1;
+  return capitalsWidth(title.replaceAll(" ", "\u00a0")) > 12.7 ? 2 : 1;
 }
 
 /** Bars on one scale with a common zero: place and width of each bar in percent. Negative bars run left from zero. */

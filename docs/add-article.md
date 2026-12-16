@@ -81,6 +81,7 @@ Decide everything else with this guide, and name it in the closing message.
    - `date`: the day the post went online. If the post does not name it, take the planned day.
      Without a planned day take the day of the finished slide file, even if the caption file is newer.
    - `coverKind`: `photo` is cropped and lies behind the title. `chart` stands whole below the title.
+     Title and chart fit the window together. So take a chart that is not higher than wide, and leave out `facts`.
    - Optional: `focus` (photos only, see Pictures), `credit` (see Rights), `facts`.
    - `facts`: one or two numbers from the first slide. `unit` and `note` are optional.
    - `recap: true`: optional, for a short look back at an event. Only then the sources block may be missing.
@@ -176,6 +177,7 @@ import hof from "../../assets/blog/wien/metzleinstaler-hof.jpg";
 Label, bar and number stand on one line. So a chart fits the window, also on a phone.
 Take at most ten bars. Keep `label` short: in a chart with many bars at most two lines at 390 px.
 A long word gets a soft hyphen where it may break: `Wohnungs\u00adunternehmen`.
+Keep `text` short too, at most about ten characters. A long one leaves no room for the bars on a phone.
 Negative bars run left. `note` is optional small print. Colours: `#d40000` for the main bar, `#b9b5ae` for the others.
 Where a colour stands for a group on the slides, keep the colours of the slides in all charts of the article.
 
