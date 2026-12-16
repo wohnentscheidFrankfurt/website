@@ -16,7 +16,8 @@ The article `wien` is the model. Keep its files open next to this guide.
 
 - The slides in German and English, the caption, the alt texts.
 - The list of sources: each number with its source and link. It also says what must not be written.
-- The pictures with their rights, the charts as big files, the day the post goes online.
+- The pictures with their rights, and whether the rights cover the website. The charts as big files.
+- The day the post goes online.
 
 Look at every slide in both languages. The slides come first, then the caption.
 The list of sources decides about numbers and about what must not be written.
@@ -24,7 +25,14 @@ If alt texts are missing, write them. The alt text of a chart names its numbers.
 If a chart of our map has no list of sources, take source, date and rules from the info text of that chart in the map.
 Find and name a source for every other claim.
 
+Open every source before you write. If a link is missing, search for it. The source must show what the list says:
+
+- A number differs from its source: that is a contradiction, so ask. Offer the wording you would take.
+- Only a detail differs, such as the day of a report: take what the source shows.
+- The caption claims more than its source: narrow the text to the source.
+
 Ask only in two cases: the rights of a picture are unclear, or two sources contradict each other.
+A permission that does not name the website is unclear. Ask everything in one message.
 Decide everything else with this guide, and name it in the closing message.
 
 ## Steps
@@ -67,6 +75,7 @@ Decide everything else with this guide, and name it in the closing message.
    - `title`: as short as on the first slide. `teaser`: one or two sentences, also the text of the link preview.
      It has at most 110 characters in each language. A longer one pushes the title up over the picture on phones.
    - `date`: the day the post went online. If the post does not name it, take the planned day.
+     Without a planned day take the day of the finished slide file.
    - `coverKind`: `photo` is cropped and lies behind the title. `chart` stands whole below the title.
    - Optional: `focus` (photos only, see Pictures), `credit` (see Rights), `facts`.
    - `facts`: one or two numbers from the first slide. `unit` and `note` are optional.
@@ -91,8 +100,10 @@ Decide everything else with this guide, and name it in the closing message.
 
 - No new claims and no new numbers. Short sentences, one statement per sentence.
 - Keep words that limit a claim: "in der Regel", "vor allem", "viele", "rund".
-- Headings come from the slide titles. Say a thing once, even when slide and caption both say it.
+- Headings come from the slide titles. With a single slide take the words of the caption, or leave headings out.
+- Say a thing once, even when slide and caption both say it.
 - Leave out what only works on Instagram: hashtags, "Link in Bio", "Slide 3", "Kommentare".
+  An account name (`@name`) becomes the plain name with a link to the website of the group.
 - A question to the comments stays, but the answer goes by mail:
   `<a href="mailto:info@wohnentscheid-frankfurt.de">Schreib uns</a>`, in English "Write to us".
 - A sentence with "heute" or a matter that moves on names its date: "Stand: 15. Dezember 2026".
@@ -193,6 +204,8 @@ A link to a German page carries `hreflang="de"`. Its text carries `lang="de"` wh
 ## Pictures
 
 - File names: short, lower case, ASCII, hyphens. JPEG for photos, PNG for charts.
+- The cover is the photo of the first slide, without text and effects. If its original is under 1600 px on the long
+  edge, take another photo of the same subject from the post folder. The same rights must cover it.
 - Size: the cover about 2400 px on the long edge, other pictures up to 1600 px. Never enlarge, no metadata.
   For a cover put 2400 for both 1600:
 
