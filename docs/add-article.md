@@ -64,6 +64,7 @@ Decide everything else with this guide, and name it in the closing message.
    ```
 
    - `title`: as short as on the first slide. `teaser`: one or two sentences, also the text of the link preview.
+     It has at most 110 characters in each language. A longer one pushes the title up over the picture on phones.
    - `date`: the day the post went online. If the post does not name it, take the planned day.
    - `coverKind`: `photo` is cropped and lies behind the title. `chart` stands whole below the title.
    - Optional: `focus` (photos only, see Pictures), `credit` (see Rights), `facts`.

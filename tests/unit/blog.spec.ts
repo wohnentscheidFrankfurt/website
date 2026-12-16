@@ -37,6 +37,19 @@ test("the schema rejects at most two facts, a wrong cover kind and a bad focus",
   expect(schema.safeParse({ ...valid, focus: "left top" }).success).toBe(false);
 });
 
+test("a teaser has at most 110 characters, in both languages", () => {
+  const schema = articleEntry(image);
+  const german = (teaser: string) => schema.safeParse({ ...valid, teaser });
+  const english = (teaser: string) => schema.safeParse({ ...valid, en: { ...valid.en, teaser } });
+  for (const [parse, path] of [[german, ["teaser"]], [english, ["en", "teaser"]]] as const) {
+    expect(parse("x".repeat(110)).success).toBe(true);
+    expect(parse("").success).toBe(false);
+    const issues = parse("x".repeat(111)).error?.issues ?? [];
+    expect(issues.map((issue) => issue.path)).toEqual([path]);
+    expect(issues[0].message).toBe("A teaser has at most 110 characters, because a longer one pushes the title over the picture on phones.");
+  }
+});
+
 test("a fact can carry a unit and a note", () => {
   const schema = articleEntry(image);
   const fact = { value: "5,50 €", label: "Gemeindebau", unit: "je m²", note: "Viele bleiben ein Leben lang." };

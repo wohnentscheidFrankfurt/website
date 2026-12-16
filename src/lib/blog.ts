@@ -14,6 +14,11 @@ export const PREVIEW_SIZE = { width: 1200, height: 630 } as const;
 /** A CSS position such as "72% 30%". */
 export const FOCUS = /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/;
 
+const TEASER_MAX = 110;
+const teaser = z.string().min(1).max(
+  TEASER_MAX, `A teaser has at most ${TEASER_MAX} characters, because a longer one pushes the title over the picture on phones.`,
+);
+
 /** A number in the article head: "Gemeindebau", "5,50 €", "je m²", "Viele bleiben ein Leben lang." */
 const fact = z.object({
   label: z.string().min(1),
@@ -27,7 +32,7 @@ export function articleEntry(image: () => z.ZodType<Picture>) {
   return z
     .object({
       title: z.string().min(1),
-      teaser: z.string().min(1),
+      teaser,
       date: z.coerce.date(),
       cover: image(),
       coverAlt: z.string().min(1),
@@ -43,7 +48,7 @@ export function articleEntry(image: () => z.ZodType<Picture>) {
       recap: z.boolean().default(false),
       en: z.object({
         title: z.string().min(1),
-        teaser: z.string().min(1),
+        teaser,
         coverAlt: z.string().min(1),
         cover: image().optional(),
         preview: image().optional(),
