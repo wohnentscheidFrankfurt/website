@@ -223,7 +223,7 @@ German is the main language. English is a second version under `/en/`. No Astro 
 - Anchors: German `mitmachen` and `bleib-informiert`, English `get-involved` and `stay-informed` (`ANCHORS` in
   `ui.ts`). Scripts and CSS select the band by `[data-band]`, never by id.
 - Events: every event has an `en:` block (how: `add-event.md`). It has the same fields as the German text, plus
-  `body` (plain paragraphs split at blank lines), `image`, `flyer` and `flyerAlt`. The English address falls back to the
+  `body` (plain paragraphs split at blank lines, mail addresses become links), `image`, `flyer` and `flyerAlt`. The English address falls back to the
   German one. The English gallery has only `alt` and `caption`: the images come from the German gallery by index.
   The English picture and flyer fall back to the German image. The build throws when an event has a German body but no `en.body`.
 - Countdown: the labels come from `ui` through `data-` attributes. One script serves both languages.
