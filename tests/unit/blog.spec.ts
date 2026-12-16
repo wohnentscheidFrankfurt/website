@@ -210,11 +210,22 @@ test("missingFiles reports a text folder without front matter", () => {
 });
 
 test("an article needs its sources, only a look back may go without", () => {
-  const text = '<p>Text</p>\n<Sources lang="de">';
+  const text = '<p>Text</p>\n<Sources lang="de"><a href="https://example.org">Quelle</a>';
   expect(sourcesProblems("wien", "de", false, text)).toEqual([]);
   expect(sourcesProblems("wien", "de", true, "<p>Text</p>")).toEqual([]);
   expect(sourcesProblems("wien", "en", false, '---\nimport Sources from "x";\n---\n<p>Text</p>'))
     .toEqual(['Article "wien": src/articles/wien/en.astro has no <Sources> block. Only an article with recap: true may go without']);
+});
+
+test("a sources block without a link is a problem, a look back may go without", () => {
+  const empty = '<Sources lang="de">\n  <p>Titelbild: Foto</p>\n</Sources>';
+  const linked = '<Sources lang="de">\n  <ul><li>Zahl: <a href="https://example.org/x">Quelle</a></li></ul>\n</Sources>';
+  expect(sourcesProblems("wien", "de", false, linked)).toEqual([]);
+  expect(sourcesProblems("wien", "de", true, empty)).toEqual([]);
+  expect(sourcesProblems("wien", "de", false, empty))
+    .toEqual(['Article "wien": src/articles/wien/de.astro has a <Sources> block without a link. Only an article with recap: true may go without']);
+  // A link before the block does not count.
+  expect(sourcesProblems("wien", "de", false, '<a href="/x">x</a>\n' + empty)).toHaveLength(1);
 });
 
 test("articlePath gives the page of an article", () => {

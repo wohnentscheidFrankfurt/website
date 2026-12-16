@@ -40,7 +40,8 @@ export const ARTICLE_PAGES = ARTICLES.flatMap((article) => [page(article, "de"),
 
 /**
  * The samples: the newest article with a photo as cover and the newest with a chart, in both languages. Tests of the
- * frame run on them, because the frame is the same for every article. A new article is always one of them.
+ * frame run on them, because the frame is the same for every article. A new article is one of them only when it is
+ * the newest of its cover kind. An older one is not: look at it at 568 x 320 (docs/add-article.md).
  * Extreme cases (long title, white picture, long credit) are set in the browser.
  */
 export const SAMPLE_PAGES = ["photo", "chart"].flatMap((kind) => {

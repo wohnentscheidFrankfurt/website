@@ -107,10 +107,16 @@ export function missingFiles(ids: string[], paths: string[]): string[] {
   return problems;
 }
 
-/** One message when a text has no sources. `text` is the text file as written. */
+/** Messages when a text has no sources block, or a block without a link. `text` is the text file as written. */
 export function sourcesProblems(id: string, lang: Lang, recap: boolean, text: string): string[] {
-  if (recap || /<Sources\b/.test(text)) return [];
-  return [`Article "${id}": src/articles/${id}/${lang}.astro has no <Sources> block. Only an article with recap: true may go without`];
+  if (recap) return [];
+  const file = `src/articles/${id}/${lang}.astro`;
+  const start = text.search(/<Sources\b/);
+  if (start < 0) return [`Article "${id}": ${file} has no <Sources> block. Only an article with recap: true may go without`];
+  if (!/<a\b[^>]*\bhref=/.test(text.slice(start))) {
+    return [`Article "${id}": ${file} has a <Sources> block without a link. Only an article with recap: true may go without`];
+  }
+  return [];
 }
 
 interface Dated {

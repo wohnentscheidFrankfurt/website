@@ -82,6 +82,7 @@ Decide everything else with this guide, and name it in the closing message.
    Run it again after each change of `cover`, `focus` or `credit`.
 6. Run `npm run build && npm test`. The build stops when a file, a field or the sources block is missing, and names it.
    For a first run on a machine see Commands in `README.md`.
+   The build also stops when the sources block holds no link (only `recap: true` may go without).
    When a test fails, the article or the frame is broken. Fix that. Do not add an exception to the test.
 7. Do the self-check below. Then commit on a branch.
 8. Send the closing message. Push and deploy only after the go.
@@ -232,6 +233,7 @@ A link to a German page carries `hreflang="de"`. Its text carries `lang="de"` wh
 - Check the list of what must not be written.
 - Nothing is left that works only on Instagram.
 - Every picture by other people shows its credit. Every quote shows its origin, and it is the right one.
+- An article that is not the newest of its cover kind runs no frame test. Look at it at 568 x 320 too.
 - Look at both preview pictures. The credit is readable, the subject is in view.
 - Look at both pages at 1400 and 390 px. Run `npm run preview` (http://localhost:4321) and use a browser, or take
   screenshots. Save them outside the repo. The tall window loads all pictures:

@@ -11,6 +11,9 @@ const PAGES = ["/", "/veranstaltungen/", "/presse/", "/blog/", "/impressum/", "/
 const PAGES_EN = ["/en/", "/en/events/", "/en/press/", "/en/blog/", "/en/imprint/", "/en/privacy/", ...samples("en")];
 const OTHER_ARTICLES = ARTICLE_PAGES.filter((a) => !SAMPLE_PAGES.includes(a)).map(({ path }) => path);
 const ORIGIN = "https://wohnentscheid-frankfurt.de";
+// Short addresses that only Caddy serves (a redirect, no file in dist/). Read from the matchers `@x path /a /a/`.
+const CADDY_ONLY = new Set([...readFileSync("server/Caddyfile", "utf8").matchAll(/^\s*@\w+ path (.+)$/gm)]
+  .flatMap(([, paths]) => paths.trim().split(/\s+/)).map((path) => path.replace(/(?<=.)\/$/, "")));
 // German page and English page of every pair that exists.
 const COUNTERPART = { "/": "/en/", "/veranstaltungen/": "/en/events/", "/en/": "/", "/en/events/": "/veranstaltungen/",
   "/impressum/": "/en/imprint/", "/datenschutz/": "/en/privacy/", "/en/imprint/": "/impressum/",
@@ -160,17 +163,25 @@ test("every page has one h1, and its links lead to pages and anchors that exist"
       ids: [...doc.querySelectorAll("[id]")].map((el) => el.id),
       // The pair of a page is a link too.
       links: [...doc.querySelectorAll('a[href], link[rel="alternate"]')].map((el) => el.getAttribute("href")),
+      alternates: Object.fromEntries([...doc.querySelectorAll('link[rel="alternate"][hreflang]')]
+        .map((el) => [el.getAttribute("hreflang"), el.getAttribute("href")])),
     };
   }), html.map((file) => ({ path: file.replace(/index\.html$/, ""), source: readFileSync(`dist${file}`, "utf8") })));
   const ids = new Map(pages.map((p) => [p.path, p.ids]));
   for (const { path } of ARTICLE_PAGES) expect([...ids.keys()]).toContain(path);
-  for (const { path, lang, h1, links } of pages.filter((p) => !isMap(p.path))) {
+  for (const { path, lang, h1, links, alternates } of pages.filter((p) => !isMap(p.path))) {
     expect.soft([lang, h1], path).toEqual([path.startsWith("/en/") ? "en" : "de", 1]);
+    // The language pair, for every page that has one (the pages after the form have none).
+    if (COUNTERPART[path]) {
+      const [de, en] = lang === "de" ? [path, COUNTERPART[path]] : [COUNTERPART[path], path];
+      expect.soft(alternates, `${path} alternate links`).toEqual({ de: ORIGIN + de, en: ORIGIN + en, "x-default": ORIGIN + de });
+    }
     for (const href of links) {
       const url = new URL(href, ORIGIN + path);
       if (url.origin !== ORIGIN) continue;
       const target = decodeURIComponent(url.pathname);
-      expect.soft(ids.has(target) || files.has(target), `${path} links ${href}`).toBe(true);
+      const served = ids.has(target) || files.has(target) || CADDY_ONLY.has(target.replace(/(?<=.)\/$/, ""));
+      expect.soft(served, `${path} links ${href}`).toBe(true);
       const anchor = decodeURIComponent(url.hash.slice(1));
       if (anchor && !isMap(target)) expect.soft(ids.get(target) ?? [], `${path} links ${href}`).toContain(anchor);
     }
