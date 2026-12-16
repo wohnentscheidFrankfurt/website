@@ -14,7 +14,13 @@ export const PREVIEW_SIZE = { width: 1200, height: 630 } as const;
 /** A CSS position such as "72% 30%". */
 const FOCUS = /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/;
 
-const fact = z.object({ value: z.string().min(1), label: z.string().min(1) });
+/** A number in the article head: "Gemeindebau", "5,50 €", "je m²", "Viele bleiben ein Leben lang." */
+const fact = z.object({
+  label: z.string().min(1),
+  value: z.string().min(1),
+  unit: z.string().min(1).optional(),
+  note: z.string().min(1).optional(),
+});
 
 /** Front matter of src/content/blog/<id>.md. `image` is the image() helper of the collection schema. */
 export function articleEntry(image: () => z.ZodType<Picture>) {
@@ -29,6 +35,7 @@ export function articleEntry(image: () => z.ZodType<Picture>) {
       coverKind: z.enum(["photo", "chart"]),
       /** CSS position of the cover crop, e.g. "72% 30%". */
       focus: z.string().regex(FOCUS).optional(),
+      /** Names the rights holder of the cover. It is printed with every rendering of the cover. */
       credit: z.string().min(1).optional(),
       facts: z.array(fact).max(2).optional(),
       /** Link preview picture, exactly 1200 x 630. */
@@ -40,6 +47,7 @@ export function articleEntry(image: () => z.ZodType<Picture>) {
         coverAlt: z.string().min(1),
         cover: image().optional(),
         preview: image().optional(),
+        credit: z.string().min(1).optional(),
         facts: z.array(fact).max(2).optional(),
       }),
     })
@@ -49,24 +57,27 @@ export function articleEntry(image: () => z.ZodType<Picture>) {
 }
 
 export interface ArticleFields {
-  preview: Picture;
   facts?: unknown[];
-  en: { cover?: unknown; preview?: Picture; facts?: unknown[] };
+  en: { cover?: unknown; preview?: unknown; facts?: unknown[] };
 }
 
 /** One message per broken cross-field rule. */
 export function articleProblems(data: ArticleFields): string[] {
   const problems: string[] = [];
-  const size = `${PREVIEW_SIZE.width} x ${PREVIEW_SIZE.height}`;
-  const isPreviewSize = (p: Picture) => p.width === PREVIEW_SIZE.width && p.height === PREVIEW_SIZE.height;
-  if (!isPreviewSize(data.preview)) problems.push(`preview must be exactly ${size}`);
-  if (data.en.preview && !isPreviewSize(data.en.preview)) problems.push(`en.preview must be exactly ${size}`);
   if (data.en.cover && !data.en.preview) problems.push("en.cover needs en.preview");
   const factCount = data.facts?.length ?? 0;
   if ((data.en.facts?.length ?? 0) !== factCount) {
     problems.push(`en.facts needs ${factCount} entries, one per fact`);
   }
   return problems;
+}
+
+/** One message per preview of the wrong size. Not part of the schema: Astro knows the size of a picture only later. */
+export function previewProblems(id: string, data: { preview: Picture; en: { preview?: Picture } }): string[] {
+  const { width, height } = PREVIEW_SIZE;
+  return Object.entries({ preview: data.preview, "en.preview": data.en.preview })
+    .filter(([, picture]) => picture && (picture.width !== width || picture.height !== height))
+    .map(([field]) => `Article "${id}": ${field} must be exactly ${width} x ${height}`);
 }
 
 /** The article folders and files that are missing. `ids`: entries of src/content/blog, `paths`: keys of import.meta.glob. */
@@ -107,14 +118,24 @@ export function related<T extends Dated>(list: T[], id: string, n = 3): T[] {
 }
 
 export interface ArticleData extends ArticleFields {
+  preview: Picture;
   title: string;
   teaser: string;
   cover: unknown;
   coverAlt: string;
-  en: { title: string; teaser: string; coverAlt: string; cover?: unknown; preview?: Picture; facts?: unknown[] };
+  credit?: string;
+  en: {
+    title: string;
+    teaser: string;
+    coverAlt: string;
+    cover?: unknown;
+    preview?: Picture;
+    credit?: string;
+    facts?: unknown[];
+  };
 }
 
-/** The fields of one language. English falls back to the German cover, preview and facts. Other fields pass unchanged. */
+/** The fields of one language. English falls back to the German cover, preview, credit and facts. Other fields pass unchanged. */
 export function localizedArticle<D extends ArticleData>(data: D, lang: Lang) {
   const { en, ...rest } = data;
   if (lang === "de") return rest;
@@ -125,6 +146,7 @@ export function localizedArticle<D extends ArticleData>(data: D, lang: Lang) {
     coverAlt: en.coverAlt,
     cover: en.cover ?? data.cover,
     preview: en.preview ?? data.preview,
+    credit: en.credit ?? data.credit,
     facts: en.facts ?? data.facts,
   };
 }
@@ -140,6 +162,14 @@ export function longDay(date: Date, lang: Lang): string {
 export function titleMeasure(title: string): number {
   const longest = Math.max(...title.split(/\s+/).map((w) => w.length));
   return Math.max(longest, Math.ceil(title.length / 2));
+}
+
+/** Bars on one scale with a common zero: place and width of each bar in percent. Negative bars run left from zero. */
+export function barBoxes(values: number[]): { left: number; width: number }[] {
+  const low = Math.min(0, ...values);
+  const span = Math.max(0, ...values) - low;
+  const percent = (x: number) => (span === 0 ? 0 : (x / span) * 100);
+  return values.map((value) => ({ left: percent(Math.min(0, value) - low), width: percent(Math.abs(value)) }));
 }
 
 /** The largest box of `ratio` (width / height) inside the picture, placed like CSS object-fit: cover with object-position `focus`. */

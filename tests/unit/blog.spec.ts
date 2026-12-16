@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { z } from "astro/zod";
 import {
-  articleEntry, articlePath, articleProblems, cropBox, localizedArticle, longDay,
-  missingFiles, related, sortArticles, titleMeasure,
+  articleEntry, articlePath, articleProblems, barBoxes, cropBox, localizedArticle, longDay,
+  missingFiles, previewProblems, related, sortArticles, titleMeasure,
 } from "../../src/lib/blog.ts";
 
 // Stand-in for Astro's image(): any object with width and height.
@@ -37,16 +37,32 @@ test("the schema rejects at most two facts, a wrong cover kind and a bad focus",
   expect(schema.safeParse({ ...valid, focus: "left top" }).success).toBe(false);
 });
 
+test("a fact can carry a unit and a note", () => {
+  const schema = articleEntry(image);
+  const fact = { value: "5,50 €", label: "Gemeindebau", unit: "je m²", note: "Viele bleiben ein Leben lang." };
+  const parsed = schema.parse({ ...valid, facts: [fact], en: { ...valid.en, facts: [{ value: "€5.50", label: "Council housing" }] } });
+  expect(parsed.facts).toEqual([fact]);
+  expect(parsed.en.facts).toEqual([{ value: "€5.50", label: "Council housing" }]);
+  expect(schema.safeParse({ ...valid, facts: [{ ...fact, unit: "" }], en: { ...valid.en, facts: [fact] } }).success).toBe(false);
+});
+
 test("the schema reports a broken cross-field rule", () => {
-  const result = articleEntry(image).safeParse({ ...valid, preview: pic(800, 600) });
+  const result = articleEntry(image).safeParse({ ...valid, en: { ...valid.en, cover: pic() } });
   expect(result.success).toBe(false);
-  expect(JSON.stringify(result.error?.issues)).toContain("1200");
+  expect(JSON.stringify(result.error?.issues)).toContain("en.preview");
+});
+
+// Astro resolves image() after the schema has run. Until then a picture is a marked path without width and height.
+test("the schema passes pictures that Astro has not resolved yet", () => {
+  const path = () => z.string() as unknown as ReturnType<typeof image>;
+  const data = { ...valid, cover: "__ASTRO_IMAGE_a.jpg", preview: "__ASTRO_IMAGE_b.jpg" };
+  expect(articleEntry(path).safeParse(data).success).toBe(true);
 });
 
 test("the preview is exactly 1200 by 630", () => {
-  expect(articleProblems({ ...valid, preview })).toEqual([]);
-  expect(articleProblems({ ...valid, preview: pic(1200, 631) })).toHaveLength(1);
-  expect(articleProblems({ ...valid, preview, en: { ...valid.en, preview: pic(600, 315) } })).toHaveLength(1);
+  expect(previewProblems("wien", { preview, en: {} })).toEqual([]);
+  expect(previewProblems("wien", { preview: pic(1200, 631), en: {} })).toEqual(['Article "wien": preview must be exactly 1200 x 630']);
+  expect(previewProblems("wien", { preview, en: { preview: pic(600, 315) } })).toEqual(['Article "wien": en.preview must be exactly 1200 x 630']);
 });
 
 test("en.cover needs en.preview", () => {
@@ -95,6 +111,24 @@ test("localizedArticle falls back to the German cover, preview and facts", () =>
   );
   expect(enOwn.cover).toEqual(pic(10, 10));
   expect(enOwn.facts).toEqual([{ value: "2", label: "y" }]);
+});
+
+test("localizedArticle falls back to the German credit, and takes an English one", () => {
+  const data = { ...valid, credit: "Foto: A, bearbeitet" };
+  expect(localizedArticle(data, "de").credit).toBe("Foto: A, bearbeitet");
+  expect(localizedArticle(data, "en").credit).toBe("Foto: A, bearbeitet");
+  expect(localizedArticle({ ...data, en: { ...valid.en, credit: "Photo: A, edited" } }, "en").credit).toBe("Photo: A, edited");
+  expect(localizedArticle(valid, "en").credit).toBeUndefined();
+});
+
+test("barBoxes draws all bars to one scale", () => {
+  expect(barBoxes([492, 123])).toEqual([{ left: 0, width: 100 }, { left: 0, width: 25 }]);
+  expect(barBoxes([0, 0])).toEqual([{ left: 0, width: 0 }, { left: 0, width: 0 }]);
+});
+
+test("barBoxes puts negative values left of a common zero", () => {
+  expect(barBoxes([300, -100])).toEqual([{ left: 25, width: 75 }, { left: 0, width: 25 }]);
+  expect(barBoxes([-50, -100])).toEqual([{ left: 50, width: 50 }, { left: 0, width: 100 }]);
 });
 
 test("longDay writes the day in full", () => {
