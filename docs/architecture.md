@@ -221,13 +221,16 @@ Each event card shows a square share picture (rules: `add-event.md`). On the sta
 Header: like b-side, only the black heart links home (34 px in a 48 px target). The link name is
 "Wohnentscheid Frankfurt – Startseite". The name itself stands on the start page, in the red logo.
 From 900 px the menu items follow in one line. Below, the roof burger opens the house menu.
-The items are Veranstaltungen, Mitmachen and Presse (`src/lib/nav.ts`).
+The items are Veranstaltungen, Mitmachen, Blog and Presse (`src/lib/nav.ts`). The footer links the blog before Presse.
+On the blog page "Blog" is current. On an article it is not, because the link leads elsewhere.
 Like on b-side, an item turns orange (`--hover`) on hover, the language switch a darker orange. Nothing in the bar is underlined.
 The heart turns orange (`--hover`) on hover too, as on b-side. It is an img, so on hover its own file becomes a CSS mask
 over an orange background.
 The current item looks like the others, as on b-side. `aria-current` names it. The hover needs a real hover (`hover: hover`), so a tap leaves no colour.
 Without JavaScript the bar shows at every width and the burger is hidden. Below 900 px the items
-are then smaller and wrap into two lines inside the header. So the row fits at 390 px even in the fallback font.
+are then smaller and wrap into two lines inside the header. So the row fits at 320 px even in the fallback font.
+The phone menu gets tighter on screens up to 720 px and again up to 600 px high, so the language link stays
+in view (tests: 320 × 640 down to 568 × 320). Its touch targets stay at least 24 px high.
 The language switch ("EN" or "DE", Archivo wide 700, smaller than the items, 48 px target, ink focus ring) stands at
 the right end of the bar on desktop and left of the burger on phones. Like on b-side, the phone menu shows the
 white Instagram mark after the items (40 px in a 48 px target, name "Instagram"). It ends with a text link to the

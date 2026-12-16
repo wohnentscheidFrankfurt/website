@@ -8,6 +8,7 @@ export function navItems(lang: Lang): { href: string; label: string }[] {
   return [
     { href: route(lang, "events"), label: ui[lang].frame.menuEvents },
     { href: `${route(lang, "home")}#${ANCHORS[lang].join}`, label: ui[lang].frame.menuJoin },
+    { href: route(lang, "blog"), label: ui[lang].frame.menuBlog },
     { href: route(lang, "press"), label: ui[lang].frame.menuPress },
   ];
 }

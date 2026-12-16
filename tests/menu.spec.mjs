@@ -1,5 +1,6 @@
 // Checks of the sticky header: the heart as brand, desktop bar and the house menu on phones.
 import { test, expect } from "@playwright/test";
+import { SAMPLE_PAGES } from "./articles.mjs";
 
 const DESKTOP = "desktop-chrome";
 
@@ -170,6 +171,37 @@ test("desktop shows the bar, not the burger", async ({ page }, testInfo) => {
   await expect(current).toHaveAttribute("aria-current", "page");
   // Like the b-side bar: the current item looks like the others. aria-current names it.
   expect(await current.evaluate((el) => getComputedStyle(el).fontStyle)).toBe("normal");
+});
+
+// "Blog" is the current page on the blog page only. An article leads elsewhere, so nothing is marked there.
+test("Blog is current on the blog page, not on an article", async ({ page }, testInfo) => {
+  if (testInfo.project.name === DESKTOP) await page.setViewportSize({ width: 390, height: 844 });
+  for (const [path, name] of [["/blog/", "Blog", "de"], ["/en/blog/", "Blog", "en"]]) {
+    await page.goto(path);
+    await expect(page.locator("nav.desktop-nav a[aria-current=page]")).toHaveText(name);
+    await expect(menu(page).locator("a[aria-current=page]")).toHaveText(name);
+  }
+  for (const { path } of SAMPLE_PAGES) {
+    await page.goto(path);
+    await expect(page.locator("nav.desktop-nav a[aria-current]")).toHaveCount(0);
+    await expect(menu(page).locator("a[aria-current]")).toHaveCount(0);
+  }
+});
+
+test("the bar with four items and the switch fit at 900 px", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== DESKTOP, "resizes a desktop window");
+  await page.setViewportSize({ width: 900, height: 900 });
+  for (const path of ["/", "/en/"]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const header = await page.locator("header").boundingBox();
+    const items = await page.locator("nav.desktop-nav a").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    expect(items).toHaveLength(4);
+    const sw = await page.locator("header [data-lang-switch]").boundingBox();
+    expect(items.at(-1).right).toBeLessThanOrEqual(sw.x);
+    expect(sw.x + sw.width).toBeLessThanOrEqual(header.x + header.width);
+    expect(new Set(items.map((i) => Math.round(i.top))).size).toBe(1);
+  }
 });
 
 test("at 899 px the burger shows, at 900 px the bar", async ({ page }, testInfo) => {
@@ -346,7 +378,7 @@ test("the phone menu links to Instagram before the language link", async ({ page
 });
 
 // Short screens: a small phone with the browser bars shown, and phones held sideways.
-for (const [width, height] of [[320, 568], [320, 480], [568, 320], [844, 390]]) {
+for (const [width, height] of [[320, 640], [360, 640], [320, 568], [320, 480], [568, 320], [844, 390]]) {
   test(`the whole phone menu fits on a ${width}×${height} screen`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== DESKTOP, "one browser is enough for the layout");
     await page.setViewportSize({ width, height });
@@ -355,6 +387,9 @@ for (const [width, height] of [[320, 568], [320, 480], [568, 320], [844, 390]]) 
       await openMenu(page);
       // The menu slides in; wait until it stands still.
       await expect.poll(() => menu(page).evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+      // Touch targets stay at least 24 px high, also in the tight list.
+      const heights = await menu(page).locator("a").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+      for (const h of heights) expect(h).toBeGreaterThanOrEqual(24);
       const last = await menu(page).locator("a").last().boundingBox();
       expect(last.y + last.height).toBeLessThanOrEqual(height);
       const close = await page.locator("#menu-close").boundingBox();
@@ -387,7 +422,7 @@ test("the phone menu of the English pages is English", async ({ page }, testInfo
   await expect(menu(page)).toHaveAttribute("aria-label", "Menu");
   await openMenu(page);
   // The Instagram link is an icon: it has no text, only its name.
-  await expect(menu(page).locator("a")).toHaveText(["Home", "Events", "Get involved", "Press", "", "Zur deutschen Version"]);
+  await expect(menu(page).locator("a")).toHaveText(["Home", "Events", "Get involved", "Blog", "Press", "", "Zur deutschen Version"]);
   await expect(menu(page).locator("a[aria-current=page]")).toHaveText("Events");
   await expect(page.getByRole("link", { name: "Wohnentscheid Frankfurt – Home" })).toBeVisible();
 });
@@ -416,7 +451,7 @@ test.describe("without JavaScript", () => {
     expect(switchBox.x + switchBox.width).toBeLessThanOrEqual(header.x + header.width);
     expect(switchBox.y).toBeGreaterThanOrEqual(header.y);
     expect(switchBox.y + switchBox.height).toBeLessThanOrEqual(header.y + header.height);
-    for (const name of english ? ["Events", "Get involved", "Press"] : ["Veranstaltungen", "Mitmachen", "Presse"]) {
+    for (const name of english ? ["Events", "Get involved", "Blog", "Press"] : ["Veranstaltungen", "Mitmachen", "Blog", "Presse"]) {
       const item = page.locator("nav.desktop-nav").getByRole("link", { name });
       await expect(item).toBeVisible();
       const box = await item.boundingBox();
@@ -426,6 +461,9 @@ test.describe("without JavaScript", () => {
     }
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth).toBeLessThanOrEqual(page.viewportSize().width);
+    // Four items wrap into two lines at most.
+    const tops = await page.locator("nav.desktop-nav a").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBeLessThanOrEqual(2);
   }
 
   test("the bar replaces the burger at every width", async ({ page }) => {
@@ -466,6 +504,8 @@ test.describe("phone menu", () => {
     await expect(menu(page).getByRole("link", { name: "Startseite" })).toBeVisible();
     await expect(menu(page).getByRole("link", { name: "Veranstaltungen" })).toBeVisible();
     await expect(menu(page).getByRole("link", { name: "Presse" })).toBeVisible();
+    // The blog stands before the press page.
+    await expect(menu(page).locator("a")).toHaveText(["Startseite", "Veranstaltungen", "Mitmachen", "Blog", "Presse", "", "Show the English version"]);
   });
 
   test("current item is marked and coloured", async ({ page }) => {

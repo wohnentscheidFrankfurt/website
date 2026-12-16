@@ -221,16 +221,22 @@ const t = ui[lang].frame;
     }
   }
 
-  /* The items wrap into two short lines inside the 64 px header. */
+  /* The four items wrap into two short lines inside the 64 px header. At 320 px the narrower gaps are what lets
+     "Mitmachen", "Blog" and "Presse" share the second line. */
   @media (max-width: 899px) and (scripting: none) {
+    header {
+      gap: 8px;
+    }
+
     .desktop-nav ul {
       flex-wrap: wrap;
       justify-content: flex-end;
-      gap: 0 1rem;
+      gap: 0 0.75rem;
     }
 
     .desktop-nav a {
       min-height: 28px;
+      font-size: 1rem;
     }
   }
 

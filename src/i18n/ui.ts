@@ -14,12 +14,14 @@ export interface Ui {
     menuHome: string;
     menuEvents: string;
     menuJoin: string;
+    menuBlog: string;
     menuPress: string;
     // The switch strings name the other language and are written in it, on purpose.
     switchVisible: string;
     switchName: string;
     switchPhone: string;
     footerEvents: string;
+    footerBlog: string;
     footerPress: string;
     footerInstagram: string;
     footerHome: string;
@@ -118,11 +120,13 @@ const de: Ui = {
     menuHome: "Startseite",
     menuEvents: "Veranstaltungen",
     menuJoin: "Mitmachen",
+    menuBlog: "Blog",
     menuPress: "Presse",
     switchVisible: "EN",
     switchName: "EN – Show the English version",
     switchPhone: "Show the English version",
     footerEvents: "Veranstaltungen",
+    footerBlog: "Blog",
     footerPress: "Presse",
     footerInstagram: "Instagram",
     footerHome: "Startseite",
@@ -237,11 +241,13 @@ const en: Ui = {
     menuHome: "Home",
     menuEvents: "Events",
     menuJoin: "Get involved",
+    menuBlog: "Blog",
     menuPress: "Press",
     switchVisible: "DE",
     switchName: "DE – Deutsche Version anzeigen",
     switchPhone: "Zur deutschen Version",
     footerEvents: "Events",
+    footerBlog: "Blog",
     footerPress: "Press",
     footerInstagram: "Instagram",
     footerHome: "Home",

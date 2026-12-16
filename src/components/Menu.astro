@@ -237,15 +237,26 @@ const target: Lang = lang === "de" ? "en" : "de";
     text-underline-offset: 4px;
   }
 
+  /* Medium screens (a 640 px phone with the browser bars shown): four items need less room above and between. */
+  @media (max-height: 720px) {
+    ul {
+      padding-top: calc(15vh + 100px);
+      gap: 1rem;
+    }
+  }
+
   /* Short screens (small phones with browser bars, phones held sideways): a tighter list, so it all fits. */
   @media (max-height: 600px) {
     ul {
-      padding-top: calc(15dvh + 24px);
+      padding-top: calc(15dvh + 16px);
       gap: 0.25rem;
     }
 
+    /* Four items and the mark: tighter again, so the language link stays on a 568 × 320 screen.
+       The targets stay at least 24 px high (20 px × 1.2 + 2 × 2 px; the smaller language link keeps 4 px). */
     a {
-      font-size: 1.375rem;
+      padding: 2px 0;
+      font-size: 1.25rem;
     }
 
     .insta-item {
@@ -253,6 +264,7 @@ const target: Lang = lang === "de" ? "en" : "de";
     }
 
     .switch-link {
+      padding: 4px 0;
       font-size: 1rem;
     }
   }
