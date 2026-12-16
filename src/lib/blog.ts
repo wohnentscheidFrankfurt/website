@@ -107,6 +107,12 @@ export function missingFiles(ids: string[], paths: string[]): string[] {
   return problems;
 }
 
+/** One message when a text has no sources. `text` is the text file as written. */
+export function sourcesProblems(id: string, lang: Lang, recap: boolean, text: string): string[] {
+  if (recap || /<Sources\b/.test(text)) return [];
+  return [`Article "${id}": src/articles/${id}/${lang}.astro has no <Sources> block. Only an article with recap: true may go without`];
+}
+
 interface Dated {
   id: string;
   data: { date: Date };

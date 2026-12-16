@@ -360,7 +360,9 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
 
 - `tests/site.spec.mjs`: the checks run on German and English pages (`PAGES`, `PAGES_EN`). Hreflang links with
   absolute URLs, the switch (href, name), no German words on English pages, English footer links.
-  Language, one h1, white background, footer links, no horizontal scroll, no robots meta.
+  Language, one h1, white background, footer links, no horizontal scroll (also at 320 px), no robots meta.
+  One check reads all of `dist/`: every internal link and anchor leads somewhere.
+  Blog articles: the newest run all checks (`tests/articles.mjs`). Older ones run other origins, scroll and `dist/`.
   Nothing loads from other origins. Brand fonts: family, case and width; date bars on the events page,
   visible headings only.
 - `tests/site.spec.mjs` also checks the link preview tags on every page.

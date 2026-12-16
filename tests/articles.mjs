@@ -1,5 +1,5 @@
-// The blog articles, read from their front matter in src/content/blog/. The page checks run for every article in both
-// languages. So a new article needs no change in the tests.
+// The blog articles, read from their files. The tests check the frame of the blog, not the content of an article.
+// So a new article needs no new test and no changed test.
 import { readdirSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
 
@@ -30,14 +30,26 @@ function page({ id, data }, lang) {
     credit: own.credit ?? data.credit,
     facts: own.facts ?? [],
     date: String(data.date),
-    recap: data.recap ?? false,
-    /** The text file as written. */
+    /** The text file as written. It only tells which blocks the article uses (newestWith). */
     source: readFileSync(`src/articles/${id}/${lang}.astro`, "utf8"),
   };
 }
 
 /** One entry per article and language. */
 export const ARTICLE_PAGES = ARTICLES.flatMap((article) => [page(article, "de"), page(article, "en")]);
+
+/**
+ * The samples: the newest article with a photo as cover and the newest with a chart, in both languages. Tests of the
+ * frame run on them, because the frame is the same for every article. A new article is always one of them.
+ * Extreme cases (long title, white picture, long credit) are set in the browser.
+ */
+export const SAMPLE_PAGES = ["photo", "chart"].flatMap((kind) => {
+  const newest = ARTICLES.find(({ data }) => data.coverKind === kind);
+  return ARTICLE_PAGES.filter(({ id }) => id === newest?.id);
+});
+
+/** The newest page in a language whose text file matches: the sample for a block. */
+export const newestWith = (lang, pattern) => ARTICLE_PAGES.find((a) => a.lang === lang && pattern.test(a.source));
 
 /** The German path of every article and its English pair. */
 export const ARTICLE_PAIRS = ARTICLES.map(({ id }) => [path(id, "de"), path(id, "en")]);

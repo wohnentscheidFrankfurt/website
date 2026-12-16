@@ -100,9 +100,9 @@ const sizes = [
   .row .title, .tile .title {
     margin: 0; font-family: var(--slab); font-stretch: var(--wide); font-weight: 700; font-size: 1.5rem;
     line-height: 1.12; letter-spacing: normal; text-transform: none; overflow-wrap: break-word;
-    /* A word too long for the line breaks with a hyphen. Short words stay whole. */
-    hyphens: auto; hyphenate-limit-chars: 12 4 4;
   }
+  /* A word too long for the line breaks with a hyphen. Short words stay whole. Only in German (src/views/Article.astro). */
+  .row .title:lang(de), .tile .title:lang(de) { hyphens: auto; hyphenate-limit-chars: 12 4 4; }
   .row .title { font-size: 1.625rem; }
   @media (min-width: 900px) {
     /* Two rows share a line: both links are as high as the line, so their pictures stand at one height. */

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { z } from "astro/zod";
 import {
   articleEntry, articlePath, articleProblems, barBoxes, cropBox, localizedArticle, longDay,
-  missingFiles, previewProblems, related, sortArticles, titleMeasure, widestWord,
+  missingFiles, previewProblems, related, sourcesProblems, sortArticles, titleMeasure, widestWord,
 } from "../../src/lib/blog.ts";
 
 // Stand-in for Astro's image(): any object with width and height.
@@ -207,6 +207,14 @@ test("missingFiles reports a text folder without front matter", () => {
   const problems = missingFiles([], ["/src/articles/graz/de.astro", "/src/articles/graz/en.astro"]);
   expect(problems).toHaveLength(1);
   expect(problems[0]).toContain("src/content/blog/graz.md");
+});
+
+test("an article needs its sources, only a look back may go without", () => {
+  const text = '<p>Text</p>\n<Sources lang="de">';
+  expect(sourcesProblems("wien", "de", false, text)).toEqual([]);
+  expect(sourcesProblems("wien", "de", true, "<p>Text</p>")).toEqual([]);
+  expect(sourcesProblems("wien", "en", false, '---\nimport Sources from "x";\n---\n<p>Text</p>'))
+    .toEqual(['Article "wien": src/articles/wien/en.astro has no <Sources> block. Only an article with recap: true may go without']);
 });
 
 test("articlePath gives the page of an article", () => {

@@ -1,10 +1,15 @@
-// Checks that hold for every page. Add new pages to PAGES. Blog articles join by themselves (tests/articles.mjs).
+// Checks that hold for every page. Add new pages to PAGES. Blog articles join by themselves (tests/articles.mjs):
+// the samples run everything. Every article runs what its own text can break: other origins, sideways scroll,
+// one h1, its pair, links and anchors.
 import { test, expect } from "@playwright/test";
-import { ARTICLE_PAGES, ARTICLE_PAIRS } from "./articles.mjs";
+import { readdirSync, readFileSync } from "node:fs";
+import { ARTICLE_PAGES, ARTICLE_PAIRS, SAMPLE_PAGES } from "./articles.mjs";
 
-const PAGES = ["/", "/veranstaltungen/", "/presse/", "/blog/", "/impressum/", "/datenschutz/", ...ARTICLE_PAIRS.map(([de]) => de)];
+const samples = (lang) => SAMPLE_PAGES.filter((a) => a.lang === lang).map(({ path }) => path);
+const PAGES = ["/", "/veranstaltungen/", "/presse/", "/blog/", "/impressum/", "/datenschutz/", ...samples("de")];
 // The English pages.
-const PAGES_EN = ["/en/", "/en/events/", "/en/press/", "/en/blog/", "/en/imprint/", "/en/privacy/", ...ARTICLE_PAIRS.map(([, en]) => en)];
+const PAGES_EN = ["/en/", "/en/events/", "/en/press/", "/en/blog/", "/en/imprint/", "/en/privacy/", ...samples("en")];
+const OTHER_ARTICLES = ARTICLE_PAGES.filter((a) => !SAMPLE_PAGES.includes(a)).map(({ path }) => path);
 const ORIGIN = "https://wohnentscheid-frankfurt.de";
 // German page and English page of every pair that exists.
 const COUNTERPART = { "/": "/en/", "/veranstaltungen/": "/en/events/", "/en/": "/", "/en/events/": "/veranstaltungen/",
@@ -48,23 +53,6 @@ for (const path of [...PAGES, ...PAGES_EN, ...NOINDEX_PAGES]) {
     const colors = await page.evaluate(() =>
       [document.documentElement, document.body].map((el) => getComputedStyle(el).backgroundColor));
     expect(colors).toEqual([WHITE, WHITE]);
-  });
-
-  test(`${path} loads nothing from other origins`, async ({ page, baseURL }) => {
-    const foreign = [];
-    page.on("request", (request) => {
-      if (new URL(request.url()).origin !== new URL(baseURL).origin) foreign.push(request.url());
-    });
-    await page.goto(path, { waitUntil: "networkidle" });
-    expect(foreign).toEqual([]);
-  });
-
-  test(`${path} has no horizontal scroll`, async ({ page }) => {
-    await page.goto(path);
-    // Measure with the web fonts. The fallback font is wider and overflows for a moment.
-    await page.evaluate(() => document.fonts.ready);
-    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-    expect(scrollWidth).toBeLessThanOrEqual(page.viewportSize().width);
   });
 
   test(`${path} uses the brand fonts`, async ({ page }) => {
@@ -136,6 +124,59 @@ for (const path of [...PAGES, ...PAGES_EN, ...NOINDEX_PAGES]) {
   });
 }
 
+for (const path of [...PAGES, ...PAGES_EN, ...NOINDEX_PAGES, ...OTHER_ARTICLES]) {
+  test(`${path} loads nothing from other origins`, async ({ page, baseURL }) => {
+    const foreign = [];
+    page.on("request", (request) => {
+      if (new URL(request.url()).origin !== new URL(baseURL).origin) foreign.push(request.url());
+    });
+    await page.goto(path, { waitUntil: "networkidle" });
+    expect(foreign).toEqual([]);
+  });
+
+  test(`${path} has no horizontal scroll`, async ({ page }) => {
+    await page.goto(path);
+    // Measure with the web fonts. The fallback font is wider and overflows for a moment.
+    await page.evaluate(() => document.fonts.ready);
+    // The size of the project, then the narrowest phone.
+    for (const size of [page.viewportSize(), { width: 320, height: 640 }]) {
+      await page.setViewportSize(size);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${size.width} px`).toBeLessThanOrEqual(size.width);
+    }
+  });
+}
+
+test("every page has one h1, and its links lead to pages and anchors that exist", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop-chrome", "files, not layout: one browser is enough");
+  // The map pages come from their own repo. They are only a target here.
+  const isMap = (path) => path.includes("/sozialraum-frankfurt/");
+  const files = new Set(readdirSync("dist", { recursive: true }).map((file) => `/${file}`));
+  const html = [...files].filter((file) => file.endsWith("/index.html"));
+  await page.goto("/");
+  const pages = await page.evaluate((list) => list.map(({ path, source }) => {
+    const doc = new DOMParser().parseFromString(source, "text/html");
+    return {
+      path, lang: doc.documentElement.lang, h1: doc.querySelectorAll("h1").length,
+      ids: [...doc.querySelectorAll("[id]")].map((el) => el.id),
+      // The pair of a page is a link too.
+      links: [...doc.querySelectorAll('a[href], link[rel="alternate"]')].map((el) => el.getAttribute("href")),
+    };
+  }), html.map((file) => ({ path: file.replace(/index\.html$/, ""), source: readFileSync(`dist${file}`, "utf8") })));
+  const ids = new Map(pages.map((p) => [p.path, p.ids]));
+  for (const { path } of ARTICLE_PAGES) expect([...ids.keys()]).toContain(path);
+  for (const { path, lang, h1, links } of pages.filter((p) => !isMap(p.path))) {
+    expect.soft([lang, h1], path).toEqual([path.startsWith("/en/") ? "en" : "de", 1]);
+    for (const href of links) {
+      const url = new URL(href, ORIGIN + path);
+      if (url.origin !== ORIGIN) continue;
+      const target = decodeURIComponent(url.pathname);
+      expect.soft(ids.has(target) || files.has(target), `${path} links ${href}`).toBe(true);
+      const anchor = decodeURIComponent(url.hash.slice(1));
+      if (anchor && !isMap(target)) expect.soft(ids.get(target) ?? [], `${path} links ${href}`).toContain(anchor);
+    }
+  }
+});
+
 // Third column, like b-side: Instagram and GitHub, each with its icon in front of the name.
 async function expectPlatforms(footer) {
   const third = footer.locator(".footer-columns section").nth(2);
@@ -198,6 +239,8 @@ for (const path of NOINDEX_PAGES) {
 for (const path of [...PAGES_EN, "/en/thanks/", "/en/error/", "/en/confirm/"]) {
   test(`${path} shows no German words and links English pages`, async ({ page }) => {
     await page.goto(path);
+    // Title, text and credits of an article are content. German names may stand in them.
+    await page.evaluate(() => document.querySelectorAll("[data-head], [data-text], [data-card]").forEach((el) => el.remove()));
     let text = await page.locator("body").evaluate((el) => el.innerText);
     // Text marked German stays German on purpose, e.g. the headlines on the press page.
     for (const german of await page.locator('body [lang="de"]').allInnerTexts()) text = text.replaceAll(german, "");
@@ -265,7 +308,7 @@ for (const path of [...PAGES, ...PAGES_EN, ...NOINDEX_PAGES].filter((p) => !isAr
 }
 
 // Articles: their own title, teaser and picture.
-for (const { path, lang, title, teaser, coverAlt } of ARTICLE_PAGES) {
+for (const { path, lang, title, teaser, coverAlt } of SAMPLE_PAGES) {
   test(`${path} has its own link preview`, async ({ page }) => {
     await page.goto(lang === "en" ? "/en/" : "/");
     const startImage = await page.locator('meta[property="og:image"]').getAttribute("content");

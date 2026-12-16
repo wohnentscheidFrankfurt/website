@@ -1,7 +1,7 @@
 # Add a blog article
 
 This makes an article from a finished Instagram post. `<id>` is the short name of the article.
-You only add files. No code and no test changes:
+You only add files. No code changes:
 
 ```
 src/content/blog/<id>.md              title, teaser, date, cover
@@ -9,6 +9,7 @@ src/articles/<id>/de.astro, en.astro  the texts
 src/assets/blog/<id>/                 the pictures
 ```
 
+A new article needs no test. The tests check the frame of the blog, not the content of an article.
 The article `wien` is the model. Keep its files open next to this guide.
 
 ## What the post supplies
@@ -79,8 +80,9 @@ Decide everything else with this guide, and name it in the closing message.
    With an `en.cover`, or an `en.credit` that differs, it also writes `preview-en.jpg`.
    It prints the `preview` lines that the front matter still lacks. Add them.
    Run it again after each change of `cover`, `focus` or `credit`.
-6. Run `npm run build && npm test`. The build stops when a file or a field is missing, and names it.
+6. Run `npm run build && npm test`. The build stops when a file, a field or the sources block is missing, and names it.
    For a first run on a machine see Commands in `README.md`.
+   When a test fails, the article or the frame is broken. Fix that. Do not add an exception to the test.
 7. Do the self-check below. Then commit on a branch.
 8. Send the closing message. Push and deploy only after the go.
 
@@ -89,7 +91,7 @@ Decide everything else with this guide, and name it in the closing message.
 - No new claims and no new numbers. Short sentences, one statement per sentence.
 - Keep words that limit a claim: "in der Regel", "vor allem", "viele", "rund".
 - Headings come from the slide titles. Say a thing once, even when slide and caption both say it.
-- Leave out what only works on Instagram: hashtags, "Link in Bio", "Slide 3", "Kommentare". A test looks for such words.
+- Leave out what only works on Instagram: hashtags, "Link in Bio", "Slide 3", "Kommentare".
 - A question to the comments stays, but the answer goes by mail:
   `<a href="mailto:info@wohnentscheid-frankfurt.de">Schreib uns</a>`, in English "Write to us".
 - A sentence with "heute" or a matter that moves on names its date: "Stand: 15. Dezember 2026".
@@ -101,7 +103,6 @@ Decide everything else with this guide, and name it in the closing message.
   In the strings of a block and in the front matter write the escape `\u00a0` (a backslash, then u00a0).
   `&nbsp;` would show as text there. On a block the string then needs braces: `caption={"2,1\u00a0%"}`.
   In the front matter it needs double quotes: `value: "5,50\u00a0€"`.
-  A `credit` in a text file takes no escape: the test compares its source text with the page.
 - German names and titles in English text carry `lang="de"`: `<span lang="de">Römerberg</span>`.
   The markup works only in plain HTML. In the strings of a block and in the front matter it would show as text.
   There the name stands without markup.
@@ -172,6 +173,8 @@ source. Mark a gap with `[…]`. In English say once, in the sources block, that
 <Quote source="September 1945, Frankfurter CDU">„Der Wiederaufbau der zerstörten Städte …“</Quote>
 ```
 
+With a no-break space the origin needs braces, like every string of a block: `source={"§\u00a01 Absatz 2, 1950"}`.
+
 **Sources**: the last block. First a list, each entry with claim, source and link. Then the picture credits.
 
 ```astro
@@ -215,8 +218,7 @@ A link to a German page carries `hreflang="de"`. Its text carries `lang="de"` wh
 ## Rights
 
 - Every picture by other people has a `credit`. The page prints it on or below the picture, the script in the preview.
-- Write it as a plain string in double quotes: `credit="© Name"` on a Figure, `credit: "© Name"` in a Collage or in
-  the front matter. The tests find it that way.
+- Write `credit="© Name"` on a Figure, `credit: "© Name"` in a Collage or in the front matter.
 - The sources block names the licence, with links to the original and to the licence.
 - CC BY also asks to name changes. A crop or a tone is a change: "bearbeitet", in English "edited".
 - Data can have a licence too. Name it in the sources block, with a link. A chart from such data also gets a short
@@ -228,6 +230,8 @@ A link to a German page carries `hreflang="de"`. Its text carries `lang="de"` wh
 - Open every link. It must show what the text says.
 - Read German and English side by side. They say the same, nothing more and nothing less.
 - Check the list of what must not be written.
+- Nothing is left that works only on Instagram.
+- Every picture by other people shows its credit. Every quote shows its origin, and it is the right one.
 - Look at both preview pictures. The credit is readable, the subject is in view.
 - Look at both pages at 1400 and 390 px. Run `npm run preview` (http://localhost:4321) and use a browser, or take
   screenshots. Save them outside the repo. The tall window loads all pictures:

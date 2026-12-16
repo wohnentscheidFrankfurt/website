@@ -2,7 +2,7 @@
 // The tags themselves are checked on every page in site.spec.mjs.
 import { test, expect } from "@playwright/test";
 import sharp from "sharp";
-import { ARTICLE_PAIRS } from "./articles.mjs";
+import { SAMPLE_PAGES } from "./articles.mjs";
 
 const ORIGIN = "https://wohnentscheid-frankfurt.de";
 
@@ -14,7 +14,7 @@ async function fetchFrom(page, url) {
   return { type: response.headers()["content-type"], body: await response.body() };
 }
 
-for (const path of ["/", "/en/", ...ARTICLE_PAIRS.flat()]) {
+for (const path of ["/", "/en/", ...SAMPLE_PAGES.map(({ path }) => path)]) {
   test(`${path}: the preview picture is a small JPEG of 1200×630 without metadata`, async ({ page }) => {
     await page.goto(path);
     const url = await page.locator('meta[property="og:image"]').getAttribute("content");

@@ -8,7 +8,7 @@ import { Picture } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import BlogCard from "../components/BlogCard.astro";
 import Figure from "../components/article/Figure.astro";
-import { localizedArticle, longDay, missingFiles, previewProblems, related, titleMeasure, widestWord } from "../lib/blog";
+import { localizedArticle, longDay, missingFiles, previewProblems, related, sourcesProblems, titleMeasure, widestWord } from "../lib/blog";
 import type { Lang } from "../i18n/routes";
 import { ui } from "../i18n/ui";
 
@@ -25,7 +25,11 @@ const problems = [
   ...previewProblems(article.id, article.data),
 ];
 if (problems.length) throw new Error(problems.join("\n"));
-const { default: Text } = await texts[`/src/articles/${article.id}/${lang}.astro`]();
+const file = `/src/articles/${article.id}/${lang}.astro`;
+const { default: Text } = await texts[file]();
+const written = import.meta.glob<string>("/src/articles/*/*.astro", { query: "?raw", import: "default" });
+const unsourced = sourcesProblems(article.id, lang, article.data.recap, await written[file]());
+if (unsourced.length) throw new Error(unsourced.join("\n"));
 
 const d = localizedArticle(article.data, lang);
 const more = related(articles, article.id);
@@ -126,14 +130,15 @@ const coverSizes = `max(100vw, ${Math.round((78 * d.cover.width) / d.cover.heigh
   .text > :global(h2 + [data-wide]) { margin-top: 24px; }
   .text > :global(* + .lede) { margin-top: 12px; }
   .text > :global(* + .punch) { margin-top: 28px; }
-  .text > :global(* + .call), .text > :global(* + [data-sources]) { margin-top: 56px; }
   .text > :global(.call + *) { margin-top: 8px; }
+  .text > :global(* + .call), .text > :global(* + [data-sources]) { margin-top: 56px; }
 
   /* Large type: a word too long for the line breaks with a hyphen. Short words stay whole.
-     A punch line has smaller type, so only phones need it. */
-  .text > :global(:is(h2, .punch, .call)) { hyphens: auto; hyphenate-limit-chars: 12 4 4; }
-  @media (min-width: 640px) {
-    .text > :global(.punch) { hyphens: manual; }
+     A punch line has smaller type, so only phones need it. Only in German: English words fit, and Safari lets a
+     German name on an English page overflow when it looks for a hyphen. Without one it simply breaks. */
+  .text > :global(:is(h2, .call):lang(de)) { hyphens: auto; hyphenate-limit-chars: 12 4 4; }
+  @media (max-width: 639px) {
+    .text > :global(.punch:lang(de)) { hyphens: auto; hyphenate-limit-chars: 12 4 4; }
   }
   .text > :global(h2) { font-size: clamp(2rem, 6vw, 3rem); line-height: 1; }
   .text > :global(.lede) { font-size: clamp(1.375rem, 3vw, 1.625rem); line-height: 1.4; }

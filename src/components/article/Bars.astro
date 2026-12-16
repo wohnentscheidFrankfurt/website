@@ -30,7 +30,7 @@ const boxes = barBoxes(bars.map((bar) => bar.value));
   <ul>
     {bars.map(({ label, value, text, color, part }, i) => (
       <li>
-        <div class:list={["track", { framed: part }]} data-bar
+        <div class:list={["track", { framed: part }]} data-bar={value}
           style={`margin-left: ${boxes[i].left}%; width: ${boxes[i].width}%; --colour: ${color}`}>
           {part && <span style={`width: ${(part.value / value) * 100}%`}>{part.text}</span>}
         </div>

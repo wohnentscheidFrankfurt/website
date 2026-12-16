@@ -1,12 +1,13 @@
-// Checks of the blog: the article pages, then the overview. They run for every article in both languages (tests/articles.mjs).
-// The general page checks (language, fonts, spacing, link preview) are in site, spacing and preview.spec.mjs.
+// Checks of the blog: the article page, its blocks, then the overview. They check the frame, not the content: they run on
+// samples (tests/articles.mjs) and take what they expect from the files of the article. No test names an article.
+// The general page checks (language, fonts, spacing, links, link preview) are in site, spacing and preview.spec.mjs.
 import { test, expect } from "@playwright/test";
 import sharp from "sharp";
-import { ARTICLES, ARTICLE_PAGES } from "./articles.mjs";
+import { ARTICLES, ARTICLE_PAGES, SAMPLE_PAGES, newestWith } from "./articles.mjs";
 import { titleMeasure, widestWord } from "../src/lib/blog.ts";
 
 const DESKTOP = "desktop-chrome";
-// The longest title of the first articles.
+// Two long words.
 const LONG_TITLE = "Zwischennutzung in Büroleerstand";
 // Single words with many wide letters. In capitals, "ß" becomes "SS".
 const WIDE_WORDS = ["Mammutmaßnahmen", "Wohnraummangel", "Wohnungsbau"];
@@ -14,12 +15,13 @@ const WIDE_WORDS = ["Mammutmaßnahmen", "Wohnraummangel", "Wohnungsbau"];
 const UNBROKEN = "8.700\u00a0Wohnungen";
 // Longer than a line on a phone.
 const LONG_WORDS = ["Wohnungsgenossenschaften", "Zweckentfremdungsverbot"];
-const PHOTO_PAGES = ARTICLE_PAGES.filter((a) => a.coverKind === "photo");
-const CHART_PAGES = ARTICLE_PAGES.filter((a) => a.coverKind === "chart");
+const PHOTO_SAMPLES = SAMPLE_PAGES.filter((a) => a.coverKind === "photo");
+const CHART_SAMPLES = SAMPLE_PAGES.filter((a) => a.coverKind === "chart");
 
 // The text is drawn, and nothing lies over it: each line answers at its middle.
 async function expectReadable(locator) {
-  await locator.scrollIntoViewIfNeeded();
+  // To the middle, away from the bars at the edges of the window.
+  await locator.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
   await expect(locator).toBeVisible();
   const covered = await locator.evaluate((el) => {
     const range = document.createRange();
@@ -30,15 +32,6 @@ async function expectReadable(locator) {
     }).length;
   });
   expect(covered).toBe(0);
-}
-
-// Credits written in the text file, in the order of the page: credit="…" on a Figure, credit: "…" in a Collage.
-// Any other way to write one (braces, single quotes, a variable) is an error, so no credit is left unchecked.
-function creditsIn(source) {
-  const written = source.match(/\scredit\s*=|(?:^|[{,])\s*credit\s*[:}]/gm) ?? [];
-  const read = [...source.matchAll(/\bcredit(?:=|:\s*)"([^"]+)"/g)].map((m) => m[1]);
-  expect(read, 'write every credit as a plain string in double quotes: credit="…" or credit: "…"').toHaveLength(written.length);
-  return read;
 }
 
 const setTitle = (page, title) =>
@@ -84,7 +77,7 @@ async function expectContrastOnWhite(page, root, texts) {
   }, [root, texts]);
 }
 
-for (const a of ARTICLE_PAGES) {
+for (const a of SAMPLE_PAGES) {
   const { path, lang } = a;
 
   test(`${path}: head with title, cover, numbers and day`, async ({ page }) => {
@@ -106,35 +99,11 @@ for (const a of ARTICLE_PAGES) {
     await expect(day).toHaveText(lang === "de" ? `${date}. ${name} ${year}` : `${date} ${name} ${year}`);
   });
 
-  test(`${path}: sources with links`, async ({ page }) => {
+  test(`${path}: the credit of the cover stands readable in the head`, async ({ page }) => {
     await page.goto(path);
-    const sources = page.locator("[data-sources]");
-    if (a.recap && (await sources.count()) === 0) return;
-    await expect(sources).toHaveCount(1);
-    await expect(sources.getByRole("heading", { level: 2 })).toHaveText(lang === "de" ? "Quellen" : "Sources");
-    const hrefs = await sources.locator("a").evaluateAll((els) => els.map((el) => el.getAttribute("href")));
-    expect(hrefs.length).toBeGreaterThan(0);
-  });
-
-  test(`${path}: every credit stands readable at its picture`, async ({ page }) => {
-    await page.goto(path);
-    if (a.credit) {
-      const credit = page.locator("[data-head] [data-credit]");
-      await expect(credit).toHaveText(a.credit);
-      await expectReadable(credit);
-    }
-    const credits = page.locator("[data-text] [data-credit]");
-    expect(await credits.allTextContents()).toEqual(creditsIn(a.source));
-    for (const credit of await credits.all()) await expectReadable(credit);
-  });
-
-  test(`${path}: every quote names its origin`, async ({ page }) => {
-    await page.goto(path);
-    const written = [...a.source.matchAll(/<Quote source="([^"]+)"/g)].map((m) => m[1]);
-    const quotes = page.locator("[data-quote]");
-    await expect(quotes).toHaveCount(a.source.match(/<Quote\b/g)?.length ?? 0);
-    expect((await quotes.locator("figcaption").allTextContents()).map((text) => text.trim())).toEqual(written);
-    for (const origin of await quotes.locator("figcaption").all()) await expectReadable(origin);
+    const credit = page.locator("[data-head] [data-credit]");
+    await expect(credit).toHaveText(a.credit ? [a.credit] : []);
+    if (a.credit) await expectReadable(credit);
   });
 
   test(`${path}: "read more" shows the newest other articles`, async ({ page }) => {
@@ -159,16 +128,10 @@ for (const a of ARTICLE_PAGES) {
       }
     }
   });
-
-  test(`${path}: no leftovers of the Instagram post`, async ({ page }) => {
-    await page.goto(path);
-    const text = await page.locator("main").evaluate((el) => el.textContent);
-    for (const word of [/Kommentare/i, /comments/i, /Slide/i, /Link in Bio/i, /#\p{L}/u]) expect(text).not.toMatch(word);
-  });
 }
 
 // Review focus: a long title on the narrowest phone and on wide screens, with the web fonts and without.
-for (const { path } of PHOTO_PAGES) {
+for (const { path } of SAMPLE_PAGES) {
   for (const fonts of ["web fonts", "fallback fonts"]) {
     test(`${path}: a long title fits, ${fonts}`, async ({ page }, info) => {
       test.skip(info.project.name !== DESKTOP, "sets its own sizes");
@@ -205,6 +168,9 @@ for (const { path } of PHOTO_PAGES) {
     });
   }
 
+}
+
+for (const { path } of PHOTO_SAMPLES) {
   // Review focus: a phone held sideways. The head grows with its text.
   test(`${path}: title and numbers stand inside the head at 568 × 320`, async ({ page }, info) => {
     test.skip(info.project.name !== DESKTOP, "sets its own size");
@@ -242,7 +208,7 @@ for (const { path } of PHOTO_PAGES) {
   }
 }
 
-for (const { path } of CHART_PAGES) {
+for (const { path } of CHART_SAMPLES) {
   test(`${path}: the title, then the whole chart on white`, async ({ page }) => {
     await page.goto(path);
     const img = page.locator("[data-head] img");
@@ -266,11 +232,10 @@ for (const { path } of CHART_PAGES) {
   });
 }
 
-// Headings, punch lines and the closing question in large type. The browser sets the words, so the text of an article
-// does not matter.
+// Headings, punch lines and the closing question in large type. The browser replaces the text, so one article is enough.
 for (const { path, lang } of ARTICLE_PAGES.slice(0, 2)) {
+  // In every browser: Safari lets a German word overflow when it hyphenates it by the English word list.
   test(`${path}: long words in large type fit the column`, async ({ page }, info) => {
-    test.skip(info.project.name !== DESKTOP, "sets its own sizes");
     await page.goto(path);
     for (const width of [320, 390, 1400]) for (const word of ["Erfahrungen", ...LONG_WORDS]) {
       await page.setViewportSize({ width, height: 900 });
@@ -290,32 +255,52 @@ for (const { path, lang } of ARTICLE_PAGES.slice(0, 2)) {
         const where = `${["h2", "punch", "call"][i]}, ${word}, ${width} px`;
         expect(m.over, where).toBeLessThanOrEqual(0.5);
         if (word === "Erfahrungen") expect(m.lines, where).toBe(1);
-        // Chrome draws a hyphen as a box of its own. Its test profile has only the German word list.
-        else if (lang === "de") expect(m.boxes, where).toBe(2 * m.lines - 1);
+        // German words break with a hyphen. Chrome draws it as a box of its own.
+        else if (lang === "de" && info.project.name === DESKTOP) expect(m.boxes, where).toBe(2 * m.lines - 1);
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${word}, ${width} px`).toBeLessThanOrEqual(width);
     }
   });
 }
 
-// The building blocks, on the first article.
-for (const path of ["/blog/wien/", "/en/blog/wien/"]) {
-  test(`${path}: the bars share one scale`, async ({ page }) => {
-    await page.goto(path);
-    const widths = await page.locator("[data-bars] [data-bar]").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
-    expect(widths).toHaveLength(2);
-    expect(widths[1] / widths[0]).toBeCloseTo(72 / 492, 2);
+// The building blocks, each on the newest article that uses it.
+for (const lang of ["de", "en"]) {
+  const openNewestWith = async (page, pattern, block) => {
+    const article = newestWith(lang, pattern);
+    test.skip(!article, `no article uses ${block}`);
+    await page.goto(article.path);
+  };
+
+  test(`${lang}: the bars of a chart share one scale and one zero`, async ({ page }) => {
+    await openNewestWith(page, /<Bars\b/, "Bars");
+    const charts = await page.locator("[data-bars]").evaluateAll((els) => els.map((el) => {
+      const { left, right } = el.querySelector("li").getBoundingClientRect();
+      const bars = [...el.querySelectorAll("[data-bar]")].map((bar) => {
+        const box = bar.getBoundingClientRect();
+        return { value: Number(bar.dataset.bar), left: box.left - left, right: box.right - left, width: box.width };
+      });
+      return { line: right - left, bars };
+    }));
+    expect(charts.length).toBeGreaterThan(0);
+    for (const { line, bars } of charts) {
+      const values = bars.map((bar) => bar.value);
+      const low = Math.min(0, ...values);
+      const scale = line / (Math.max(0, ...values) - low);
+      for (const { value, left, right, width } of bars) {
+        expect(width, `${value}`).toBeCloseTo(Math.abs(value) * scale, 0);
+        expect(value < 0 ? right : left, `${value} begins at zero`).toBeCloseTo(-low * scale, 0);
+      }
+    }
   });
 
-  test(`${path}: three prints, the settlers in front in the middle`, async ({ page }, info) => {
-    await page.goto(path);
-    const prints = page.locator("[data-collage] figure");
+  test(`${lang}: three prints, the second in front in the middle`, async ({ page }, info) => {
+    await openNewestWith(page, /<Collage\b/, "Collage");
+    const prints = page.locator("[data-collage]").first().locator("figure");
     await expect(prints).toHaveCount(3);
     const [left, middle, right] = await prints.evaluateAll((els) => els.map((el) => {
       const r = el.getBoundingClientRect();
       return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
     }));
-    await expect(prints.nth(1)).toContainText("Josef Derbolav");
     if (info.project.name === DESKTOP) {
       expect(middle.left).toBeLessThan(left.right);
       expect(middle.right).toBeGreaterThan(right.left);
@@ -325,6 +310,29 @@ for (const path of ["/blog/wien/", "/en/blog/wien/"]) {
       expect(middle.top).toBeGreaterThan(left.bottom - 16);
       expect(right.top).toBeGreaterThan(middle.bottom - 16);
     }
+  });
+
+  // What stands below a picture or a quote is printed and readable.
+  for (const [block, pattern, line] of [
+    ["the credit of a Figure", /<Figure\b[^>]*\scredit=/, "[data-text] > figure [data-credit]"],
+    ["the credit of a Collage", /<Collage\b[^>]*\bcredit:/, "[data-collage] [data-credit]"],
+    ["the origin of a Quote", /<Quote\b/, "[data-quote] figcaption"],
+  ]) {
+    test(`${lang}: ${block} stands readable below it`, async ({ page }) => {
+      await openNewestWith(page, pattern, block);
+      const lines = await page.locator(line).all();
+      expect(lines.length).toBeGreaterThan(0);
+      for (const text of lines) {
+        await expect(text).toHaveText(/\S/);
+        await expectReadable(text);
+      }
+    });
+  }
+
+  test(`${lang}: the sources have a heading`, async ({ page }) => {
+    await openNewestWith(page, /<Sources\b/, "Sources");
+    const sources = page.locator("[data-sources]");
+    await expect(sources.getByRole("heading", { level: 2 })).toHaveText(lang === "de" ? "Quellen" : "Sources");
   });
 }
 
@@ -340,6 +348,13 @@ const setLeadTitle = (page, title) =>
     el.textContent = t.title;
     el.style.setProperty("--widest", t.widest);
   }, { title, widest: widestWord(title) });
+
+// One card of each size that is there. The effect is the same for all cards of a size.
+const oneOfEachSize = async (page) => {
+  const cards = ["lead", "row", "tile"].map((size) => page.locator(`[data-card="${size}"]`).first());
+  const there = await Promise.all(cards.map((card) => card.count()));
+  return cards.filter((_, i) => there[i]);
+};
 
 // Removes cards from the end, or repeats the last tile, until `count` cards are left.
 const setCount = (page, count) =>
@@ -449,14 +464,14 @@ for (const { path, lang } of OVERVIEWS) {
       return { width: pic.width, height: pic.height, card: card.height, inside: el.querySelector("h2").getBoundingClientRect().top - pic.top };
     });
     const teaser = page.locator(`${PHOTO_LEAD} p`);
-    await setLeadTitle(page, "Wien");
-    await teaser.evaluate((el) => { el.textContent = "Was Wien baut, bleibt."; });
+    await setLeadTitle(page, "Kurz");
+    await teaser.evaluate((el) => { el.textContent = "Ein kurzer Satz."; });
     for (const [width, ratio] of [[320, 2 / 3], [479, 2 / 3], [480, 4 / 5], [639, 4 / 5], [640, 25 / 12], [1400, 25 / 12]]) {
       await page.setViewportSize({ width, height: 900 });
       const m = await sizes();
       expect(m.width / m.height, `${width}`).toBeCloseTo(ratio, 2);
     }
-    await teaser.evaluate((el) => { el.textContent = "Was Wien baut, bleibt. ".repeat(30); });
+    await teaser.evaluate((el) => { el.textContent = "Ein kurzer Satz. ".repeat(30); });
     for (const width of [320, 640]) {
       await page.setViewportSize({ width, height: 900 });
       const m = await sizes();
@@ -538,7 +553,7 @@ for (const { path, lang } of OVERVIEWS) {
       await setLeadKind(page, kind);
       for (const width of widths) {
         await page.setViewportSize({ width, height: 900 });
-        for (const [i, card] of (await page.locator("[data-card]").all()).entries()) {
+        for (const [i, card] of (await oneOfEachSize(page)).entries()) {
           await page.mouse.move(0, 0);
           await expect.poll(async () => (await state(card)).moved).toBe(false);
           const rest = await state(card);
@@ -566,7 +581,7 @@ for (const { path, lang } of OVERVIEWS) {
     await page.goto(path);
     for (const kind of ["photo", "chart"]) {
       await setLeadKind(page, kind);
-      for (const card of await page.locator("[data-card]").all()) {
+      for (const card of await oneOfEachSize(page)) {
         await card.locator("img").hover();
         const transforms = await card.locator("a, a > *").evaluateAll((els) => els.map((el) => getComputedStyle(el).transform));
         expect(new Set(transforms)).toEqual(new Set(["none"]));
@@ -615,8 +630,8 @@ for (const { path, lang } of OVERVIEWS) {
             expect(m.over, where).toBeLessThanOrEqual(0.5);
             expect(m.top, where).toBeGreaterThanOrEqual(0);
             expect(m.bottom, where).toBeGreaterThanOrEqual(0);
-            // The lead breaks only between words. Long words in rows and tiles break with a hyphen.
-            expect(m.hyphens, where).toBe(i === 0 ? "manual" : "auto");
+            // The lead breaks only between words. Long words in German rows and tiles break with a hyphen.
+            expect(m.hyphens, where).toBe(i > 0 && lang === "de" ? "auto" : "manual");
           }
           expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}`).toBeLessThanOrEqual(width);
         }
@@ -624,8 +639,7 @@ for (const { path, lang } of OVERVIEWS) {
     });
   }
 
-  test(`${path}: a long word in a row or a tile breaks with a hyphen`, async ({ page }, info) => {
-    test.skip(info.project.name !== DESKTOP || lang !== "de", "the Chrome of the tests has only the German word list");
+  test(`${path}: a long word fits a row and a tile, in German with a hyphen`, async ({ page }, info) => {
     await page.goto(path);
     const titles = page.locator("[data-card]:not([data-card=lead]) h2");
     let broken = 0;
@@ -638,12 +652,14 @@ for (const { path, lang } of OVERVIEWS) {
           const range = document.createRange();
           range.selectNodeContents(el);
           const boxes = [...range.getClientRects()];
-          return { lines: new Set(boxes.map((r) => Math.round(r.top))).size, boxes: boxes.length };
+          const over = Math.max(...boxes.map((r) => r.right)) - el.getBoundingClientRect().right;
+          return { over, lines: new Set(boxes.map((r) => Math.round(r.top))).size, boxes: boxes.length };
         });
       }, word);
-      for (const { lines, boxes } of cards) {
+      for (const { over, lines, boxes } of cards) {
+        expect(over, `${word}, ${width} px`).toBeLessThanOrEqual(0.5);
         // Chrome draws a hyphen as a box of its own.
-        expect(boxes, `${word}, ${width} px`).toBe(2 * lines - 1);
+        if (lang === "de" && info.project.name === DESKTOP) expect(boxes, `${word}, ${width} px`).toBe(2 * lines - 1);
         if (lines > 1) broken += 1;
       }
     }
@@ -675,14 +691,14 @@ for (const { path, lang } of OVERVIEWS) {
     await img.evaluate((el) => el.decode());
     await expect(img).toHaveCSS("object-fit", "contain");
     await expect(img).toHaveCSS("object-position", "50% 50%");
-    const box = await img.boundingBox();
     for (const text of await lead.locator("h2, p, time").all()) {
       await expect(text).toHaveCSS("color", "rgb(17, 17, 17)");
-      expect((await text.boundingBox()).y).toBeGreaterThanOrEqual(box.y + box.height);
       await expectReadable(text);
+      const box = await img.boundingBox();
+      expect((await text.boundingBox()).y).toBeGreaterThanOrEqual(box.y + box.height);
     }
     // The margin left of the chart, at half height.
-    await img.scrollIntoViewIfNeeded();
+    await img.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
     const at = await img.boundingBox();
     const clip = { x: at.x + 4, y: at.y + at.height / 2, width: 4, height: 4 };
     const { channels } = await sharp(await page.screenshot({ clip })).removeAlpha().stats();
