@@ -115,6 +115,7 @@ Decide everything else with this guide, and name it in the closing message.
 - A number or a political matter that changes names its date, in the text or in the sources block:
   "Stand: 15. Dezember 2026". Take the date from the sources.
   If the text names a past day or month for a number, use the past tense.
+- German words for people or groups can have a capital as a form of respect: "Du", "Alle", "von Unten". Keep it.
 - English: British spelling, the wording of the English slides. Without a slide follow the tone rules in
   `docs/architecture.md`, Languages. German and English say the same, paragraph by paragraph.
 - Numbers: `5,50 €`, `2,1 %`, `65.000` in German, `€5.50`, `2.1%`, `65,000` in English.
