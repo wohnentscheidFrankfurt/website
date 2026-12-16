@@ -41,8 +41,8 @@ Decide everything else with this guide, and name it in the closing message.
 
 ## Steps
 
-1. Choose the `<id>`: German, short, lower case, ASCII, hyphens (`wem-gehoert-frankfurt`).
-   It becomes the address in both languages: `/blog/<id>/` and `/en/blog/<id>/`.
+1. Choose the `<id>`: German, short, only lower case ASCII letters, digits and hyphens (`wem-gehoert-frankfurt`).
+   The Markdown file and both folders carry it. It becomes the address: `/blog/<id>/` and `/en/blog/<id>/`.
 2. Put the pictures in `src/assets/blog/<id>/` (see Pictures).
 3. Write `src/content/blog/<id>.md`. It holds only these fields, no text below:
 
@@ -87,13 +87,15 @@ Decide everything else with this guide, and name it in the closing message.
      Link to the gallery of the event instead of showing it again: `/veranstaltungen/#<event id>`,
      in English `/en/events/#<event id>`. The cover may be a photo from `src/assets/events/`. Do not copy it.
    - `en`: `title`, `teaser` and `coverAlt` are required. `en.facts` has as many entries as `facts`.
-     Optional: `en.cover` for a cover with text in it, `en.credit` when the credit has German words, `en.preview`.
+     Optional: `en.cover` for a cover with text in it, `en.credit` when the credit has German words.
+     With an `en.cover`, or an `en.credit` that differs, `en.preview` is required.
 4. Write `de.astro` and `en.astro` (see Text and Blocks).
 5. Run `npm run article:preview -- <id>`. It writes `preview.jpg`, the picture that apps show for a shared link.
    With an `en.cover`, or an `en.credit` that differs, it also writes `preview-en.jpg`.
    It prints the `preview` lines that the front matter still lacks. Add them.
    Run it again after each change of `cover`, `focus` or `credit`.
 6. Run `npm run build && npm test`. The build stops when a file, a field or the sources block is missing, and names it.
+   It also stops when the `<id>` has other characters.
    For a first run on a machine see Commands in `README.md`.
    The build also stops when the sources block holds no link (only `recap: true` may go without).
    When a test fails, the article or the frame is broken. Fix that. Do not add an exception to the test.
@@ -110,8 +112,9 @@ Decide everything else with this guide, and name it in the closing message.
   An account name (`@name`) becomes the plain name with a link to the website of the group.
 - A question to the comments stays, but the answer goes by mail:
   `<a href="mailto:info@wohnentscheid-frankfurt.de">Schreib uns</a>`, in English "Write to us".
-- A sentence with "heute" or a matter that moves on names its date: "Stand: 15. Dezember 2026".
-  Take the date from the sources. If the text names a past day or month for a number, use the past tense.
+- A number or a political matter that changes names its date, in the text or in the sources block:
+  "Stand: 15. Dezember 2026". Take the date from the sources.
+  If the text names a past day or month for a number, use the past tense.
 - English: British spelling, the wording of the English slides. Without a slide follow the tone rules in
   `docs/architecture.md`, Languages. German and English say the same, paragraph by paragraph.
 - Numbers: `5,50 €`, `2,1 %`, `65.000` in German, `€5.50`, `2.1%`, `65,000` in English.
@@ -194,7 +197,7 @@ With a no-break space the origin needs braces, like every string of a block: `so
 **Sources**: the last block. First a list, each entry with claim, source and link. Then the picture credits.
 
 ```astro
-<Sources lang="de">
+<Sources>
   <ul>
     <li>Boden auf Vorrat seit 1984: <a href="https://www.wohnfonds.wien.at/3237">wohnfonds_wien</a></li>
   </ul>
@@ -202,7 +205,8 @@ With a no-break space the origin needs braces, like every string of a block: `so
 </Sources>
 ```
 
-In English it is `lang="en"`, and `<p>The sources are in German.</p>` comes first if that is so.
+The heading comes by itself, in the language of the page.
+In English `<p>The sources are in German.</p>` comes first if that is so.
 A link to a German page carries `hreflang="de"`. Its text carries `lang="de"` when it is a German title or name.
 
 ## Pictures
@@ -225,8 +229,9 @@ A link to a German page carries `hreflang="de"`. Its text carries `lang="de"` wh
   node -e 'require("sharp")(process.argv[1]).extract({left:120,top:480,width:1900,height:1400}).resize(1600,1600,{fit:"inside",withoutEnlargement:true}).toFile(process.argv[2]).then(console.log)' "<slide>" src/assets/blog/<id>/<name>.png
   ```
 
-- Everything in a chart must be readable at 390 px. Numbers that fit a simple bar chart become `Bars`, not a picture.
-- A picture less than about 1100 px wide takes `narrow`.
+- Numbers in a chart that are too small to read at 390 px also stand in the text.
+  Numbers that fit a simple bar chart become `Bars`, not a picture.
+- A picture less than about 800 px wide takes `narrow`.
 - `focus` is the point of the cover photo that stays in view: `"50% 30%"` is the middle, 30 % from the top.
   Title and dark ground cover the lower part of the head. A face must stay above them.
   Look at 1400, 768, 390 and 320 px. The preview picture uses the same `focus`.
@@ -240,6 +245,8 @@ A link to a German page carries `hreflang="de"`. Its text carries `lang="de"` wh
 - The sources block names the licence, with links to the original and to the licence.
   Without a licence, but with a permission, write "mit Erlaubnis", in English "with permission".
   Then link the photographer.
+- If we only conclude that a picture is in the public domain, the `credit` does not say it. The sources block says it,
+  as our conclusion.
 - CC BY also asks to name changes. A crop or a tone is a change: "bearbeitet", in English "edited".
 - Data can have a licence too. Name it in the sources block, with a link. A chart from such data also gets a short
   `credit`: "Daten: Zensus 2022, dl-de/by-2-0".
@@ -252,7 +259,7 @@ A link to a German page carries `hreflang="de"`. Its text carries `lang="de"` wh
 - Check the list of what must not be written.
 - Nothing is left that works only on Instagram.
 - Every picture by other people shows its credit. Every quote shows its origin, and it is the right one.
-- An article that is not the newest of its cover kind runs no frame test. Look at it at 568 x 320 too:
+- An article that is not the newest of its cover kind runs few frame tests. Look at it at 568 x 320 too:
   title and credit stand inside the head, nothing scrolls sideways.
 - Look at both preview pictures. The credit is readable, the subject is in view.
 - Look at both pages at 1400 and 390 px. Run `npm run preview` (http://localhost:4321) and use a browser, or take

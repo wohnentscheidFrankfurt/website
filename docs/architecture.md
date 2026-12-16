@@ -163,7 +163,10 @@
   - `recap: true` marks a short look back at an event. Only such an article may go without a sources block.
   - The build stops with a message that names the article when one of these is wrong:
     - a text file or the front matter file is missing (`missingFiles`),
-    - a field is missing or invalid, `en.cover` has no `en.preview`, or `en.facts` and `facts` differ in length,
+    - an id has other characters than lower case ASCII letters, digits and hyphens (`idProblems`),
+    - a field is missing or invalid, or `en.facts` and `facts` differ in length,
+    - `en.preview` is missing, but `en.cover` is set or `en.credit` differs from `credit` (`ownEnglishPreview`,
+      the preview script asks the same),
     - a preview picture is not 1200×630 (`previewProblems`),
     - a text has no `<Sources>` block, or one without a link (`sourcesProblems`).
 - Spacing: one scale with two steps in `src/styles/global.css`. The frame sets the space, not the block.
@@ -208,7 +211,8 @@ German is the main language. English is a second version under `/en/`. No Astro 
 - Views: `src/views/` has `Home`, `Events`, `Press`, `Blog`, `Article`, `Thanks`, `Error` and `Confirm`. They take
   `lang`. The page files of these pages only render a view (`Article` also gets its article).
   The legal pages are written out in `src/pages/` and `src/pages/en/`.
-  Every component takes `lang`. `Base` sets `<html lang>`.
+  Every component of the frame takes `lang`. The block `Sources` reads the language from the address (`langOf`).
+  `Base` sets `<html lang>`.
 - Hreflang: indexable pages link `de`, `en` and `x-default` (German) with absolute URLs. `noindex` pages have none.
   That is why `astro.config.mjs` sets `site`.
 - Switch: `LangSwitch.astro` sits in the header at every width. It shows "EN" or "DE", links
@@ -470,14 +474,15 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
 - `tests/glide.spec.mjs`: links to the current page glide (top on four pages, heart, "Mitmachen"): no reload, many
   positions in between. The anchor lands at its `scroll-margin-top`, also when content above grows. Back, reduced
   motion, stop by wheel, key or Back, a second click, the clicks left to the browser, focus, phone menu.
-- `tests/unit/blog.spec.ts`: the logic of `src/lib/blog.ts`: schema, cross-field rules, order, related articles,
+- `tests/unit/blog.spec.ts`: the logic of `src/lib/blog.ts`: schema, cross-field rules, ids, order, related articles,
   fallbacks of the English fields, title measures, bar boxes, crop box, missing files, sources block.
   `tests/unit/article-preview.spec.ts`: the preview script: crop around `focus`, credit label (readable, wraps, special
   characters), chart on white, JPEG without metadata under 300 KB, the files and front matter lines it names, errors.
 - Principle for articles: the tests check the frame, never the content of an article. `tests/articles.mjs` reads the
   front matter and text files, so a new article needs no new test and no changed test.
   The samples are the newest article of each cover kind (photo, chart) in both languages. They run all frame checks.
-  An older article runs only the checks of `site.spec.mjs` named above. So a new article that is not the newest of its
+  The newest article with numbers in the head (`facts`) joins the checks of the head (`HEAD_PAGES`).
+  Any other article runs only the checks of `site.spec.mjs` named above. So a new article that is not the newest of its
   kind gets a manual look at 568×320 (`add-article.md`).
   Extreme cases (long titles, white pictures, long credits) are set in the browser, not written into articles.
 - `tests/unit/`: date logic, press list (schema, order, date line, contrast), menu items, glide logic, no EXIF and no raster original in `dist/` and the server files in `server/`
