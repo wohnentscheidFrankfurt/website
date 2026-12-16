@@ -22,6 +22,8 @@
 6. Optional flyer: set `flyer` and `flyerAlt`, both or none. The build fails if only one is set.
    Put the file in `src/assets/events/<file-name>/flyer.png`. Cut off the white print margin first.
    `flyer` points to it. `flyerAlt` repeats the full text of the flyer.
+   Keep the lower right corner free of text, about 310 × 260 px on a flyer 1060 px wide: on phones the share sticker
+   covers that much.
    The sticker on the flyer shares or saves this image. Nothing to do for it.
 7. Add the `en:` block. It is required.
    `title` and `imageAlt` are always needed.
@@ -29,7 +31,8 @@
    `subtitle`, `address` and `callout` are optional. Without `en.address` the English page shows `address`.
    `en.callout` is needed when `callout` is set. `en.review` is needed when `review` is set.
    `en.gallery` has one entry (`alt`, optional `caption`) per `gallery` entry, in the same order.
-   `en.body` holds the English text as plain paragraphs. Separate them with a blank line. It is needed when the
+   `en.body` holds the English text as plain paragraphs. Separate them with a blank line. Mail addresses become
+   links, as in the German text. No other Markdown works there. `en.body` is needed when the
    Markdown body is not empty. The build fails when it is missing.
    With a flyer, `en.flyerAlt` is needed. `en.flyer` is optional: an English image, cropped like the German one.
    Without it the English page shows the German flyer.

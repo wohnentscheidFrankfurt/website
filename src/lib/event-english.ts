@@ -71,6 +71,14 @@ export function englishBody(text: string): string[] {
     .filter((p) => p !== "");
 }
 
+/** A paragraph cut at its mail addresses, so the page can link them. Markdown does that for the German body. */
+export function mailParts(paragraph: string): { text: string; mail?: true }[] {
+  return paragraph
+    .split(/([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/)
+    .map((text, i) => (i % 2 === 1 ? { text, mail: true as const } : { text }))
+    .filter((part) => part.text !== "");
+}
+
 export interface LocalizedEvent {
   title: string;
   subtitle?: string;

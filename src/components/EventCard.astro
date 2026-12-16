@@ -2,7 +2,7 @@
 import { Picture } from "astro:assets";
 import { render, type CollectionEntry } from "astro:content";
 import { berlinDay, formatDateBar, formatTimeLine } from "../lib/events";
-import { englishBody, imageFor, localized } from "../lib/event-english";
+import { englishBody, imageFor, localized, mailParts } from "../lib/event-english";
 import { route, type Lang } from "../i18n/routes";
 import Gallery from "./Gallery.astro";
 
@@ -66,7 +66,9 @@ const gallery = (variant === "past" ? (d.gallery ?? []) : []).map((item, i) => (
       <p class="when">{formatTimeLine(d, lang)}</p>
       <p class="where"><strong>{d.place}</strong>{text.address && <><br />{text.address}</>}</p>
       {Content && <div class="body"><Content /></div>}
-      {paragraphs.length > 0 && <div class="body">{paragraphs.map((p) => <p>{p}</p>)}</div>}
+      {paragraphs.length > 0 && <div class="body">{paragraphs.map((p) => (
+        <p>{mailParts(p).map((part) => part.mail ? <a href={`mailto:${part.text}`}>{part.text}</a> : part.text)}</p>
+      ))}</div>}
       {variant === "upcoming" && text.callout && (
         <p class="callout">
           {text.callout.split("|").map((part, i) => (
@@ -100,6 +102,8 @@ const gallery = (variant === "past" ? (d.gallery ?? []) : []).map((item, i) => (
   .subtitle { font-family: var(--slab); font-stretch: var(--wide); font-weight: 700; font-size: 1.375rem; line-height: 1.2; }
   .where { margin-bottom: 16px; }
   .body :global(p) { margin: 12px 0; }
+  .body :global(a) { color: inherit; text-underline-offset: 3px; }
+  .body :global(a:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
   /* Red stays in the logo and the drawings. The callout is black and bold. */
   .callout {
     margin: 16px 0 0; color: var(--ink);

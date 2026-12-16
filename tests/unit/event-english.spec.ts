@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { englishProblems, flyerFor, imageFor, englishBody, localized, shareFileName } from "../../src/lib/event-english.ts";
+import { englishProblems, flyerFor, imageFor, englishBody, mailParts, localized, shareFileName } from "../../src/lib/event-english.ts";
 
 const en = { title: "T", imageAlt: "A" };
 const base = { en };
@@ -82,6 +82,14 @@ test("englishBody splits at blank lines and trims", () => {
   expect(englishBody("a\n\nb\n")).toEqual(["a", "b"]);
   expect(englishBody("a\nb\n\n\n  c  \n")).toEqual(["a\nb", "c"]);
   expect(englishBody("")).toEqual([]);
+});
+
+test("mailParts finds the mail addresses of a paragraph", () => {
+  expect(mailParts("No address. None.")).toEqual([{ text: "No address. None." }]);
+  expect(mailParts("Write to info@example.org and wait.")).toEqual([
+    { text: "Write to " }, { text: "info@example.org", mail: true }, { text: " and wait." },
+  ]);
+  expect(mailParts("a.b@example-site.org.")).toEqual([{ text: "a.b@example-site.org", mail: true }, { text: "." }]);
 });
 
 test("localized: German returns the German fields", () => {
