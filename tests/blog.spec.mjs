@@ -85,6 +85,15 @@ for (const a of ARTICLE_PAGES) {
     for (const credit of await credits.all()) await expectReadable(credit);
   });
 
+  test(`${path}: every quote names its origin`, async ({ page }) => {
+    await page.goto(path);
+    const written = [...a.source.matchAll(/<Quote source="([^"]+)"/g)].map((m) => m[1]);
+    const quotes = page.locator("[data-quote]");
+    await expect(quotes).toHaveCount(a.source.match(/<Quote\b/g)?.length ?? 0);
+    expect((await quotes.locator("figcaption").allTextContents()).map((text) => text.trim())).toEqual(written);
+    for (const origin of await quotes.locator("figcaption").all()) await expectReadable(origin);
+  });
+
   test(`${path}: "read more" shows the newest other articles`, async ({ page }) => {
     await page.goto(path);
     const others = ARTICLES.filter((other) => other.id !== a.id).slice(0, 3)
