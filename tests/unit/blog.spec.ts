@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { z } from "astro/zod";
 import {
   articleEntry, articlePath, articleProblems, barBoxes, cropBox, idProblems, localizedArticle, longDay,
-  missingFiles, openingMark, previewProblems, related, sourcesProblems, sortArticles, titleMeasure, widestWord,
+  missingFiles, openingMark, previewProblems, related, sourcesProblems, sortArticles, titleLines, titleMeasure, widestWord,
 } from "../../src/lib/blog.ts";
 
 // Stand-in for Astro's image(): any object with width and height.
@@ -147,6 +147,11 @@ test("localizedArticle falls back to the German credit, and takes an English one
   expect(localizedArticle(data, "en").credit).toBe("Foto: A, bearbeitet");
   expect(localizedArticle({ ...data, en: { ...valid.en, credit: "Photo: A, edited" } }, "en").credit).toBe("Photo: A, edited");
   expect(localizedArticle(valid, "en").credit).toBeUndefined();
+});
+
+test("titleLines counts the lines of a chart title at full size", () => {
+  expect(titleLines("Wem gehört Frankfurt?")).toBe(1);
+  expect(titleLines("Wem gehören die Wohnungen in Frankfurt?")).toBe(2);
 });
 
 test("barBoxes draws all bars to one scale", () => {

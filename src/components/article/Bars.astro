@@ -1,7 +1,8 @@
 ---
 // A bar chart in HTML. All bars share one scale. Negative bars run left from a common zero.
-// Below each bar stand its number (`text`) and what it counts (`label`).
+// Each bar is one line: what it counts (`label`), the bar, its number (`text`). So ten bars fit the window of a phone.
 // With `part` the bar is a white frame, and only the part is filled: the rent as a part of the wage.
+// Such a chart needs long bars. There number and label stand below the bar.
 import { barBoxes } from "../../lib/blog";
 
 interface Bar {
@@ -24,33 +25,81 @@ interface Props {
 }
 const { title, note, bars } = Astro.props;
 const boxes = barBoxes(bars.map((bar) => bar.value));
+const stacked = bars.some((bar) => bar.part);
+const signed = bars.some((bar) => bar.value < 0);
+// All bars have the same zero: the left end of a positive bar, the right end of a negative one.
+const zero = bars[0].value < 0 ? boxes[0].left + boxes[0].width : boxes[0].left;
+// The widest number in characters: the room right of the longest bar.
+const digits = Math.max(...bars.map((bar) => bar.text.length));
 ---
 <figure data-bars>
   <figcaption>{title}</figcaption>
-  <ul>
-    {bars.map(({ label, value, text, color, part }, i) => (
-      <li>
-        <div class:list={["track", { framed: part }]} data-bar={value}
-          style={`margin-left: ${boxes[i].left}%; width: ${boxes[i].width}%; --colour: ${color}`}>
-          {part && <span style={`width: ${(part.value / value) * 100}%`}>{part.text}</span>}
-        </div>
-        <p><b>{text}</b> {label}</p>
-      </li>
-    ))}
-  </ul>
+  {stacked ? (
+    <ul class="stacked">
+      {bars.map(({ label, value, text, color, part }, i) => (
+        <li>
+          <div data-plot>
+            <div class:list={["track", { framed: part }]} data-bar={value}
+              style={`margin-left: ${boxes[i].left}%; width: ${boxes[i].width}%; --colour: ${color}`}>
+              {part && <span style={`width: ${(part.value / value) * 100}%`}>{part.text}</span>}
+            </div>
+          </div>
+          <p><b>{text}</b> {label}</p>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <ul class:list={["rows", { signed }]} style={`--digits: ${digits}; --zero: ${zero}%`}>
+      {bars.map(({ label, value, text, color }, i) => (
+        <li>
+          <span class="label" data-label>{label}</span>
+          <div class="line">
+            <div class="plot" data-plot>
+              <div class="track" data-bar={value}
+                style={`margin-left: ${boxes[i].left}%; width: ${boxes[i].width}%; --colour: ${color}`}></div>
+              <b style={`left: ${boxes[i].left + boxes[i].width}%`}>{text}</b>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
   {note && <p class="note">{note}</p>}
 </figure>
 
 <style>
   figcaption { margin-bottom: 12px; font-weight: 700; }
-  ul { display: grid; gap: 20px; margin: 0; padding: 0; list-style: none; }
-  .track { box-sizing: border-box; height: 44px; background: var(--colour); }
+  ul { display: grid; margin: 0; padding: 0; list-style: none; }
+  .track { box-sizing: border-box; background: var(--colour); }
+  b { font-family: var(--slab); font-stretch: var(--wide); font-weight: 700; line-height: 1.2; }
+
+  /* The labels share one column, so all bars begin on the same line. */
+  .rows { --gap: 8px; grid-template-columns: fit-content(min(40%, 16rem)) minmax(0, 1fr); gap: var(--gap) 12px; }
+  .rows li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+  .rows .track { height: 32px; }
+  .label { min-width: 0; font-size: 0.875rem; line-height: 1.2; }
+  /* The type of the number is set here, so 1ch is the width of one of its digits. */
+  .line {
+    align-self: stretch; padding-right: calc(var(--digits) * 1ch + 12px);
+    font-family: var(--slab); font-stretch: var(--wide); font-weight: 700; font-size: 1.25rem;
+  }
+  .plot { position: relative; display: flex; align-items: center; height: 100%; }
+  /* The number stands at the right end of its bar. That of a negative bar stands right of the zero line. */
+  .plot b { position: absolute; top: 50%; translate: 0 -50%; padding-left: 8px; white-space: nowrap; }
+  /* With negative bars a line marks the zero. It runs through the gaps between the bars. */
+  .signed .plot::before {
+    content: ""; position: absolute; inset: calc(var(--gap) / -2) auto calc(var(--gap) / -2) var(--zero);
+    width: 2px; margin-left: -1px; background: var(--ink);
+  }
+
+  .stacked { gap: 20px; }
+  .stacked .track { height: 44px; }
   .framed { background: none; box-shadow: inset 0 0 0 2px var(--ink); }
   .framed span {
     display: flex; align-items: center; justify-content: center; height: 100%; background: var(--colour); color: #fff;
     font-weight: 700; white-space: nowrap;
   }
   p { margin: 6px 0 0; }
-  b { font-family: var(--slab); font-stretch: var(--wide); font-weight: 700; font-size: 1.5rem; line-height: 1.2; }
+  .stacked b { font-size: 1.5rem; }
   .note { margin-top: 16px; font-size: 0.875rem; line-height: 1.4; }
 </style>

@@ -149,7 +149,7 @@ import hof from "../../assets/blog/wien/metzleinstaler-hof.jpg";
 
 `call` is one short question or call at the end, in very large type.
 
-**Figure**: one picture, always whole. Optional: `caption`, `credit`, `narrow` (as wide as the text).
+**Figure**: one picture, always whole. It shrinks so that it fits the window. Optional: `caption`, `credit`, `narrow` (as wide as the text).
 
 ```astro
 <Figure src={hof} alt="Ein großer Eckbau mit vielen Fenstern." caption="Metzleinstaler Hof, um 1925."
@@ -173,6 +173,9 @@ import hof from "../../assets/blog/wien/metzleinstaler-hof.jpg";
 ```
 
 **Bars**: a bar chart with one scale. `value` sets the length, `text` is the number people read.
+Label, bar and number stand on one line. So a chart fits the window, also on a phone.
+Take at most ten bars. Keep `label` short: in a chart with many bars at most two lines at 390 px.
+A long word gets a soft hyphen where it may break: `Wohnungs\u00adunternehmen`.
 Negative bars run left. `note` is optional small print. Colours: `#d40000` for the main bar, `#b9b5ae` for the others.
 Where a colour stands for a group on the slides, keep the colours of the slides in all charts of the article.
 
@@ -184,7 +187,7 @@ Where a colour stands for a group on the slides, keep the colours of the slides 
 ```
 
 With `part: { value: 620, text: "~62\u00a0%" }` a bar becomes a frame, and only the part is filled: the rent as a part
-of the wage. `part.value` has the unit of `value`. The text in it is white, so take a dark colour.
+of the wage. In such a chart number and label stand below the bar, so take at most three bars. `part.value` has the unit of `value`. The text in it is white, so take a dark colour.
 
 **Quote**: a quote with its origin below: `who` said it, `when`, and the `work` it stands in. Keep the exact wording and
 spelling of the source. Mark a gap with `[…]`. In English say once, in the sources block, that the translation is ours.

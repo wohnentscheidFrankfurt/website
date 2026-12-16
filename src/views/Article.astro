@@ -8,7 +8,7 @@ import { Picture } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import BlogCard from "../components/BlogCard.astro";
 import Figure from "../components/article/Figure.astro";
-import { idProblems, localizedArticle, longDay, missingFiles, previewProblems, related, sourcesProblems, titleMeasure, widestWord } from "../lib/blog";
+import { idProblems, localizedArticle, longDay, missingFiles, previewProblems, related, sourcesProblems, titleLines, titleMeasure, widestWord } from "../lib/blog";
 import type { Lang } from "../i18n/routes";
 import { ui } from "../i18n/ui";
 
@@ -42,7 +42,8 @@ const coverSizes = `max(100vw, ${Math.round((78 * d.cover.width) / d.cover.heigh
 ---
 <Base lang={lang} title={`${d.title} – Wohnentscheid Frankfurt`} description={d.teaser}
   preview={{ src: d.preview, alt: d.coverAlt }} bleed>
-  <div class:list={["head", { "page-width": !photo }]} data-head data-cover={d.coverKind}>
+  <div class:list={["head", { "page-width": !photo }]} data-head data-cover={d.coverKind}
+    style={!photo && `--lines: ${titleLines(d.title)}`}>
     <div class="ground">
       <h1 style={`--measure: ${titleMeasure(d.title)}; --widest: ${widestWord(d.title)}`}>{d.title}</h1>
       {d.facts && (
@@ -106,6 +107,14 @@ const coverSizes = `max(100vw, ${Math.round((78 * d.cover.width) / d.cover.heigh
   }
   [data-cover="chart"] h1 { margin: 32px 0 24px; font-weight: 800; font-size: min(6rem, var(--fit)); }
   [data-cover="chart"] :global(figure) { margin: 24px 0 0; }
+  /* Title and chart fit the window together. --around is what the window holds besides the picture: the sticky header, the
+     title with its margins and the credit. Below full width the title can take two lines. On phones the width decides. */
+  @media (min-width: 640px) {
+    [data-cover="chart"] { --around: calc(156px + 2 * 5.7rem); }
+  }
+  @media (min-width: 1120px) {
+    [data-cover="chart"] { --around: calc(156px + var(--lines) * 5.7rem); }
+  }
 
   /* Up to two numbers side by side. Label, number and note line up across both. */
   .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; max-width: 42rem; margin-top: 12px; }

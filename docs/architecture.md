@@ -153,6 +153,8 @@
   - The text is an `.astro` file, not Markdown, because it imports its blocks and its pictures.
     The blocks are in `src/components/article/`: `Figure`, `Collage`, `Years`, `Bars`, `Quote` and `Sources`
     (`Caption` is the caption of the pictures).
+    Nobody has to scroll inside a picture or a chart. `Figure` follows the height of the window, and the chart of a head
+    fits together with its title. `Bars` is HTML and not a picture: it adapts to each width, and it is real text.
     `Quote`: the quote is in Georgia, a system font as on the press page, so it reads as the voice of someone else.
     Our headings stay in Archivo. Android has no Georgia and shows its own serif.
     A text file holds plain `<p>`, `<h2>` and `<ul>` and these blocks. The article view sets all spacing.

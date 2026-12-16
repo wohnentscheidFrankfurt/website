@@ -223,6 +223,11 @@ export function titleMeasure(title: string): number {
   return Math.max(longest, Math.ceil(title.length / 2));
 }
 
+/** Lines of a chart title at full size (6rem) on a page of full width. About 21 characters fit a line. */
+export function titleLines(title: string): number {
+  return title.length > 21 ? 2 : 1;
+}
+
 /** Bars on one scale with a common zero: place and width of each bar in percent. Negative bars run left from zero. */
 export function barBoxes(values: number[]): { left: number; width: number }[] {
   const low = Math.min(0, ...values);

@@ -4,7 +4,7 @@
 import { test, expect } from "@playwright/test";
 import sharp from "sharp";
 import { ARTICLES, ARTICLE_PAGES, HEAD_PAGES, SAMPLE_PAGES, newestWith } from "./articles.mjs";
-import { titleMeasure, widestWord } from "../src/lib/blog.ts";
+import { titleLines, titleMeasure, widestWord } from "../src/lib/blog.ts";
 
 const DESKTOP = "desktop-chrome";
 // A quote with marked words.
@@ -19,6 +19,12 @@ const UNBROKEN = "8.700\u00a0Wohnungen";
 const LONG_WORDS = ["Wohnungsgenossenschaften", "Zweckentfremdungsverbot"];
 const PHOTO_HEADS = HEAD_PAGES.filter((a) => a.coverKind === "photo");
 const CHART_HEADS = HEAD_PAGES.filter((a) => a.coverKind === "chart");
+// About what a 13 inch notebook and an iPhone show of a page between the bars of the browser.
+const WINDOWS = [{ width: 1440, height: 760 }, { width: 390, height: 664 }];
+// The sticky header covers the top of the window.
+const HEADER = 64;
+// The guide allows this many bars in a chart (docs/add-article.md).
+const MOST_BARS = 10;
 
 // The text is drawn, and nothing lies over it: each line answers at its middle.
 async function expectReadable(locator) {
@@ -41,7 +47,8 @@ const setTitle = (page, title) =>
     el.textContent = t.title;
     el.style.setProperty("--measure", t.measure);
     el.style.setProperty("--widest", t.widest);
-  }, { title, measure: titleMeasure(title), widest: widestWord(title) });
+    el.closest("[data-head]").style.setProperty("--lines", t.lines);
+  }, { title, lines: titleLines(title), measure: titleMeasure(title), widest: widestWord(title) });
 
 // White text on the brightest pictures there are: every picture in `root` turns white. Each text keeps 4.5:1.
 async function expectContrastOnWhite(page, root, texts) {
@@ -233,6 +240,42 @@ for (const { path } of CHART_HEADS) {
   });
 }
 
+// A picture is read as a whole, so nobody has to scroll inside it.
+for (const { path } of CHART_HEADS) {
+  for (const size of WINDOWS) {
+    test(`${path}: title and chart, then each picture fit the window at ${size.width} × ${size.height}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const head = await page.locator("[data-head]").evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
+      expect(head).toBeLessThanOrEqual(size.height);
+      for (const picture of await page.locator("[data-text] > figure:has(img)").all()) {
+        expect((await picture.boundingBox()).height).toBeLessThanOrEqual(size.height - HEADER);
+      }
+    });
+  }
+
+  test(`${path}: a chart with a long title fits the window too`, async ({ page }, info) => {
+    test.skip(info.project.name !== DESKTOP, "sets its own size");
+    await page.setViewportSize(WINDOWS[0]);
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    // The title takes a second line.
+    await setTitle(page, "Wem gehören die Wohnungen in Frankfurt?");
+    const head = await page.locator("[data-head]").evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
+    expect(head).toBeLessThanOrEqual(WINDOWS[0].height);
+  });
+
+  test(`${path}: the chart stays readable in a low window`, async ({ page }, info) => {
+    test.skip(info.project.name !== DESKTOP, "sets its own size");
+    await page.setViewportSize({ width: 568, height: 320 });
+    await page.goto(path);
+    for (const img of await page.locator("[data-head] img, [data-text] > figure img").all()) {
+      expect((await img.boundingBox()).width).toBeGreaterThanOrEqual(320);
+    }
+  });
+}
+
 // Headings, punch lines and the closing question in large type. The browser replaces the text, so one article is enough.
 for (const { path, lang } of ARTICLE_PAGES.slice(0, 2)) {
   // In every browser: Safari lets a German word overflow when it hyphenates it by the English word list.
@@ -275,7 +318,7 @@ for (const lang of ["de", "en"]) {
   test(`${lang}: the bars of a chart share one scale and one zero`, async ({ page }) => {
     await openNewestWith(page, /<Bars\b/, "Bars");
     const charts = await page.locator("[data-bars]").evaluateAll((els) => els.map((el) => {
-      const { left, right } = el.querySelector("li").getBoundingClientRect();
+      const { left, right } = el.querySelector("[data-plot]").getBoundingClientRect();
       const bars = [...el.querySelectorAll("[data-bar]")].map((bar) => {
         const box = bar.getBoundingClientRect();
         return { value: Number(bar.dataset.bar), left: box.left - left, right: box.right - left, width: box.width };
@@ -293,6 +336,45 @@ for (const lang of ["de", "en"]) {
       }
     }
   });
+
+  for (const size of [...WINDOWS, { width: 320, height: 568 }]) {
+    test(`${lang}: a chart with ${MOST_BARS} bars fits the window at ${size.width} × ${size.height}`, async ({ page }) => {
+      // A chart with a filled part has another layout and few bars.
+      await openNewestWith(page, /<Bars\b(?![^]*\bpart:)/, "Bars without part");
+      await page.setViewportSize(size);
+      const chart = page.locator("[data-bars]").first();
+      // Every label takes two lines on a phone, the most the guide allows.
+      await chart.evaluate((el, count) => {
+        const list = el.querySelector("ul");
+        while (list.children.length < count) list.append(list.lastElementChild.cloneNode(true));
+        for (const label of list.querySelectorAll("[data-label]")) label.textContent = "Organisationen ohne Erwerbszweck";
+      }, MOST_BARS);
+      await page.evaluate(() => document.fonts.ready);
+      const m = await chart.evaluate((el) => {
+        const box = (part) => part.getBoundingClientRect();
+        return {
+          height: box(el).height, right: box(el).right, scroll: document.documentElement.scrollWidth,
+          rows: [...el.querySelectorAll("li")].map((li) => {
+            const number = document.createRange();
+            number.selectNodeContents(li.querySelector("b"));
+            return {
+              label: box(li.querySelector("[data-label]")).right, plot: box(li.querySelector("[data-plot]")).left,
+              bar: box(li.querySelector("[data-bar]")).right, from: box(number).left, to: box(number).right,
+            };
+          }),
+        };
+      });
+      // At 320 px the window is too low for ten bars. There only the width counts.
+      if (size.width > 320) expect(m.height).toBeLessThanOrEqual(size.height - HEADER);
+      expect(m.scroll).toBeLessThanOrEqual(size.width);
+      // Label, bar and number stand side by side. None covers the next, and the number stays inside the chart.
+      for (const row of m.rows) {
+        expect(row.label).toBeLessThanOrEqual(row.plot);
+        expect(row.from).toBeGreaterThanOrEqual(row.bar);
+        expect(row.to).toBeLessThanOrEqual(m.right + 0.5);
+      }
+    });
+  }
 
   test(`${lang}: three prints, the second in front in the middle`, async ({ page }, info) => {
     await openNewestWith(page, /<Collage\b/, "Collage");
