@@ -191,6 +191,7 @@ const target: Lang = lang === "de" ? "en" : "de";
     gap: 1.5rem;
     margin: 0;
     padding: calc(25vh + 100px) 32px 0 0;
+    padding-top: calc(25dvh + 100px); /* dvh is the visible area when browser bars show; vh is the fallback */
     list-style: none;
     text-align: right;
     pointer-events: none;
@@ -237,10 +238,12 @@ const target: Lang = lang === "de" ? "en" : "de";
     text-underline-offset: 4px;
   }
 
-  /* Medium screens (a 640 px phone with the browser bars shown): four items need less room above and between. */
-  @media (max-height: 720px) {
+  /* Medium screens (a 640 px phone with the browser bars shown): the five items need less room above and between.
+     At the full padding the list needs about 735 px, so this step runs up to 780 px and leaves room at the border. */
+  @media (max-height: 780px) {
     ul {
       padding-top: calc(15vh + 100px);
+      padding-top: calc(15dvh + 100px);
       gap: 1rem;
     }
   }
@@ -248,11 +251,12 @@ const target: Lang = lang === "de" ? "en" : "de";
   /* Short screens (small phones with browser bars, phones held sideways): a tighter list, so it all fits. */
   @media (max-height: 600px) {
     ul {
-      padding-top: calc(15dvh + 16px);
+      padding-top: calc(15vh + 12px);
+      padding-top: calc(15dvh + 12px);
       gap: 0.25rem;
     }
 
-    /* Four items and the mark: tighter again, so the language link stays on a 568 × 320 screen.
+    /* Five items and the mark: tighter again, so the language link stays on a 568 × 320 screen.
        The targets stay at least 24 px high (20 px × 1.2 + 2 × 2 px; the smaller language link keeps 4 px). */
     a {
       padding: 2px 0;

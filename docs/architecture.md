@@ -229,14 +229,15 @@ over an orange background.
 The current item looks like the others, as on b-side. `aria-current` names it. The hover needs a real hover (`hover: hover`), so a tap leaves no colour.
 Without JavaScript the bar shows at every width and the burger is hidden. Below 900 px the items
 are then smaller and wrap into two lines inside the header. So the row fits at 320 px even in the fallback font.
-The phone menu gets tighter on screens up to 720 px and again up to 600 px high, so the language link stays
-in view (tests: 320 × 640 down to 568 × 320). Its touch targets stay at least 24 px high.
+The phone menu gets tighter on screens up to 780 px and again up to 600 px high, so the language link stays
+in view. A test opens the menu and walks through every height from 320 to 900 px. Its touch targets stay at least
+24 px high. The sizes use `dvh` (the visible area with browser bars shown) and `vh` as the fallback.
 The language switch ("EN" or "DE", Archivo wide 700, smaller than the items, 48 px target, ink focus ring) stands at
 the right end of the bar on desktop and left of the burger on phones. Like on b-side, the phone menu shows the
 white Instagram mark after the items (40 px in a 48 px target, name "Instagram"). It ends with a text link to the
 other language. On phones without JavaScript the switch sits right of the bar, so at 320 px the row is tight.
 On short screens (up to 600 px high) the menu list is tighter, so it fits on phones held sideways.
-There the list starts `15dvh + 24px` from the top. A fourth item would push the last link off a 568×320 screen.
+There the list starts `15dvh + 12px` from the top and the items are smaller.
 The phone menu closes on a click on an item. Otherwise a jump within the page leaves it open.
 The heart is `heart.svg`, black (ink #111) like on b-side. It beats twice ("lub-dub", scale to 1.2, 1 s
 each) and then stays. So it stops after 2 seconds, within 5 (WCAG 2.2.2). It beats only on a new visit, on any page.

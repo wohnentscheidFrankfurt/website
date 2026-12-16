@@ -401,6 +401,28 @@ for (const [width, height] of [[320, 640], [360, 640], [320, 568], [320, 480], [
   });
 }
 
+// Every height, not single samples: the steps of the list must meet without a gap. The menu stays open while the
+// window is resized, so no height between 320 and 900 px lets the last link slip below the screen.
+test("the phone menu fits at every screen height from 320 to 900 px", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== DESKTOP, "one browser is enough for the layout");
+  const heights = new Set([...Array(146).keys()].map((i) => 320 + i * 4));
+  for (const border of [600, 720, 780]) for (let h = border - 3; h <= border + 3; h++) heights.add(h);
+  for (const width of [320, 390, 568]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await openMenu(page);
+    await expect.poll(() => menu(page).evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+    const tooLow = [];
+    for (const height of [...heights].sort((a, b) => a - b)) {
+      await page.setViewportSize({ width, height });
+      const last = await menu(page).locator("a").last().boundingBox();
+      // A few pixels to spare, so a rounding error or a scrollbar does not matter.
+      if (last.y + last.height > height - 4) tooLow.push(`${height} (${Math.round(last.y + last.height)})`);
+    }
+    expect(tooLow, `${width} px wide`).toEqual([]);
+  }
+});
+
 test("the focus trap of the phone menu includes the switch link", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== DESKTOP, "runs in desktop Chrome only: WebKit does not tab to links by default");
   await page.setViewportSize({ width: 390, height: 844 });
