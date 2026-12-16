@@ -1,0 +1,50 @@
+---
+import Collage from "../../components/article/Collage.astro";
+import Sources from "../../components/article/Sources.astro";
+import kueche from "../../assets/blog/zwischennutzung/kueche.jpg";
+import wohnraum from "../../assets/blog/zwischennutzung/wohnraum.jpg";
+import wohnraumKueche from "../../assets/blog/zwischennutzung/wohnraum-kueche.jpg";
+---
+<p class="lede">At the end of September 2026, around 1.4&nbsp;million&nbsp;m² of offices on the Frankfurt office market were empty. At the same time, in October 2026, around 2,400 students were waiting for a place in a hall of residence of the student services organisation <span lang="de">Studierendenwerk Frankfurt</span>.</p>
+<p>For trainees, too, there are hardly any affordable places. By calculation, around 1,600 to 1,900 places are missing. This is based on data from 2020.</p>
+
+<h2>The world is full of solutions.</h2>
+<p><a href="https://vonwegenleer.de/" hreflang="de" lang="de">vonwegenleer</a> from Hamburg shows how non-profit temporary use of empty offices works. With wooden walls, an empty open-plan office became rooms in shared flats for 15 people. They have lived there since October 2026.</p>
+<p>The use is limited to one year. For owners, temporary use is low-risk, according to BauNetz Campus.</p>
+<p>The photos show the first project by <span lang="de">vonwegenleer</span>, the pilot project <span lang="de">“Pop-Up Wohnen”</span> in Hamburg from 2025.</p>
+<Collage pictures={[
+  {
+    src: kueche,
+    alt: "A kitchen unit made of wooden frames and boxes under office lamps. A person walks along it.",
+    caption: "Kitchen, 2025",
+    credit: "© Arman Jeddi",
+  },
+  {
+    src: wohnraum,
+    alt: "A former office with a grey sofa and a large dining table. Two people sit at the table, a third walks past.",
+    caption: "Shared living room, 2025",
+    credit: "© Arman Jeddi",
+  },
+  {
+    src: wohnraumKueche,
+    alt: "The same room with a view of the open kitchen. Two people sit on the window sill.",
+    caption: "View of the kitchen, 2025",
+    credit: "© Arman Jeddi",
+  },
+]} />
+<p class="punch">Thank you, Hamburg!</p>
+
+<p class="call">How nice would that be for Frankfurt?</p>
+
+<Sources lang="en">
+  <p>The sources are in German.</p>
+  <ul>
+    <li>Empty offices at the end of September 2026: <a href="https://www.cushmanwakefield.com/de-de/germany/news/2026/10/office-leasing-frankfurt" hreflang="de">Cushman &amp; Wakefield</a>. The office market also includes <span lang="de">Offenbach-Kaiserlei</span> and <span lang="de">Eschborn</span>.</li>
+    <li>Waiting list for halls of residence: <a href="https://www.swffm.de/studierendenwerk/presse/detail/2400-studierende-warten-auf-einen-wohnheimplatz" hreflang="de"><span lang="de">Studierendenwerk Frankfurt am Main</span>, 13 October 2026</a>. The number covers all its halls of residence, also outside Frankfurt.</li>
+    <li>Places for trainees: <a href="https://www.frankfurt-business.net/fileadmin/user_upload/aktuelles/Machbarkeitsstudie_Azubi-Wohnen_Frankfurt_RegioKontext.pdf" hreflang="de" lang="de">Machbarkeitsstudie Azubi-Wohnen</a> (PDF), RegioKontext for the economic development agency of Frankfurt, 2022. The study gives around 1,900 as the minimum need (table 11, page 39). The 1,600 is our own count from the commuter data in the same study: in 2020, 1,589 trainees lived outside the metropolitan region (table 8, page 17). Both numbers are calculated, not measured.</li>
+    <li>Temporary use in Hamburg: <a href="https://vonwegenleer.de/b%C3%BCwo" hreflang="de" lang="de">vonwegenleer, BüWo</a>, and <a href="https://www.sueddeutsche.de/stil/pilotprojekt-einst-schokofabrik-bald-wohnraum-wg-im-grossraumbuero-dpa.urn-newsml-dpa-com-20090101-260916-930-691450" hreflang="de">dpa in <span lang="de">Süddeutsche Zeitung</span>, 16 September 2026</a>. “Non-profit” describes the use, not the legal form.</li>
+    <li>Risk for owners: <a href="https://www.baunetz-campus.de/studium/pop-up-im-buerobestand-vonwegenleer-testet-temporaeres-wohnen-10316582" hreflang="de">BauNetz Campus</a>, portrait of <span lang="de">vonwegenleer</span></li>
+    <li>The project in the photos: <a href="https://vonwegenleer.de/pop-up-wohnen" hreflang="de" lang="de">vonwegenleer, Pop-Up Wohnen</a></li>
+  </ul>
+  <p>Cover picture: a room in the pilot project <span lang="de">“Pop-Up Wohnen”</span>, Hamburg, 2025. All photos: ©&nbsp;<a href="https://armanjeddi.de">Arman Jeddi</a>, with permission.</p>
+</Sources>
