@@ -41,13 +41,18 @@ export const ARTICLE_PAGES = ARTICLES.flatMap((article) => [page(article, "de"),
 /**
  * The samples: the newest article with a photo as cover and the newest with a chart, in both languages. Tests of the
  * frame run on them, because the frame is the same for every article. A new article is one of them only when it is
- * the newest of its cover kind. An older one is not: look at it at 568 x 320 (docs/add-article.md).
+ * the newest of its cover kind, or for the head the newest with numbers (HEAD_PAGES). An older one is not: look at it
+ * at 568 x 320 (docs/add-article.md).
  * Extreme cases (long title, white picture, long credit) are set in the browser.
  */
 export const SAMPLE_PAGES = ["photo", "chart"].flatMap((kind) => {
   const newest = ARTICLES.find(({ data }) => data.coverKind === kind);
   return ARTICLE_PAGES.filter(({ id }) => id === newest?.id);
 });
+
+/** The samples for the head: also the newest article with numbers in it (`facts`), if there is one. */
+const numbers = ARTICLES.find(({ data }) => data.facts?.length);
+export const HEAD_PAGES = ARTICLE_PAGES.filter((a) => SAMPLE_PAGES.includes(a) || a.id === numbers?.id);
 
 /** The newest page in a language whose text file matches: the sample for a block. */
 export const newestWith = (lang, pattern) => ARTICLE_PAGES.find((a) => a.lang === lang && pattern.test(a.source));

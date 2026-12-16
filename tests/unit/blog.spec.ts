@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { z } from "astro/zod";
 import {
-  articleEntry, articlePath, articleProblems, barBoxes, cropBox, localizedArticle, longDay,
+  articleEntry, articlePath, articleProblems, barBoxes, cropBox, idProblems, localizedArticle, longDay,
   missingFiles, previewProblems, related, sourcesProblems, sortArticles, titleMeasure, widestWord,
 } from "../../src/lib/blog.ts";
 
@@ -84,6 +84,15 @@ test("en.cover needs en.preview", () => {
   expect(articleProblems({ ...valid, preview, en: { ...en, preview } })).toEqual([]);
 });
 
+test("an en.credit that differs needs en.preview, the same credit does not", () => {
+  const article = (credit: string | undefined, en: object) => articleProblems({ ...valid, credit, en: { ...valid.en, ...en } });
+  expect(article("Foto: A", { credit: "Photo: A" })).toEqual([expect.stringContaining("en.preview")]);
+  expect(article(undefined, { credit: "Photo: A" })).toHaveLength(1);
+  expect(article("Foto: A", { credit: "Photo: A", preview })).toEqual([]);
+  expect(article("© A", { credit: "© A" })).toEqual([]);
+  expect(article("© A", {})).toEqual([]);
+});
+
 test("en.facts has as many entries as facts", () => {
   const fact = { value: "1", label: "x" };
   expect(articleProblems({ ...valid, preview, facts: [fact], en: { ...valid.en, facts: [fact] } })).toEqual([]);
@@ -99,6 +108,12 @@ test("newest first, the same day by id", () => {
   ];
   expect(sortArticles(list).map((a) => a.id)).toEqual(["a", "z", "b"]);
   expect(list.map((a) => a.id)).toEqual(["b", "z", "a"]);
+});
+
+test("the order of a day does not depend on the locale", () => {
+  const day = { date: new Date("2026-12-01") };
+  // Every locale sorts "ä" before "z".
+  expect(sortArticles([{ id: "ä", data: day }, { id: "z", data: day }]).map((a) => a.id)).toEqual(["z", "ä"]);
 });
 
 test("related leaves the article out and gives what exists", () => {
@@ -209,8 +224,18 @@ test("missingFiles reports a text folder without front matter", () => {
   expect(problems[0]).toContain("src/content/blog/graz.md");
 });
 
+test("an id holds only lower case ASCII letters, digits and hyphens", () => {
+  expect(idProblems(["src/content/blog/haus-2.md", "/src/articles/haus-2/de.astro", "/src/articles/haus-2/en.astro"])).toEqual([]);
+  for (const id of ["Wien", "münchen", "zwei worte", "a_b", "a.b"]) {
+    const message = `Article "${id}": the id may hold only lower case ASCII letters, digits and hyphens`;
+    expect(idProblems([`src/content/blog/${id}.md`])).toEqual([message]);
+    // The folder of the texts counts too, and each id is named once.
+    expect(idProblems([`/src/articles/${id}/de.astro`, `/src/articles/${id}/en.astro`])).toEqual([message]);
+  }
+});
+
 test("an article needs its sources, only a look back may go without", () => {
-  const text = '<p>Text</p>\n<Sources lang="de"><a href="https://example.org">Quelle</a>';
+  const text = '<p>Text</p>\n<Sources><a href="https://example.org">Quelle</a>';
   expect(sourcesProblems("wien", "de", false, text)).toEqual([]);
   expect(sourcesProblems("wien", "de", true, "<p>Text</p>")).toEqual([]);
   expect(sourcesProblems("wien", "en", false, '---\nimport Sources from "x";\n---\n<p>Text</p>'))
@@ -218,8 +243,8 @@ test("an article needs its sources, only a look back may go without", () => {
 });
 
 test("a sources block without a link is a problem, a look back may go without", () => {
-  const empty = '<Sources lang="de">\n  <p>Titelbild: Foto</p>\n</Sources>';
-  const linked = '<Sources lang="de">\n  <ul><li>Zahl: <a href="https://example.org/x">Quelle</a></li></ul>\n</Sources>';
+  const empty = '<Sources>\n  <p>Titelbild: Foto</p>\n</Sources>';
+  const linked = '<Sources>\n  <ul><li>Zahl: <a href="https://example.org/x">Quelle</a></li></ul>\n</Sources>';
   expect(sourcesProblems("wien", "de", false, linked)).toEqual([]);
   expect(sourcesProblems("wien", "de", true, empty)).toEqual([]);
   expect(sourcesProblems("wien", "de", false, empty))

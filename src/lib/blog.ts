@@ -62,14 +62,22 @@ export function articleEntry(image: () => z.ZodType<Picture>) {
 }
 
 export interface ArticleFields {
+  credit?: string;
   facts?: unknown[];
-  en: { cover?: unknown; preview?: unknown; facts?: unknown[] };
+  en: { cover?: unknown; credit?: string; preview?: unknown; facts?: unknown[] };
+}
+
+/** Whether the English page needs a preview picture of its own: the cover and its credit are in the picture. */
+export function ownEnglishPreview({ credit, en }: Pick<ArticleFields, "credit" | "en">): boolean {
+  return Boolean(en.cover) || (en.credit ?? credit) !== credit;
 }
 
 /** One message per broken cross-field rule. */
 export function articleProblems(data: ArticleFields): string[] {
   const problems: string[] = [];
-  if (data.en.cover && !data.en.preview) problems.push("en.cover needs en.preview");
+  if (ownEnglishPreview(data) && !data.en.preview) {
+    problems.push("en.cover, or an en.credit that differs from credit, needs en.preview");
+  }
   const factCount = data.facts?.length ?? 0;
   if ((data.en.facts?.length ?? 0) !== factCount) {
     problems.push(`en.facts needs ${factCount} entries, one per fact`);
@@ -83,6 +91,13 @@ export function previewProblems(id: string, data: { preview: Picture; en: { prev
   return Object.entries({ preview: data.preview, "en.preview": data.en.preview })
     .filter(([, picture]) => picture && (picture.width !== width || picture.height !== height))
     .map(([field]) => `Article "${id}": ${field} must be exactly ${width} x ${height}`);
+}
+
+/** One message per id that is no plain address. `paths`: the files of src/content/blog and src/articles, as written on the disk. */
+export function idProblems(paths: string[]): string[] {
+  const ids = paths.map((path) => path.replace(/^.*src\/(content\/blog|articles)\//, "").replace(/\.md$|\/.*$/, ""));
+  return [...new Set(ids)].filter((id) => !/^[a-z0-9-]+$/.test(id))
+    .map((id) => `Article "${id}": the id may hold only lower case ASCII letters, digits and hyphens`);
 }
 
 /** The article folders and files that are missing. `ids`: entries of src/content/blog, `paths`: keys of import.meta.glob. */
@@ -124,9 +139,9 @@ interface Dated {
   data: { date: Date };
 }
 
-/** Newest first, articles of the same day by id. */
+/** Newest first, articles of the same day by id, in the order of the characters and not of a locale. */
 export function sortArticles<T extends Dated>(list: T[]): T[] {
-  return [...list].sort((a, b) => +b.data.date - +a.data.date || a.id.localeCompare(b.id));
+  return [...list].sort((a, b) => +b.data.date - +a.data.date || (a.id < b.id ? -1 : 1));
 }
 
 /** The `n` newest articles other than `id`. Fewer when fewer exist. */

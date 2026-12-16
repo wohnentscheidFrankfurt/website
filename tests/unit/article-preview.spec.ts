@@ -9,7 +9,7 @@ import { creditLabel, previewPicture, writePreviews } from "../../scripts/articl
 const RED = "#d40000";
 const GREEN = "#00a000";
 const BLUE = "#0000d4";
-const LONG = "Foto: Martin Gerlach jun., Sammlung Wien Museum, CC BY 3.0, Ausschnitt, getönt und bearbeitet. ";
+const LONG = "Foto: Erika Muster, Sammlung Beispiel Museum, CC BY 3.0, Ausschnitt, getönt und bearbeitet. ";
 
 type Pixel = [number, number, number];
 interface Raw { data: Buffer; width: number; height: number; at: (x: number, y: number) => Pixel }

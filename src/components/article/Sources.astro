@@ -1,15 +1,11 @@
 ---
 // The last block of an article: a heading, then a list of sources with links and the picture credits as slot.
-import type { Lang } from "../../i18n/routes";
+// The language comes from the address of the page, so a text cannot name the wrong one.
+import { langOf } from "../../i18n/routes";
 import { ui } from "../../i18n/ui";
-
-interface Props {
-  lang: Lang;
-}
-const { lang } = Astro.props;
 ---
 <section data-sources>
-  <h2>{ui[lang].blog.sources}</h2>
+  <h2>{ui[langOf(Astro.url.pathname)].blog.sources}</h2>
   <slot />
 </section>
 

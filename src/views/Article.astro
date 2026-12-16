@@ -8,7 +8,7 @@ import { Picture } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import BlogCard from "../components/BlogCard.astro";
 import Figure from "../components/article/Figure.astro";
-import { localizedArticle, longDay, missingFiles, previewProblems, related, sourcesProblems, titleMeasure, widestWord } from "../lib/blog";
+import { idProblems, localizedArticle, longDay, missingFiles, previewProblems, related, sourcesProblems, titleMeasure, widestWord } from "../lib/blog";
 import type { Lang } from "../i18n/routes";
 import { ui } from "../i18n/ui";
 
@@ -20,6 +20,9 @@ const { article, lang } = Astro.props;
 const articles = await getCollection("blog");
 
 const texts = import.meta.glob<{ default: typeof Figure }>("/src/articles/*/*.astro");
+// The loader writes an id in lower case, so the check reads the names on the disk.
+const misnamed = idProblems([...articles.map(({ id, filePath }) => filePath ?? id), ...Object.keys(texts)]);
+if (misnamed.length) throw new Error(misnamed.join("\n"));
 const problems = [
   ...missingFiles(articles.map(({ id }) => id), Object.keys(texts)),
   ...previewProblems(article.id, article.data),

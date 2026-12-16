@@ -3,7 +3,7 @@
 // The general page checks (language, fonts, spacing, links, link preview) are in site, spacing and preview.spec.mjs.
 import { test, expect } from "@playwright/test";
 import sharp from "sharp";
-import { ARTICLES, ARTICLE_PAGES, SAMPLE_PAGES, newestWith } from "./articles.mjs";
+import { ARTICLES, ARTICLE_PAGES, HEAD_PAGES, SAMPLE_PAGES, newestWith } from "./articles.mjs";
 import { titleMeasure, widestWord } from "../src/lib/blog.ts";
 
 const DESKTOP = "desktop-chrome";
@@ -15,8 +15,8 @@ const WIDE_WORDS = ["Mammutmaßnahmen", "Wohnraummangel", "Wohnungsbau"];
 const UNBROKEN = "8.700\u00a0Wohnungen";
 // Longer than a line on a phone.
 const LONG_WORDS = ["Wohnungsgenossenschaften", "Zweckentfremdungsverbot"];
-const PHOTO_SAMPLES = SAMPLE_PAGES.filter((a) => a.coverKind === "photo");
-const CHART_SAMPLES = SAMPLE_PAGES.filter((a) => a.coverKind === "chart");
+const PHOTO_HEADS = HEAD_PAGES.filter((a) => a.coverKind === "photo");
+const CHART_HEADS = HEAD_PAGES.filter((a) => a.coverKind === "chart");
 
 // The text is drawn, and nothing lies over it: each line answers at its middle.
 async function expectReadable(locator) {
@@ -77,7 +77,7 @@ async function expectContrastOnWhite(page, root, texts) {
   }, [root, texts]);
 }
 
-for (const a of SAMPLE_PAGES) {
+for (const a of HEAD_PAGES) {
   const { path, lang } = a;
 
   test(`${path}: head with title, cover, numbers and day`, async ({ page }) => {
@@ -105,11 +105,13 @@ for (const a of SAMPLE_PAGES) {
     await expect(credit).toHaveText(a.credit ? [a.credit] : []);
     if (a.credit) await expectReadable(credit);
   });
+}
 
+for (const { id, path, lang } of SAMPLE_PAGES) {
   test(`${path}: "read more" shows the newest other articles`, async ({ page }) => {
     await page.goto(path);
-    const others = ARTICLES.filter((other) => other.id !== a.id).slice(0, 3)
-      .map(({ id }) => ARTICLE_PAGES.find((p) => p.id === id && p.lang === lang));
+    const others = ARTICLES.filter((other) => other.id !== id).slice(0, 3)
+      .map((other) => ARTICLE_PAGES.find((p) => p.id === other.id && p.lang === lang));
     const section = page.locator("[data-related]");
     await expect(section).toHaveCount(others.length ? 1 : 0);
     if (!others.length) return;
@@ -131,7 +133,7 @@ for (const a of SAMPLE_PAGES) {
 }
 
 // Review focus: a long title on the narrowest phone and on wide screens, with the web fonts and without.
-for (const { path } of SAMPLE_PAGES) {
+for (const { path } of HEAD_PAGES) {
   for (const fonts of ["web fonts", "fallback fonts"]) {
     test(`${path}: a long title fits, ${fonts}`, async ({ page }, info) => {
       test.skip(info.project.name !== DESKTOP, "sets its own sizes");
@@ -170,7 +172,7 @@ for (const { path } of SAMPLE_PAGES) {
 
 }
 
-for (const { path } of PHOTO_SAMPLES) {
+for (const { path } of PHOTO_HEADS) {
   // Review focus: a phone held sideways. The head grows with its text.
   test(`${path}: title and numbers stand inside the head at 568 × 320`, async ({ page }, info) => {
     test.skip(info.project.name !== DESKTOP, "sets its own size");
@@ -208,7 +210,7 @@ for (const { path } of PHOTO_SAMPLES) {
   }
 }
 
-for (const { path } of CHART_SAMPLES) {
+for (const { path } of CHART_HEADS) {
   test(`${path}: the title, then the whole chart on white`, async ({ page }) => {
     await page.goto(path);
     const img = page.locator("[data-head] img");

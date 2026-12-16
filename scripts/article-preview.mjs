@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { parse } from "yaml";
-import { cropBox, FOCUS, localizedArticle, PREVIEW_SIZE } from "../src/lib/blog.ts";
+import { cropBox, FOCUS, localizedArticle, ownEnglishPreview, PREVIEW_SIZE } from "../src/lib/blog.ts";
 
 const { width: WIDTH, height: HEIGHT } = PREVIEW_SIZE;
 const MAX_BYTES = 300 * 1024;
@@ -84,7 +84,7 @@ export async function writePreviews(id, root) {
   const german = localizedArticle({ ...data, en }, "de");
   const english = localizedArticle({ ...data, en }, "en");
   const jobs = [{ name: "preview.jpg", fields: german, field: "preview", set: data.preview, indent: "" }];
-  if (en.cover || english.credit !== german.credit) {
+  if (ownEnglishPreview({ ...data, en })) {
     jobs.push({ name: "preview-en.jpg", fields: english, field: "en.preview", set: en.preview, indent: "  " });
   }
 

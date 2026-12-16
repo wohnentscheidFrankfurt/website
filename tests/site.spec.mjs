@@ -4,6 +4,7 @@
 import { test, expect } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { ARTICLE_PAGES, ARTICLE_PAIRS, SAMPLE_PAGES } from "./articles.mjs";
+import { ui } from "../src/i18n/ui.ts";
 
 const samples = (lang) => SAMPLE_PAGES.filter((a) => a.lang === lang).map(({ path }) => path);
 const PAGES = ["/", "/veranstaltungen/", "/presse/", "/blog/", "/impressum/", "/datenschutz/", ...samples("de")];
@@ -20,10 +21,7 @@ const COUNTERPART = { "/": "/en/", "/veranstaltungen/": "/en/events/", "/en/": "
   "/en/privacy/": "/datenschutz/", "/presse/": "/en/press/", "/en/press/": "/presse/", "/blog/": "/en/blog/", "/en/blog/": "/blog/",
   ...Object.fromEntries(ARTICLE_PAIRS.flatMap(([de, en]) => [[de, en], [en, de]])) };
 // Pages with a meta description of their own. The others take the intro of the start page.
-const DESCRIPTION = {
-  "/blog/": "Unser Blog: Zahlen, Geschichte und Rückblicke. Es geht ums Wohnen, in Frankfurt und anderswo.",
-  "/en/blog/": "Our blog: figures, history and look-backs. It is about housing, in Frankfurt and elsewhere.",
-};
+const DESCRIPTION = { "/blog/": ui.de.blog.description, "/en/blog/": ui.en.blog.description };
 const NAME = { de: "EN – Show the English version", en: "DE – Deutsche Version anzeigen" };
 const GERMAN_ONLY = ["Veranstaltungen", "Mitmachen", "Bleib informiert", " Uhr", "Einlass", "Startseite", "Datenschutz", "Impressum"];
 // German names that stay on the two English legal pages: the binding note and the authority.
