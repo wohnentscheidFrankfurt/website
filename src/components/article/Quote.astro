@@ -1,0 +1,18 @@
+---
+// A quote with its origin below: who said it, and when. The quote itself is the slot, with its quotation marks.
+interface Props {
+  /** Day or year and origin: "September 1945, Frankfurter CDU". */
+  source: string;
+}
+const { source } = Astro.props;
+---
+<figure data-quote>
+  <blockquote><slot /></blockquote>
+  <figcaption>{source}</figcaption>
+</figure>
+
+<style>
+  figure { padding-left: 20px; border-left: 4px solid var(--ink); }
+  blockquote { margin: 0; }
+  figcaption { margin-top: 8px; font-size: 0.875rem; line-height: 1.4; }
+</style>

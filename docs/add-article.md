@@ -92,7 +92,7 @@ Decide everything else with this guide, and name it in the closing message.
 - English: British spelling, the wording of the English slides. Without a slide follow the tone rules in
   `docs/architecture.md`, Languages. German and English say the same, paragraph by paragraph.
 - Numbers: `5,50 €`, `2,1 %`, `65.000` in German, `€5.50`, `2.1%`, `65,000` in English.
-- A no-break space stands between number and unit. In plain HTML write `&nbsp;`.
+- A no-break space stands between number and unit, and after `§`. In plain HTML write `&nbsp;`.
   In the strings of a block and in the front matter write the escape `\u00a0` (a backslash, then u00a0).
   `&nbsp;` would show as text there. On a block the string then needs braces: `caption={"2,1\u00a0%"}`.
   In the front matter it needs double quotes: `value: "5,50\u00a0€"`.
@@ -159,6 +159,13 @@ Negative bars run left. `note` is optional small print. Colours: `#d40000` for t
 With `part: { value: 620, text: "~62\u00a0%" }` a bar becomes a frame, and only the part is filled: the rent as a part
 of the wage. `part.value` has the unit of `value`. The text in it is white, so take a dark colour.
 
+**Quote**: a quote with its origin below: day or year, and who said it. Keep the exact wording and spelling of the
+source. Mark a gap with `[…]`. In English say once, in the sources block, that the translation is ours.
+
+```astro
+<Quote source="September 1945, Frankfurter CDU">„Der Wiederaufbau der zerstörten Städte …“</Quote>
+```
+
 **Sources**: the last block. First a list, each entry with claim, source and link. Then the picture credits.
 
 ```astro
@@ -195,6 +202,8 @@ A link to a German page carries `hreflang="de"`. Its text carries `lang="de"` wh
 - `focus` is the point of the cover photo that stays in view: `"50% 30%"` is the middle, 30 % from the top.
   Title and dark ground cover the lower part of the head. A face must stay above them.
   Look at 1400, 768, 390 and 320 px. The preview picture uses the same `focus`.
+  A wide window enlarges the photo, so a large face needs the room: then leave out `facts` and put the numbers in the
+  text.
 
 ## Rights
 
