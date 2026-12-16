@@ -1,0 +1,49 @@
+---
+import Bars from "../../components/article/Bars.astro";
+import Figure from "../../components/article/Figure.astro";
+import Sources from "../../components/article/Sources.astro";
+import ring2011 from "../../assets/blog/wem-gehoert-frankfurt/ring-2011-en.png";
+---
+<p class="lede">In 2022, there are around 403,000 dwellings in Frankfurt. Private individuals own 33% and condominium owners (WEG) 25%. Private companies and the public sector own 19% each.</p>
+
+<h2>In 2011, private companies owned one dwelling in ten.</h2>
+<Figure src={ring2011} alt="Donut chart for 2011 with 365,000 dwellings: private individuals 36%, condominium owners (WEG) 28%, public sector 20%, private companies 10%, housing cooperatives 4%, non-profit organisations 2%."
+  credit="Data: Zensus 2011, dl-de/by-2-0" />
+<p class="punch">Eleven years later, they owned twice as many.</p>
+
+<h2>All new buildings?</h2>
+<p>Private companies grew mainly in existing housing. Buildings from 1950 to 1969 make up almost half of the growth.</p>
+<Bars title="Private company buildings in 2022 compared with 2011, by year of construction" bars={[
+  { label: "before 1919", value: 268, text: "+268", color: "#b9b5ae" },
+  { label: "1919–1949", value: -103, text: "−103", color: "#b9b5ae" },
+  { label: "1950–1959", value: 672, text: "+672", color: "#262626" },
+  { label: "1960–1969", value: 402, text: "+402", color: "#262626" },
+  { label: "1970–1979", value: 104, text: "+104", color: "#b9b5ae" },
+  { label: "1980–1989", value: 163, text: "+163", color: "#b9b5ae" },
+  { label: "1990–1999", value: 71, text: "+71", color: "#b9b5ae" },
+  { label: "2000–2009", value: 164, text: "+164", color: "#b9b5ae" },
+  { label: "2010–2015", value: 241, text: "+241", color: "#b9b5ae" },
+  { label: "2016 and later", value: 294, text: "+294", color: "#b9b5ae" },
+]} />
+
+<h2>Rents are lowest at housing cooperatives and the public sector.</h2>
+<p>On average over all current contracts, a square metre costs €10.58 without heating and service charges. People who rent now pay much more.</p>
+<Bars title="Rent per m² without heating and service charges, average of all current contracts, Zensus 2022" bars={[
+  { label: "Other private companies", value: 12.75, text: "€12.75", color: "#575757" },
+  { label: "Condominium owners (WEG)", value: 12.45, text: "€12.45", color: "#8c8c8c" },
+  { label: "Private individuals", value: 11.43, text: "€11.43", color: "#bfbfbf" },
+  { label: "Private housing companies", value: 11.01, text: "€11.01", color: "#262626" },
+  { label: "Non-profit organisations", value: 9.71, text: "€9.71", color: "#f07067" },
+  { label: "Public sector", value: 8.06, text: "€8.06", color: "#d40000" },
+  { label: "Housing cooperatives", value: 7.07, text: "€7.07", color: "#8c0000" },
+]} />
+
+<p class="call">Who is your landlord?</p>
+<p><a href="mailto:info@wohnentscheid-frankfurt.de">Write to us</a>.</p>
+
+<Sources lang="en">
+  <ul>
+    <li>All figures: Zensus 2011 and 2022 (the German census), <span lang="de">Statistische Ämter des Bundes und der Länder</span>, <a href="https://www.govdata.de/dl-de/by-2-0" hreflang="de">dl-de/by-2-0</a>. Totals, shares and comparison are our calculation.</li>
+    <li>More on this, also the rents of new contracts: our map <a href="/en/sozialraum-frankfurt/" lang="de" hreflang="en">Sozialraum Frankfurt</a></li>
+  </ul>
+</Sources>

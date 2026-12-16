@@ -148,6 +148,7 @@ import hof from "../../assets/blog/wien/metzleinstaler-hof.jpg";
 
 **Bars**: a bar chart with one scale. `value` sets the length, `text` is the number people read.
 Negative bars run left. `note` is optional small print. Colours: `#d40000` for the main bar, `#b9b5ae` for the others.
+Where a colour stands for a group on the slides, keep the colours of the slides in all charts of the article.
 
 ```astro
 <Bars title="Wohnbauförderung der Stadt Wien, 2025" note="Optional." bars={[
@@ -212,7 +213,8 @@ A link to a German page carries `hreflang="de"`. Its text carries `lang="de"` wh
   the front matter. The tests find it that way.
 - The sources block names the licence, with links to the original and to the licence.
 - CC BY also asks to name changes. A crop or a tone is a change: "bearbeitet", in English "edited".
-- Data can have a licence too. Name it in the sources block.
+- Data can have a licence too. Name it in the sources block, with a link. A chart from such data also gets a short
+  `credit`: "Daten: Zensus 2022, dl-de/by-2-0".
 
 ## Self-check
 
