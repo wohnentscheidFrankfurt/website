@@ -158,10 +158,14 @@ export function longDay(date: Date, lang: Lang): string {
   }).format(date);
 }
 
+/** Letters of the longest word of a title. */
+export function longestWord(title: string): number {
+  return Math.max(...title.split(/\s+/).map((w) => w.length));
+}
+
 /** Width of a title in characters: the longest word or half the title, whichever is larger. */
 export function titleMeasure(title: string): number {
-  const longest = Math.max(...title.split(/\s+/).map((w) => w.length));
-  return Math.max(longest, Math.ceil(title.length / 2));
+  return Math.max(longestWord(title), Math.ceil(title.length / 2));
 }
 
 /** Bars on one scale with a common zero: place and width of each bar in percent. Negative bars run left from zero. */

@@ -4,7 +4,7 @@ import type { Lang } from "./routes";
 import type { PressKind } from "../lib/press";
 
 export interface Ui {
-  titles: { home: string; events: string; press: string; imprint: string; privacy: string; thanks: string; error: string; confirm: string };
+  titles: { home: string; events: string; press: string; blog: string; imprint: string; privacy: string; thanks: string; error: string; confirm: string };
   frame: {
     homeLink: string;
     desktopNav: string;
@@ -77,8 +77,8 @@ export interface Ui {
     kinds: Record<PressKind, string>;
     from: string;
   };
-  // Article pages: the headings of the sources and of the links to other articles.
-  blog: { sources: string; more: string };
+  // Overview of the blog: heading and meta description. Article pages: headings of the sources and of the other articles.
+  blog: { title: string; description: string; sources: string; more: string };
   signup: {
     thanksTitle: string;
     thanksP1: string;
@@ -102,6 +102,7 @@ const de: Ui = {
     home: "Wohnentscheid Frankfurt",
     events: "Veranstaltungen – Wohnentscheid Frankfurt",
     press: "Presse – Wohnentscheid Frankfurt",
+    blog: "Blog – Wohnentscheid Frankfurt",
     imprint: "Impressum – Wohnentscheid Frankfurt",
     privacy: "Datenschutz – Wohnentscheid Frankfurt",
     thanks: "Fast geschafft – Wohnentscheid Frankfurt",
@@ -191,7 +192,12 @@ const de: Ui = {
     kinds: { article: "Artikel", interview: "Interview", background: "Hintergrund", podcast: "Podcast", radio: "Radio", tv: "TV" },
     from: "ab",
   },
-  blog: { sources: "Quellen", more: "Weiterlesen" },
+  blog: {
+    title: "Blog",
+    description: "Unser Blog: Zahlen, Geschichte und Rückblicke. Es geht ums Wohnen, in Frankfurt und anderswo.",
+    sources: "Quellen",
+    more: "Weiterlesen",
+  },
   signup: {
     thanksTitle: "Fast geschafft",
     thanksP1: "Schau in dein Postfach und bestätige deine Anmeldung. Der Link gilt 72 Stunden.",
@@ -215,6 +221,7 @@ const en: Ui = {
     home: "Wohnentscheid Frankfurt",
     events: "Events – Wohnentscheid Frankfurt",
     press: "Press – Wohnentscheid Frankfurt",
+    blog: "Blog – Wohnentscheid Frankfurt",
     imprint: "Imprint – Wohnentscheid Frankfurt",
     privacy: "Privacy – Wohnentscheid Frankfurt",
     thanks: "Almost done – Wohnentscheid Frankfurt",
@@ -304,7 +311,12 @@ const en: Ui = {
     kinds: { article: "Article", interview: "Interview", background: "Background", podcast: "Podcast", radio: "Radio", tv: "TV" },
     from: "from",
   },
-  blog: { sources: "Sources", more: "Read more" },
+  blog: {
+    title: "Blog",
+    description: "Our blog: figures, history and look-backs. It is about housing, in Frankfurt and elsewhere.",
+    sources: "Sources",
+    more: "Read more",
+  },
   signup: {
     thanksTitle: "Almost done",
     thanksP1: "Look in your inbox and confirm your sign-up. The link is valid for 72 hours.",

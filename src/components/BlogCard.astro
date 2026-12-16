@@ -1,33 +1,60 @@
 ---
 // Card of a blog article: one link with the cover, the title and the day. The link's name is the title.
-// size: "tile" has the picture on top and no teaser. "Read more" below an article shows tiles.
-// The cover's credit stands on the picture (rights condition). A chart is shown whole on light grey.
+// size: "lead" has the text on the picture, "row" has the picture on the left, "tile" has it on top and no teaser.
+// On phones a row has its picture on top too. The grid around the cards sets their place (src/views/Blog.astro).
+// "Read more" below an article shows tiles.
+// The cover's credit stands on the picture, or above a chart (rights condition). A chart is shown whole on light grey.
 import { Picture } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
-import { articlePath, localizedArticle, longDay } from "../lib/blog";
+import { articlePath, localizedArticle, longDay, longestWord } from "../lib/blog";
 import type { Lang } from "../i18n/routes";
 
 interface Props {
   article: CollectionEntry<"blog">;
   lang: Lang;
-  size: "tile";
+  size: "lead" | "row" | "tile";
+  /** How many cards share the line on wide windows. It only tells the browser the size of the picture. */
+  columns?: number;
   /** Level of the title: h2 below the page title, h3 below a section heading. */
   heading?: "h2" | "h3";
 }
-const { article, lang, size, heading: Heading = "h2" } = Astro.props;
+const { article, lang, size, columns = 1, heading: Heading = "h2" } = Astro.props;
 const d = localizedArticle(article.data, lang);
 const id = `card-${article.id}`;
+const lead = size === "lead";
+
+// The width the picture is drawn with, from the styles below and the grid (gap 32 px, page 1120 px).
+// A photo fills its box, so it can be wider than the box. A chart fits into the box, so it can be narrower.
+const ratio = d.cover.width / d.cover.height;
+const drawn = (box: number) => (d.coverKind === "photo" ? Math.max(1, ratio / box) : Math.min(1, ratio / box));
+const width = (page: string, cards: number, box: number) => {
+  const beside = size === "row" || (size === "tile" && cards === 1);
+  const card = `(${page} - ${32 * cards}px) / ${cards}`;
+  return `calc((${card}${beside ? " - 20px" : ""}) * ${((beside ? 11 / 24 : 1) * drawn(box)).toFixed(3)})`;
+};
+const wide = lead ? 25 / 12 : 3 / 2;
+const phone = lead && d.coverKind === "photo" ? 4 / 5 : 3 / 2;
+const sizes = [
+  `(min-width: 1120px) ${width("1120px", columns, wide)}`,
+  `(min-width: ${size === "row" ? 900 : 640}px) ${width("100vw", columns, wide)}`,
+  ...(size === "row" ? [`(min-width: 640px) ${width("100vw", 1, wide)}`] : []),
+  `calc((100vw - 32px) * ${drawn(phone).toFixed(3)})`,
+].join(", ");
 ---
-<article class:list={["card", size]} data-card data-kind={d.coverKind}>
+<article class:list={["card", size]} data-card={size} data-kind={d.coverKind}>
   <a href={articlePath(lang, article.id)} aria-labelledby={id}>
     <span class="pic">
-      <Picture src={d.cover} alt={d.coverAlt} formats={["avif", "webp"]} fallbackFormat="webp" widths={[400, 800, 1200]}
-        sizes="(min-width: 1120px) 342px, (min-width: 640px) 32vw, calc(100vw - 32px)" loading="lazy"
-        style={d.focus && `object-position: ${d.focus}`} />
+      <Picture src={d.cover} alt={d.coverAlt} formats={["avif", "webp"]} fallbackFormat="webp"
+        widths={lead ? [640, 960, 1440, 1920, 2400] : [400, 800, 1200]} sizes={sizes}
+        loading={lead ? "eager" : "lazy"} fetchpriority={lead ? "high" : undefined}
+        style={d.focus && `--focus: ${d.focus}`} />
       {d.credit && <span class="credit" data-credit>{d.credit}</span>}
     </span>
-    <Heading id={id} class="title">{d.title}</Heading>
-    <time datetime={d.date.toISOString().slice(0, 10)}>{longDay(d.date, lang)}</time>
+    <div class="text">
+      <Heading id={id} class="title" style={lead && `--longest: ${longestWord(d.title)}`}>{d.title}</Heading>
+      {size !== "tile" && <p>{d.teaser}</p>}
+      <time datetime={d.date.toISOString().slice(0, 10)}>{longDay(d.date, lang)}</time>
+    </div>
   </a>
 </article>
 
@@ -36,31 +63,89 @@ const id = `card-${article.id}`;
   a { display: block; border-radius: 8px; color: var(--ink); text-decoration: none; }
   a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
-  /* The flyer effect, same values as Flyer.astro: 8 px corners, the picture grows with a soft shadow. */
-  .pic {
-    position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 8px;
-    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+  .pic { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 8px; }
+  .pic :global(img) {
+    display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50% 50%);
   }
-  .pic :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  @media (hover: hover) {
-    a:hover .pic { transform: scale(1.05); box-shadow: 0 12px 32px rgb(0 0 0 / 0.25); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    a:hover .pic { transform: none; }
-  }
-
   .credit {
     position: absolute; top: 0; right: 0; z-index: 1; padding: 3px 8px; border-bottom-left-radius: 8px;
     background: rgb(0 0 0 / 0.6); color: #fff; font-size: 0.75rem; line-height: 1.4;
   }
 
+  /* The credit of a chart has its own strip above the chart, so it covers no number. */
+  [data-kind="chart"] .pic { display: flex; flex-direction: column; }
+  [data-kind="chart"] .pic :global(picture) { flex: 1; min-height: 0; }
+  [data-kind="chart"] .credit { position: relative; order: -1; align-self: flex-end; }
   /* A thin dark veil turns the chart's white and its margin into the same light grey (#efeeec in the design). */
-  [data-kind="chart"] .pic :global(img) { box-sizing: border-box; padding: 14px; background: #fff; object-fit: contain; }
+  [data-kind="chart"] .pic :global(img) {
+    box-sizing: border-box; padding: 14px; background: #fff; object-fit: contain; object-position: center;
+  }
+  .row[data-kind="chart"] .pic :global(img) { padding: 5px; }
   [data-kind="chart"] .pic::after { content: ""; position: absolute; inset: 0; background: rgb(24 8 0 / 0.07); }
 
-  .title {
-    margin: 14px 0 0; font-family: var(--slab); font-stretch: var(--wide); font-weight: 700; font-size: 1.5rem;
-    line-height: 1.12; letter-spacing: normal; text-transform: none;
-  }
+  p { margin: 8px 0 0; }
   time { display: block; margin-top: 8px; font-size: 0.9375rem; line-height: 1.4; }
+
+  /* Row and tile: --beside puts the text to the right of the picture. A tile does so when it has the line for itself. */
+  .row a, .tile a { display: grid; grid-template-columns: var(--beside, minmax(0, 1fr)); gap: 14px 20px; align-items: center; }
+  @media (min-width: 640px) {
+    .row { --beside: minmax(0, 11fr) minmax(0, 13fr); }
+  }
+  .tile { container-type: inline-size; }
+  @container (min-width: 608px) {
+    .tile a { --beside: minmax(0, 11fr) minmax(0, 13fr); }
+  }
+  .row .title, .tile .title {
+    margin: 0; font-family: var(--slab); font-stretch: var(--wide); font-weight: 700; font-size: 1.5rem;
+    line-height: 1.12; letter-spacing: normal; text-transform: none; overflow-wrap: break-word;
+  }
+  .row .title { font-size: 1.625rem; }
+  @media (min-width: 900px) {
+    /* Two rows share a line: both links are as high as the line, so their pictures stand at one height. */
+    .row a { height: 100%; }
+    .row p { font-size: 1rem; line-height: 1.45; }
+  }
+
+  /* The lead. The ratio is a minimum: the card grows with its text. --longest: letters of the longest word of the
+     title. The title shrinks until that word fits the line, so it breaks only between words. */
+  .lead a { position: relative; display: flex; flex-direction: column; justify-content: flex-end; }
+  .lead .title {
+    --line: calc(min(100vw, var(--width)) - 2 * var(--gutter) - 2 * var(--side));
+    --side: 20px;
+    margin: 0; font-size: min(12.5vw, 5.25rem, calc(1.7 * var(--line) / var(--longest))); line-height: 0.95;
+  }
+  .lead p { max-width: 34rem; font-size: 1.125rem; line-height: 1.4; }
+  @media (min-width: 640px) {
+    .lead .pic { aspect-ratio: 25 / 12; }
+    .lead .title { --side: 40px; font-size: min(6.9vw, 5.25rem, calc(1.7 * var(--line) / var(--longest))); }
+    .lead p { font-size: 1.25rem; }
+  }
+  .lead[data-kind="chart"] .text { margin-top: 20px; }
+
+  /* A photo as the lead: white text on a dark ground. The ground belongs to the text box, so it covers titles of any
+     length. White text keeps 4.5:1 on a white picture from the end of the fade on. */
+  .lead[data-kind="photo"] a { aspect-ratio: 4 / 5; color: #fff; }
+  .lead[data-kind="photo"] .pic { position: absolute; inset: 0; aspect-ratio: auto; }
+  .lead[data-kind="photo"] .text {
+    position: relative; padding: 112px 20px 20px; border-radius: 8px;
+    background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.56) 84px, rgb(0 0 0 / 0.85));
+  }
+  @media (min-width: 640px) {
+    .lead[data-kind="photo"] a { aspect-ratio: 25 / 12; }
+    .lead[data-kind="photo"] .text { padding: 112px 40px 36px; }
+  }
+
+  /* The flyer effect, same values as Flyer.astro: 8 px corners, the picture grows with a soft shadow.
+     The photo of the lead grows with its text. 2 % of it are as many pixels as 5 % of a flyer. */
+  .card { --grow: scale(1.05); }
+  .lead { --grow: scale(1.02); }
+  .pic, .lead a { transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out; }
+  @media (hover: hover) {
+    .card:not(.lead[data-kind="photo"]) a:hover .pic, .lead[data-kind="photo"] a:hover {
+      transform: var(--grow); box-shadow: 0 12px 32px rgb(0 0 0 / 0.25);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card { --grow: none; }
+  }
 </style>

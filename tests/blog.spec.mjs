@@ -1,4 +1,4 @@
-// Checks of the article pages. They run for every article in both languages (tests/articles.mjs).
+// Checks of the blog: the article pages, then the overview. They run for every article in both languages (tests/articles.mjs).
 // The general page checks (language, fonts, spacing, link preview) are in site, spacing and preview.spec.mjs.
 import { test, expect } from "@playwright/test";
 import sharp from "sharp";
@@ -40,6 +40,42 @@ const setTitle = (page, title, measure) =>
     el.textContent = t.title;
     el.style.setProperty("--measure", t.measure);
   }, { title, measure });
+
+// White text on the brightest pictures there are: every picture in `root` turns white. Each text keeps 4.5:1.
+async function expectContrastOnWhite(page, root, texts) {
+  const areas = await page.evaluate(async ([root, texts]) => {
+    const box = document.querySelector(root);
+    box.querySelectorAll("source").forEach((el) => el.remove());
+    for (const img of box.querySelectorAll("img")) {
+      img.removeAttribute("srcset");
+      img.loading = "eager";
+      img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath fill='%23fff' d='M0 0h9v9H0z'/%3E%3C/svg%3E";
+      await img.decode();
+    }
+    return [...box.querySelectorAll(texts)].map((el) => {
+      const style = getComputedStyle(el);
+      const colour = style.color;
+      el.style.setProperty("color", "transparent", "important");
+      const r = el.getBoundingClientRect();
+      const [top, right, bottom, left] = ["Top", "Right", "Bottom", "Left"].map((side) => parseFloat(style[`padding${side}`]));
+      // Dots of capital umlauts stand a little above the line.
+      const dots = /^H\d$/.test(el.tagName) ? parseFloat(style.fontSize) * 0.08 : 0;
+      return { colour, x: r.x + left, y: r.y + scrollY + top - dots, width: r.width - left - right, height: r.height - top - bottom + dots };
+    });
+  }, [root, texts]);
+  expect(areas.length).toBeGreaterThan(0);
+  for (const { colour, ...clip } of areas) {
+    expect(colour).toBe("rgb(255, 255, 255)");
+    const { channels } = await sharp(await page.screenshot({ clip, fullPage: true })).removeAlpha().stats();
+    // The ground is grey, so the brightest pixel of a channel is the brightest pixel.
+    const c = Math.max(...channels.map((ch) => ch.max)) / 255;
+    const luminance = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    expect(1.05 / (luminance + 0.05)).toBeGreaterThanOrEqual(4.5);
+  }
+  await page.evaluate(([root, texts]) => {
+    document.querySelector(root).querySelectorAll(texts).forEach((el) => el.style.removeProperty("color"));
+  }, [root, texts]);
+}
 
 for (const a of ARTICLE_PAGES) {
   const { path, lang } = a;
@@ -191,32 +227,7 @@ for (const { path } of PHOTO_PAGES) {
       await page.evaluate(() => document.fonts.ready);
       for (const title of [null, LONG_TITLE]) {
         if (title) await setTitle(page, title, LONG_MEASURE);
-        const areas = await page.evaluate(async () => {
-          const head = document.querySelector("[data-head]");
-          head.querySelectorAll("source").forEach((el) => el.remove());
-          const img = head.querySelector("img");
-          img.removeAttribute("srcset");
-          img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath fill='%23fff' d='M0 0h9v9H0z'/%3E%3C/svg%3E";
-          await img.decode();
-          const texts = [...head.querySelectorAll("h1, [data-fact] > *, [data-credit]")];
-          const colours = texts.map((el) => getComputedStyle(el).color);
-          head.style.setProperty("color", "transparent", "important");
-          // Dots of capital umlauts stand a little above the line.
-          return texts.map((el, i) => {
-            const r = el.getBoundingClientRect();
-            const dots = el.tagName === "H1" ? parseFloat(getComputedStyle(el).fontSize) * 0.08 : 0;
-            return { colour: colours[i], x: r.x, y: r.y + scrollY - dots, width: r.width, height: r.height + dots };
-          });
-        });
-        for (const { colour, ...clip } of areas) {
-          expect(colour).toBe("rgb(255, 255, 255)");
-          const { channels } = await sharp(await page.screenshot({ clip, fullPage: true })).removeAlpha().stats();
-          // The ground is grey, so the brightest pixel of a channel is the brightest pixel.
-          const c = Math.max(...channels.map((ch) => ch.max)) / 255;
-          const luminance = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-          expect(1.05 / (luminance + 0.05)).toBeGreaterThanOrEqual(4.5);
-        }
-        await page.evaluate(() => document.querySelector("[data-head]").style.removeProperty("color"));
+        await expectContrastOnWhite(page, "[data-head]", "h1, [data-fact] > *, [data-credit]");
       }
     });
   }
@@ -273,5 +284,300 @@ for (const path of ["/blog/wien/", "/en/blog/wien/"]) {
       expect(middle.top).toBeGreaterThan(left.bottom - 16);
       expect(right.top).toBeGreaterThan(middle.bottom - 16);
     }
+  });
+}
+
+// The overview: the newest article as the lead, two rows, then tiles.
+const OVERVIEWS = [{ path: "/blog/", lang: "de" }, { path: "/en/blog/", lang: "en" }];
+const PHOTO_LEAD = '[data-card="lead"][data-kind="photo"]';
+
+// The lead as a photo or a chart. Its style hangs on this attribute alone, so the checks hold for any newest article.
+const setLeadKind = (page, kind) => page.locator('[data-card="lead"]').evaluate((el, k) => { el.dataset.kind = k; }, kind);
+
+const setLeadTitle = (page, title) =>
+  page.locator('[data-card="lead"] h2').evaluate((el, t) => {
+    el.textContent = t;
+    el.style.setProperty("--longest", Math.max(...t.split(" ").map((word) => word.length)));
+  }, title);
+
+// Removes cards from the end, or repeats the last tile, until `count` cards are left.
+const setCount = (page, count) =>
+  page.locator("[data-blog]").evaluate((grid, n) => {
+    while (grid.children.length > n) grid.lastElementChild.remove();
+    while (grid.children.length < n) grid.append(grid.lastElementChild.cloneNode(true));
+  }, count);
+
+// How many cards stand on each line. From 640 px three tiles, from 900 px two rows. The last line fills up too.
+function linesOf(count, width) {
+  if (width < 640) return Array(count).fill(1);
+  const rows = Math.min(count - 1, 2);
+  const lines = width < 900 ? [1, ...Array(rows).fill(1)] : [1, rows];
+  for (let left = count - 3; left > 0; left -= 3) lines.push(Math.min(left, 3));
+  return lines.filter(Boolean);
+}
+
+for (const { path, lang } of OVERVIEWS) {
+  const list = ARTICLE_PAGES.filter((a) => a.lang === lang);
+
+  test(`${path}: newest first, each card is one link named by its title`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator("h1")).toHaveText("Blog");
+    const cards = page.locator("[data-card]");
+    await expect(cards).toHaveCount(list.length);
+    for (const [i, a] of list.entries()) {
+      const card = cards.nth(i);
+      await expect(card).toHaveAttribute("data-card", i === 0 ? "lead" : i < 3 ? "row" : "tile");
+      await expect(card).toHaveAttribute("data-kind", a.coverKind);
+      const link = card.locator("a");
+      await expect(link).toHaveCount(1);
+      await expect(link).toHaveAttribute("href", a.path);
+      await expect(link).toHaveAccessibleName(a.title);
+      await expect(card.getByRole("heading", { level: 2 })).toHaveText(a.title);
+      await expect(card.locator("time")).toHaveAttribute("datetime", a.date);
+      await expect(card.locator("img")).toHaveAttribute("alt", a.coverAlt);
+      await expect(card.locator("img")).toHaveAttribute("loading", i === 0 ? "eager" : "lazy");
+      // The tiles have no teaser.
+      await expect(card.locator("p")).toHaveText(i < 3 ? [a.teaser] : []);
+      await expect(card.locator("[data-credit]")).toHaveText(a.credit ? [a.credit] : []);
+      for (const text of await card.locator("h2, p, time, [data-credit]").all()) await expectReadable(text);
+    }
+  });
+
+  for (const width of [390, 640, 900, 1400]) {
+    test(`${path}: the lines are full at ${width} px with any number of articles`, async ({ page }, info) => {
+      test.skip(info.project.name !== DESKTOP, "sets its own sizes");
+      await page.setViewportSize({ width, height: 900 });
+      for (const count of [list.length, 9, 8, 7, 6, 5, 4, 3, 2, 1]) {
+        await page.goto(path);
+        await setCount(page, count);
+        const { grid, cards } = await page.evaluate(() => {
+          const box = (el) => {
+            const { left, right, top, bottom, width, height } = el.getBoundingClientRect();
+            return { left, right, top, bottom, width, height };
+          };
+          const grid = document.querySelector("[data-blog]");
+          return {
+            grid: box(grid),
+            // The first child of the link is the frame of the picture.
+            cards: [...grid.children].map((el) => ({
+              ...box(el), size: el.dataset.card, pic: box(el.querySelector("a > :first-child")), title: box(el.querySelector("h2")),
+            })),
+          };
+        });
+        const lines = Object.values(Object.groupBy(cards, (card) => Math.round(card.top)));
+        expect(lines.map((line) => line.length), `${count} cards`).toEqual(linesOf(count, width));
+        for (const line of lines) {
+          expect(line[0].left).toBeCloseTo(grid.left, 0);
+          expect(line.at(-1).right).toBeCloseTo(grid.right, 0);
+          for (const { size, pic, title, width: cardWidth } of line) {
+            expect(cardWidth).toBeCloseTo(line[0].width, 0);
+            if (size === "lead") continue;
+            expect(pic.width / pic.height).toBeCloseTo(3 / 2, 1);
+            expect(pic.top, "pictures of a line stand at one height").toBeCloseTo(line[0].pic.top, 0);
+            // A row has its picture on the left. A tile alone on its line does too.
+            if (width >= 640 && (size === "row" || line.length === 1)) expect(title.left).toBeGreaterThan(pic.right);
+            else expect(title.top).toBeGreaterThan(pic.bottom);
+          }
+        }
+      }
+    });
+  }
+
+  test(`${path}: the lead is 25:12, on phones 4:5, and grows with its text`, async ({ page }, info) => {
+    test.skip(info.project.name !== DESKTOP, "sets its own sizes");
+    await page.goto(path);
+    await setLeadKind(page, "photo");
+    const sizes = () => page.locator(PHOTO_LEAD).evaluate((el) => {
+      const pic = el.querySelector("img").getBoundingClientRect();
+      const card = el.getBoundingClientRect();
+      return { width: pic.width, height: pic.height, card: card.height, inside: el.querySelector("h2").getBoundingClientRect().top - pic.top };
+    });
+    const teaser = page.locator(`${PHOTO_LEAD} p`);
+    await setLeadTitle(page, "Wien");
+    await teaser.evaluate((el) => { el.textContent = "Was Wien baut, bleibt."; });
+    for (const [width, ratio] of [[320, 4 / 5], [639, 4 / 5], [640, 25 / 12], [1400, 25 / 12]]) {
+      await page.setViewportSize({ width, height: 900 });
+      const m = await sizes();
+      expect(m.width / m.height, `${width}`).toBeCloseTo(ratio, 1);
+    }
+    await teaser.evaluate((el) => { el.textContent = "Was Wien baut, bleibt. ".repeat(30); });
+    for (const width of [320, 640]) {
+      await page.setViewportSize({ width, height: 900 });
+      const m = await sizes();
+      expect(m.height, `${width}`).toBeCloseTo(m.card, 0);
+      expect(m.inside, `${width}`).toBeGreaterThan(80);
+    }
+  });
+
+  test(`${path}: the browser gets pictures in the size it draws`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator("[data-card] img")).toHaveCount(list.length);
+    for (const img of await page.locator("[data-card] img").all()) {
+      await img.scrollIntoViewIfNeeded();
+      await img.evaluate((el) => el.decode());
+      // With sizes, naturalWidth is the width the browser was told. A cropped photo is drawn wider than its box.
+      const { told, drawn } = await img.evaluate((el) => {
+        const ratio = el.naturalWidth / el.naturalHeight;
+        const widths = [el.clientWidth, el.clientHeight * ratio];
+        const photo = getComputedStyle(el).objectFit === "cover";
+        return { told: el.naturalWidth, drawn: photo ? Math.max(...widths) : Math.min(...widths) };
+      });
+      expect(told / drawn).toBeGreaterThan(0.85);
+      // The strip of a credit makes a chart a little smaller.
+      expect(told / drawn).toBeLessThan(1.3);
+    }
+  });
+
+  test(`${path}: no credit covers a chart`, async ({ page }, info) => {
+    test.skip(info.project.name !== DESKTOP, "sets its own sizes");
+    await page.goto(path);
+    await setLeadKind(page, "chart");
+    for (const width of [320, 390, 640, 900, 1400]) {
+      await page.setViewportSize({ width, height: 900 });
+      const gaps = await page.locator('[data-kind="chart"]:has([data-credit])').evaluateAll((els) => els.map((el) =>
+        el.querySelector("img").getBoundingClientRect().top - el.querySelector("[data-credit]").getBoundingClientRect().bottom));
+      for (const gap of gaps) expect(gap, `${width}`).toBeGreaterThanOrEqual(-0.5);
+    }
+  });
+
+  test(`${path}: a card grows with a shadow, only with a real pointer`, async ({ page }, info) => {
+    await page.goto(path);
+    const state = (card) => card.evaluate((el) => {
+      const styles = [el.querySelector("a"), ...el.querySelectorAll("a > *")].map((part) => getComputedStyle(part));
+      return {
+        width: el.querySelector("img").getBoundingClientRect().width,
+        moved: styles.some((s) => s.transform !== "none"),
+        shadow: styles.map((s) => s.boxShadow).filter((s) => s !== "none"),
+        durations: styles.filter((s) => s.transitionProperty.includes("transform")).map((s) => s.transitionDuration),
+        scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    const widths = info.project.name === DESKTOP ? [640, 900, 1400] : [page.viewportSize().width];
+    for (const kind of ["photo", "chart"]) {
+      await setLeadKind(page, kind);
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const [i, card] of (await page.locator("[data-card]").all()).entries()) {
+          await page.mouse.move(0, 0);
+          await expect.poll(async () => (await state(card)).moved).toBe(false);
+          const rest = await state(card);
+          expect(rest.shadow).toEqual([]);
+          await card.locator("img").hover();
+          if (info.project.name !== DESKTOP) {
+            const touched = await state(card);
+            expect([touched.moved, touched.shadow]).toEqual([false, []]);
+            continue;
+          }
+          const scale = i === 0 ? 1.02 : 1.05;
+          await expect.poll(async () => (await state(card)).width / rest.width).toBeCloseTo(scale, 3);
+          const grown = await state(card);
+          expect(grown.shadow).toEqual(["rgba(0, 0, 0, 0.25) 0px 12px 32px 0px"]);
+          expect(new Set(grown.durations)).toEqual(new Set(["0.3s, 0.3s"]));
+          expect(grown.scroll, `${width}`).toBeLessThanOrEqual(0);
+        }
+      }
+    }
+  });
+
+  test(`${path}: no card grows with reduced motion`, async ({ page }, info) => {
+    test.skip(info.project.name !== DESKTOP, "touch never grows");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    for (const kind of ["photo", "chart"]) {
+      await setLeadKind(page, kind);
+      for (const card of await page.locator("[data-card]").all()) {
+        await card.locator("img").hover();
+        const transforms = await card.locator("a, a > *").evaluateAll((els) => els.map((el) => getComputedStyle(el).transform));
+        expect(new Set(transforms)).toEqual(new Set(["none"]));
+      }
+    }
+  });
+
+  test(`${path}: the focus frame of a card is black and 3 px wide`, async ({ page }, info) => {
+    test.skip(info.project.name !== DESKTOP, "keyboard");
+    await page.goto(path);
+    await expect(page.locator("[data-card] a")).toHaveCount(list.length);
+    for (const link of await page.locator("[data-card] a").all()) {
+      await link.evaluate((el) => el.focus({ focusVisible: true }));
+      await expect(link).toHaveCSS("outline", "3px solid rgb(17, 17, 17)");
+    }
+  });
+
+  // Review focus: a long title on the narrowest phone, with the web fonts and without.
+  for (const fonts of ["web fonts", "fallback fonts"]) {
+    test(`${path}: a long title fits every card, ${fonts}`, async ({ page }, info) => {
+      test.skip(info.project.name !== DESKTOP, "sets its own sizes");
+      if (fonts === "fallback fonts") await page.route("**/*.woff2", (route) => route.abort());
+      await page.goto(path);
+      for (const kind of ["photo", "chart"]) {
+        await setLeadKind(page, kind);
+        await setLeadTitle(page, LONG_TITLE);
+        await page.locator("[data-card]:not([data-card=lead]) h2").evaluateAll((els, t) => els.forEach((el) => { el.textContent = t; }), LONG_TITLE);
+        for (const width of [320, 390, 568, 640, 900, 1400, 2560]) {
+          await page.setViewportSize({ width, height: 900 });
+          await page.evaluate(() => document.fonts.ready);
+          const titles = await page.locator("[data-card] h2").evaluateAll((els) => els.map((el) => {
+            // One rect per line. A word broken inside would add a line.
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const lines = [...range.getClientRects()];
+            const box = el.getBoundingClientRect();
+            const card = el.closest("[data-card]").getBoundingClientRect();
+            return {
+              lines: lines.length, over: Math.max(...lines.map((r) => r.right)) - box.right,
+              top: box.top - card.top, bottom: card.bottom - box.bottom, hyphens: getComputedStyle(el).hyphens,
+            };
+          }));
+          for (const [i, m] of titles.entries()) {
+            const where = `${kind}, ${width} px, card ${i + 1}`;
+            expect(m.lines, where).toBeLessThanOrEqual(fonts === "web fonts" || i === 0 ? 2 : 3);
+            expect(m.over, where).toBeLessThanOrEqual(0.5);
+            expect(m.top, where).toBeGreaterThanOrEqual(0);
+            expect(m.bottom, where).toBeGreaterThanOrEqual(0);
+            expect(m.hyphens).toBe("manual");
+          }
+          expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}`).toBeLessThanOrEqual(width);
+        }
+      }
+    });
+  }
+
+  // Review focus: white text on the brightest picture there is.
+  for (const width of [1400, 640, 320]) {
+    test(`${path}: the lead and all credits keep 4.5:1 on white pictures at ${width} px`, async ({ page }, info) => {
+      test.skip(info.project.name !== DESKTOP, "sets its own size");
+      // Tall, so the bar at the bottom of small windows covers no card.
+      await page.setViewportSize({ width, height: 3000 });
+      await page.goto(path);
+      await setLeadKind(page, "photo");
+      await page.evaluate(() => document.fonts.ready);
+      for (const title of [null, LONG_TITLE]) {
+        if (title) await setLeadTitle(page, title);
+        await expectContrastOnWhite(page, PHOTO_LEAD, "h2, p, time, [data-credit]");
+      }
+      if (list.slice(1).some((a) => a.credit)) await expectContrastOnWhite(page, "[data-blog]", ":not([data-card=lead]) > a [data-credit]");
+    });
+  }
+
+  test(`${path}: a chart as the lead stands whole on light grey, the text in black below`, async ({ page }) => {
+    await page.goto(path);
+    await setLeadKind(page, "chart");
+    const lead = page.locator('[data-card="lead"]');
+    const img = lead.locator("img");
+    await img.evaluate((el) => el.decode());
+    await expect(img).toHaveCSS("object-fit", "contain");
+    await expect(img).toHaveCSS("object-position", "50% 50%");
+    const box = await img.boundingBox();
+    for (const text of await lead.locator("h2, p, time").all()) {
+      await expect(text).toHaveCSS("color", "rgb(17, 17, 17)");
+      expect((await text.boundingBox()).y).toBeGreaterThanOrEqual(box.y + box.height);
+      await expectReadable(text);
+    }
+    // The margin left of the chart, at half height.
+    await img.scrollIntoViewIfNeeded();
+    const at = await img.boundingBox();
+    const clip = { x: at.x + 4, y: at.y + at.height / 2, width: 4, height: 4 };
+    const { channels } = await sharp(await page.screenshot({ clip })).removeAlpha().stats();
+    for (const [i, value] of [0xef, 0xee, 0xec].entries()) expect(Math.abs(channels[i].mean - value)).toBeLessThanOrEqual(1.5);
   });
 }

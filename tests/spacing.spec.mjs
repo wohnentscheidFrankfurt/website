@@ -9,7 +9,7 @@ const medium = (width) => large(width) / 2;
 
 const START = ["/", "/en/"];
 const OTHER = [
-  "/veranstaltungen/", "/en/events/", "/presse/", "/en/press/", "/impressum/", "/en/imprint/", "/datenschutz/", "/en/privacy/",
+  "/veranstaltungen/", "/en/events/", "/presse/", "/en/press/", "/blog/", "/en/blog/", "/impressum/", "/en/imprint/", "/datenschutz/", "/en/privacy/",
   "/danke/", "/en/thanks/", "/fehler/", "/en/error/", "/bestaetigen/", "/en/confirm/",
   ...ARTICLE_PAIRS.flat(),
 ];

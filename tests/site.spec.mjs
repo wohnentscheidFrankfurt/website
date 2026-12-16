@@ -2,15 +2,20 @@
 import { test, expect } from "@playwright/test";
 import { ARTICLE_PAGES, ARTICLE_PAIRS } from "./articles.mjs";
 
-const PAGES = ["/", "/veranstaltungen/", "/presse/", "/impressum/", "/datenschutz/", ...ARTICLE_PAIRS.map(([de]) => de)];
+const PAGES = ["/", "/veranstaltungen/", "/presse/", "/blog/", "/impressum/", "/datenschutz/", ...ARTICLE_PAIRS.map(([de]) => de)];
 // The English pages.
-const PAGES_EN = ["/en/", "/en/events/", "/en/press/", "/en/imprint/", "/en/privacy/", ...ARTICLE_PAIRS.map(([, en]) => en)];
+const PAGES_EN = ["/en/", "/en/events/", "/en/press/", "/en/blog/", "/en/imprint/", "/en/privacy/", ...ARTICLE_PAIRS.map(([, en]) => en)];
 const ORIGIN = "https://wohnentscheid-frankfurt.de";
 // German page and English page of every pair that exists.
 const COUNTERPART = { "/": "/en/", "/veranstaltungen/": "/en/events/", "/en/": "/", "/en/events/": "/veranstaltungen/",
   "/impressum/": "/en/imprint/", "/datenschutz/": "/en/privacy/", "/en/imprint/": "/impressum/",
-  "/en/privacy/": "/datenschutz/", "/presse/": "/en/press/", "/en/press/": "/presse/",
+  "/en/privacy/": "/datenschutz/", "/presse/": "/en/press/", "/en/press/": "/presse/", "/blog/": "/en/blog/", "/en/blog/": "/blog/",
   ...Object.fromEntries(ARTICLE_PAIRS.flatMap(([de, en]) => [[de, en], [en, de]])) };
+// Pages with a meta description of their own. The others take the intro of the start page.
+const DESCRIPTION = {
+  "/blog/": "Unser Blog: Zahlen, Geschichte und Rückblicke. Es geht ums Wohnen, in Frankfurt und anderswo.",
+  "/en/blog/": "Our blog: figures, history and look-backs. It is about housing, in Frankfurt and elsewhere.",
+};
 const NAME = { de: "EN – Show the English version", en: "DE – Deutsche Version anzeigen" };
 const GERMAN_ONLY = ["Veranstaltungen", "Mitmachen", "Bleib informiert", " Uhr", "Einlass", "Startseite", "Datenschutz", "Impressum"];
 // German names that stay on the two English legal pages: the binding note and the authority.
@@ -237,7 +242,7 @@ async function expectPreviewFrame(page, meta, path, lang) {
   expect(meta["twitter:card"]).toBe("summary_large_image");
 }
 
-// Standard pages: picture and texts come from the start page of the same language: its drawing, its red logo and its intro.
+// Standard pages: picture and texts (but for DESCRIPTION) come from the start page of the same language: its drawing, its red logo and its intro.
 const isArticle = (path) => ARTICLE_PAIRS.flat().includes(path);
 for (const path of [...PAGES, ...PAGES_EN, ...NOINDEX_PAGES].filter((p) => !isArticle(p))) {
   const lang = path.startsWith("/en/") ? "en" : "de";
@@ -252,7 +257,7 @@ for (const path of [...PAGES, ...PAGES_EN, ...NOINDEX_PAGES].filter((p) => !isAr
     const meta = await previewTags(page);
     await expectPreviewFrame(page, meta, path, lang);
     expect(meta["og:type"]).toBe("website");
-    expect(meta["description"]).toBe(intro);
+    expect(meta["description"]).toBe(DESCRIPTION[path] ?? intro);
     expect(meta["og:image"].startsWith(`${ORIGIN}/_astro/preview.`)).toBe(true);
     expect(meta["og:image"]).toBe(startImage);
     expect(meta["og:image:alt"]).toBe(`${logoAlt}. ${drawingAlt}`);

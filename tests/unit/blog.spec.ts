@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { z } from "astro/zod";
 import {
-  articleEntry, articlePath, articleProblems, barBoxes, cropBox, localizedArticle, longDay,
+  articleEntry, articlePath, articleProblems, barBoxes, cropBox, localizedArticle, longDay, longestWord,
   missingFiles, previewProblems, related, sortArticles, titleMeasure,
 } from "../../src/lib/blog.ts";
 
@@ -134,6 +134,11 @@ test("barBoxes puts negative values left of a common zero", () => {
 test("longDay writes the day in full", () => {
   expect(longDay(new Date("2026-10-02"), "de")).toBe("2. Oktober 2026");
   expect(longDay(new Date("2026-10-02"), "en")).toBe("2 October 2026");
+});
+
+test("longestWord counts the letters of the longest word", () => {
+  expect(longestWord("Zwischennutzung in Büroleerstand")).toBe(15);
+  expect(longestWord("Wien")).toBe(4);
 });
 
 test("titleMeasure is the longer of the longest word and half the title", () => {

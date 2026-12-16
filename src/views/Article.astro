@@ -66,7 +66,7 @@ const coverSizes = `max(100vw, ${Math.round((78 * d.cover.width) / d.cover.heigh
       <section data-related>
         <h2>{ui[lang].blog.more}</h2>
         <div class="tiles">
-          {more.map((other) => <BlogCard article={other} lang={lang} size="tile" heading="h3" />)}
+          {more.map((other) => <BlogCard article={other} lang={lang} size="tile" columns={3} heading="h3" />)}
         </div>
       </section>
     )}
