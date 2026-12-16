@@ -274,3 +274,16 @@ for (const { path, lang, title, teaser, coverAlt } of ARTICLE_PAGES) {
     expect(meta["og:image:alt"]).toBe(coverAlt);
   });
 }
+
+test("every article has its own preview picture", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop-chrome", "files, not layout: one browser is enough");
+  const owner = new Map();
+  for (const { path, id } of ARTICLE_PAGES) {
+    await page.goto(path);
+    const url = await page.locator('meta[property="og:image"]').getAttribute("content");
+    const picture = (await (await page.request.get(url.replace(ORIGIN, ""))).body()).toString("base64");
+    // The German and the English page of an article may share one picture.
+    expect(owner.get(picture) ?? id, `${path} shows the picture of another article`).toBe(id);
+    owner.set(picture, id);
+  }
+});

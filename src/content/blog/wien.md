@@ -10,11 +10,11 @@ credit: "Foto: planola, Wikimedia Commons, CC BY 3.0, bearbeitet"
 preview: ../../assets/blog/wien/preview.jpg
 facts:
   - label: "Gemeindebau"
-    value: "5,50 €"
+    value: "5,50\u00a0€"
     unit: "je m²"
     note: "Viele bleiben ein Leben lang."
   - label: "Genossenschaft"
-    value: "6,50 €"
+    value: "6,50\u00a0€"
     unit: "je m²"
     note: "Ist das Haus abbezahlt, sinkt die Miete."
 en:

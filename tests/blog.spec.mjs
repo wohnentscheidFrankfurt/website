@@ -26,8 +26,14 @@ async function expectReadable(locator) {
   expect(covered).toBe(0);
 }
 
-// Credits written in the text file: credit="…" on a Figure, credit: "…" in a Collage.
-const creditsIn = (source) => [...source.matchAll(/credit(?:=|:\s*)"([^"]+)"/g)].map((m) => m[1]);
+// Credits written in the text file, in the order of the page: credit="…" on a Figure, credit: "…" in a Collage.
+// Any other way to write one (braces, single quotes, a variable) is an error, so no credit is left unchecked.
+function creditsIn(source) {
+  const written = source.match(/\scredit\s*=|(?:^|[{,])\s*credit\s*[:}]/gm) ?? [];
+  const read = [...source.matchAll(/\bcredit(?:=|:\s*)"([^"]+)"/g)].map((m) => m[1]);
+  expect(read, 'write every credit as a plain string in double quotes: credit="…" or credit: "…"').toHaveLength(written.length);
+  return read;
+}
 
 const setTitle = (page, title, measure) =>
   page.locator("h1").evaluate((el, t) => {
@@ -74,11 +80,9 @@ for (const a of ARTICLE_PAGES) {
       await expect(credit).toHaveText(a.credit);
       await expectReadable(credit);
     }
-    for (const text of creditsIn(a.source)) {
-      const credit = page.locator("figure").locator("[data-credit]").filter({ hasText: text }).first();
-      await expect(credit).toHaveText(text);
-      await expectReadable(credit);
-    }
+    const credits = page.locator("[data-text] [data-credit]");
+    expect(await credits.allTextContents()).toEqual(creditsIn(a.source));
+    for (const credit of await credits.all()) await expectReadable(credit);
   });
 
   test(`${path}: "read more" shows the newest other articles`, async ({ page }) => {

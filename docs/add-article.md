@@ -98,6 +98,8 @@ Decide everything else with this guide, and name it in the closing message.
   In the front matter it needs double quotes: `value: "5,50\u00a0€"`.
   A `credit` in a text file takes no escape: the test compares its source text with the page.
 - German names and titles in English text carry `lang="de"`: `<span lang="de">Römerberg</span>`.
+  The markup works only in plain HTML. In the strings of a block and in the front matter it would show as text.
+  There the name stands without markup.
 - Internal notes never enter the repo, not even as a comment: drafts, decisions, names of team members, file paths.
 
 ## Blocks
