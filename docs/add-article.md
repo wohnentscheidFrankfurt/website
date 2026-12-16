@@ -31,8 +31,9 @@ Open every source before you write. If a link is missing, search for it. The sou
 - Only a detail differs, such as the day of a report: take what the source shows.
 - The caption claims more than its source: narrow the text to the source.
 - The claim stands in another source than the list says: name the source that has it.
-- A photo shows something else than the caption says: write what it shows. The page of the project or the photographer
-  tells.
+
+Check what each photo shows, on the page of the project or of the photographer. If the caption is wrong, write what the
+photo shows.
 
 Ask only in two cases: the rights of a picture are unclear, or two sources contradict each other.
 A permission that does not name the website is unclear. Ask everything in one message.
@@ -78,7 +79,7 @@ Decide everything else with this guide, and name it in the closing message.
    - `title`: as short as on the first slide. `teaser`: one or two sentences, also the text of the link preview.
      It has at most 110 characters in each language. A longer one pushes the title up over the picture on phones.
    - `date`: the day the post went online. If the post does not name it, take the planned day.
-     Without a planned day take the day of the finished slide file, even if the caption is younger.
+     Without a planned day take the day of the finished slide file, even if the caption file is newer.
    - `coverKind`: `photo` is cropped and lies behind the title. `chart` stands whole below the title.
    - Optional: `focus` (photos only, see Pictures), `credit` (see Rights), `facts`.
    - `facts`: one or two numbers from the first slide. `unit` and `note` are optional.
@@ -110,7 +111,7 @@ Decide everything else with this guide, and name it in the closing message.
 - A question to the comments stays, but the answer goes by mail:
   `<a href="mailto:info@wohnentscheid-frankfurt.de">Schreib uns</a>`, in English "Write to us".
 - A sentence with "heute" or a matter that moves on names its date: "Stand: 15. Dezember 2026".
-  Take the date from the sources. A number with a date in the past stands in the past tense.
+  Take the date from the sources. If the text names a past day or month for a number, use the past tense.
 - English: British spelling, the wording of the English slides. Without a slide follow the tone rules in
   `docs/architecture.md`, Languages. German and English say the same, paragraph by paragraph.
 - Numbers: `5,50 €`, `2,1 %`, `65.000` in German, `€5.50`, `2.1%`, `65,000` in English.
@@ -208,7 +209,7 @@ A link to a German page carries `hreflang="de"`. Its text carries `lang="de"` wh
 
 - File names: short, lower case, ASCII, hyphens. JPEG for photos, PNG for charts.
 - The cover is the photo of the first slide, without text and effects. If its original is under 1600 px on the long
-  edge, take another photo of the same subject from the post folder. The same rights must cover it.
+  edge, take another photo of the same place or project from the post folder. The same rights must cover it.
 - Size: the cover about 2400 px on the long edge, other pictures up to 1600 px. Never enlarge, no metadata.
   For a cover put 2400 for both 1600:
 
@@ -237,14 +238,15 @@ A link to a German page carries `hreflang="de"`. Its text carries `lang="de"` wh
 - Every picture by other people has a `credit`. The page prints it on or below the picture, the script in the preview.
 - Write `credit="© Name"` on a Figure, `credit: "© Name"` in a Collage or in the front matter.
 - The sources block names the licence, with links to the original and to the licence.
-  Without a licence, but with a permission, write "mit Erlaubnis", in English "with permission", and link the photographer.
+  Without a licence, but with a permission, write "mit Erlaubnis", in English "with permission".
+  Then link the photographer.
 - CC BY also asks to name changes. A crop or a tone is a change: "bearbeitet", in English "edited".
 - Data can have a licence too. Name it in the sources block, with a link. A chart from such data also gets a short
   `credit`: "Daten: Zensus 2022, dl-de/by-2-0".
 
 ## Self-check
 
-- Compare every number on both pages with the list of sources.
+- Compare every number on both pages with the list of sources and with the source itself.
 - Open every link. It must show what the text says.
 - Read German and English side by side. They say the same, nothing more and nothing less.
 - Check the list of what must not be written.
