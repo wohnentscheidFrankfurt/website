@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { z } from "astro/zod";
 import {
-  articleEntry, articlePath, articleProblems, barBoxes, cropBox, localizedArticle, longDay, longestWord,
-  missingFiles, previewProblems, related, sortArticles, titleMeasure,
+  articleEntry, articlePath, articleProblems, barBoxes, cropBox, localizedArticle, longDay,
+  missingFiles, previewProblems, related, sortArticles, titleMeasure, widestWord,
 } from "../../src/lib/blog.ts";
 
 // Stand-in for Astro's image(): any object with width and height.
@@ -149,9 +149,16 @@ test("longDay writes the day in full", () => {
   expect(longDay(new Date("2026-10-02"), "en")).toBe("2 October 2026");
 });
 
-test("longestWord counts the letters of the longest word", () => {
-  expect(longestWord("Zwischennutzung in Büroleerstand")).toBe(15);
-  expect(longestWord("Wien")).toBe(4);
+test("widestWord adds up the widths of the capitals of the widest word", () => {
+  expect(widestWord("Nacht")).toBeCloseTo(5 * 0.61);
+  // M and W are wide, I is narrow.
+  expect(widestWord("Wien")).toBeCloseTo(0.81 + 0.3 + 2 * 0.61);
+  expect(widestWord("MMMM Nacht")).toBeCloseTo(4 * 0.81);
+  // The widest word, not the one with the most letters.
+  expect(widestWord("Illinois Mammut")).toBeCloseTo(3 * 0.81 + 3 * 0.61);
+  // In capitals, "ß" becomes "SS".
+  expect(widestWord("Maß")).toBeCloseTo(0.81 + 3 * 0.61);
+  expect(widestWord("Zwischennutzung in Büroleerstand")).toBeCloseTo(0.81 + 0.3 + 0.66 + 12 * 0.61);
 });
 
 test("titleMeasure is the longer of the longest word and half the title", () => {

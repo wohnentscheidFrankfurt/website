@@ -3,11 +3,13 @@
 import { test, expect } from "@playwright/test";
 import sharp from "sharp";
 import { ARTICLES, ARTICLE_PAGES } from "./articles.mjs";
+import { titleMeasure, widestWord } from "../src/lib/blog.ts";
 
 const DESKTOP = "desktop-chrome";
-// The longest title of the first articles, and its measure (titleMeasure in src/lib/blog.ts).
+// The longest title of the first articles.
 const LONG_TITLE = "Zwischennutzung in Büroleerstand";
-const LONG_MEASURE = 16;
+// Single words with many wide letters. In capitals, "ß" becomes "SS".
+const WIDE_WORDS = ["Mammutmaßnahmen", "Wohnraummangel", "Wohnungsbau"];
 const PHOTO_PAGES = ARTICLE_PAGES.filter((a) => a.coverKind === "photo");
 const CHART_PAGES = ARTICLE_PAGES.filter((a) => a.coverKind === "chart");
 
@@ -35,11 +37,12 @@ function creditsIn(source) {
   return read;
 }
 
-const setTitle = (page, title, measure) =>
+const setTitle = (page, title) =>
   page.locator("h1").evaluate((el, t) => {
     el.textContent = t.title;
     el.style.setProperty("--measure", t.measure);
-  }, { title, measure });
+    el.style.setProperty("--widest", t.widest);
+  }, { title, measure: titleMeasure(title), widest: widestWord(title) });
 
 // White text on the brightest pictures there are: every picture in `root` turns white. Each text keeps 4.5:1.
 async function expectContrastOnWhite(page, root, texts) {
@@ -167,8 +170,8 @@ for (const { path } of PHOTO_PAGES) {
       test.skip(info.project.name !== DESKTOP, "sets its own sizes");
       if (fonts === "fallback fonts") await page.route("**/*.woff2", (route) => route.abort());
       await page.goto(path);
-      await setTitle(page, LONG_TITLE, LONG_MEASURE);
-      for (const width of [320, 568, 1120, 1920, 2560]) {
+      for (const title of [LONG_TITLE, ...WIDE_WORDS]) for (const width of [320, 390, 568, 1120, 1920, 2560]) {
+        await setTitle(page, title);
         await page.setViewportSize({ width, height: 900 });
         await page.evaluate(() => document.fonts.ready);
         const m = await page.evaluate(() => {
@@ -180,17 +183,19 @@ for (const { path } of PHOTO_PAGES) {
           const head = document.querySelector("[data-head]").getBoundingClientRect();
           const style = getComputedStyle(h1);
           return {
-            left: Math.min(...lines.map((r) => r.left)), right: Math.max(...lines.map((r) => r.right)), count: lines.length,
+            left: Math.min(...lines.map((r) => r.left)), count: lines.length,
+            over: Math.max(...lines.map((r) => r.right)) - h1.getBoundingClientRect().right,
             top: h1.getBoundingClientRect().top - head.top, bottom: head.bottom - h1.getBoundingClientRect().bottom,
             hyphens: style.hyphens, wrap: style.overflowWrap, scroll: document.documentElement.scrollWidth,
           };
         });
-        expect(m.left, `${width}`).toBeGreaterThanOrEqual(0);
-        expect(m.right, `${width}`).toBeLessThanOrEqual(width - 16 + 1);
-        expect(m.count, `${width}`).toBeLessThanOrEqual(2);
-        expect(m.top, `${width}`).toBeGreaterThanOrEqual(0);
-        expect(m.bottom, `${width}`).toBeGreaterThanOrEqual(0);
-        expect(m.scroll, `${width}`).toBeLessThanOrEqual(width);
+        const where = `${title}, ${width} px`;
+        expect(m.left, where).toBeGreaterThanOrEqual(0);
+        expect(m.over, where).toBeLessThanOrEqual(0.5);
+        expect(m.count, where).toBeLessThanOrEqual(2);
+        expect(m.top, where).toBeGreaterThanOrEqual(0);
+        expect(m.bottom, where).toBeGreaterThanOrEqual(0);
+        expect(m.scroll, where).toBeLessThanOrEqual(width);
         expect([m.hyphens, m.wrap]).toEqual(["manual", "normal"]);
       }
     });
@@ -226,7 +231,7 @@ for (const { path } of PHOTO_PAGES) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       for (const title of [null, LONG_TITLE]) {
-        if (title) await setTitle(page, title, LONG_MEASURE);
+        if (title) await setTitle(page, title);
         await expectContrastOnWhite(page, "[data-head]", "h1, [data-fact] > *, [data-credit]");
       }
     });
@@ -296,9 +301,9 @@ const setLeadKind = (page, kind) => page.locator('[data-card="lead"]').evaluate(
 
 const setLeadTitle = (page, title) =>
   page.locator('[data-card="lead"] h2').evaluate((el, t) => {
-    el.textContent = t;
-    el.style.setProperty("--longest", Math.max(...t.split(" ").map((word) => word.length)));
-  }, title);
+    el.textContent = t.title;
+    el.style.setProperty("--widest", t.widest);
+  }, { title, widest: widestWord(title) });
 
 // Removes cards from the end, or repeats the last tile, until `count` cards are left.
 const setCount = (page, count) =>
@@ -306,6 +311,21 @@ const setCount = (page, count) =>
     while (grid.children.length > n) grid.lastElementChild.remove();
     while (grid.children.length < n) grid.append(grid.lastElementChild.cloneNode(true));
   }, count);
+
+// With sizes, naturalWidth is the width the browser was told. It matches the width the picture is drawn with in its frame.
+// A cropped photo is drawn wider than the frame. The strip of a credit makes a chart smaller, so it does not count.
+async function expectFittingPicture(img) {
+  await img.scrollIntoViewIfNeeded();
+  await img.evaluate((el) => el.decode());
+  const { told, drawn } = await img.evaluate((el) => {
+    const frame = el.closest("a > *");
+    const widths = [frame.clientWidth, frame.clientHeight * (el.naturalWidth / el.naturalHeight)];
+    const photo = getComputedStyle(el).objectFit === "cover";
+    return { told: el.naturalWidth, drawn: photo ? Math.max(...widths) : Math.min(...widths) };
+  });
+  expect(told / drawn).toBeGreaterThan(0.85);
+  expect(told / drawn).toBeLessThan(1.15);
+}
 
 // How many cards stand on each line. From 640 px three tiles, from 900 px two rows. The last line fills up too.
 function linesOf(count, width) {
@@ -383,7 +403,7 @@ for (const { path, lang } of OVERVIEWS) {
     });
   }
 
-  test(`${path}: the lead is 25:12, on phones 2:3, and grows with its text`, async ({ page }, info) => {
+  test(`${path}: the lead is 25:12, 4:5 below 640 px, 2:3 below 480 px, and grows with its text`, async ({ page }, info) => {
     test.skip(info.project.name !== DESKTOP, "sets its own sizes");
     await page.goto(path);
     await setLeadKind(page, "photo");
@@ -395,7 +415,7 @@ for (const { path, lang } of OVERVIEWS) {
     const teaser = page.locator(`${PHOTO_LEAD} p`);
     await setLeadTitle(page, "Wien");
     await teaser.evaluate((el) => { el.textContent = "Was Wien baut, bleibt."; });
-    for (const [width, ratio] of [[320, 2 / 3], [639, 2 / 3], [640, 25 / 12], [1400, 25 / 12]]) {
+    for (const [width, ratio] of [[320, 2 / 3], [479, 2 / 3], [480, 4 / 5], [639, 4 / 5], [640, 25 / 12], [1400, 25 / 12]]) {
       await page.setViewportSize({ width, height: 900 });
       const m = await sizes();
       expect(m.width / m.height, `${width}`).toBeCloseTo(ratio, 2);
@@ -419,19 +439,19 @@ for (const { path, lang } of OVERVIEWS) {
   test(`${path}: the browser gets pictures in the size it draws`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator("[data-card] img")).toHaveCount(list.length);
-    for (const img of await page.locator("[data-card] img").all()) {
-      await img.scrollIntoViewIfNeeded();
-      await img.evaluate((el) => el.decode());
-      // With sizes, naturalWidth is the width the browser was told. A cropped photo is drawn wider than its box.
-      const { told, drawn } = await img.evaluate((el) => {
-        const ratio = el.naturalWidth / el.naturalHeight;
-        const widths = [el.clientWidth, el.clientHeight * ratio];
-        const photo = getComputedStyle(el).objectFit === "cover";
-        return { told: el.naturalWidth, drawn: photo ? Math.max(...widths) : Math.min(...widths) };
-      });
-      expect(told / drawn).toBeGreaterThan(0.85);
-      // The strip of a credit makes a chart a little smaller.
-      expect(told / drawn).toBeLessThan(1.3);
+    for (const credit of [null, "Daten: Statistisches Bundesamt, Mikrozensus 2022, dl-de/by-2-0, eigene Berechnung"]) {
+      if (credit) await page.locator("[data-card] [data-credit]").evaluateAll((els, t) => els.forEach((el) => { el.textContent = t; }), credit);
+      for (const img of await page.locator("[data-card] img").all()) await expectFittingPicture(img);
+    }
+  });
+
+  test(`${path}: the photo of the lead fits every width`, async ({ page }, info) => {
+    test.skip(info.project.name !== DESKTOP, "sets its own sizes");
+    test.skip(list[0].coverKind !== "photo", "the newest article has a chart");
+    for (const width of [320, 479, 480, 639, 640, 1400]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      await expectFittingPicture(page.locator(`${PHOTO_LEAD} img`));
     }
   });
 
@@ -534,10 +554,10 @@ for (const { path, lang } of OVERVIEWS) {
       test.skip(info.project.name !== DESKTOP, "sets its own sizes");
       if (fonts === "fallback fonts") await page.route("**/*.woff2", (route) => route.abort());
       await page.goto(path);
-      for (const kind of ["photo", "chart"]) {
+      for (const kind of ["photo", "chart"]) for (const title of [LONG_TITLE, ...WIDE_WORDS]) {
         await setLeadKind(page, kind);
-        await setLeadTitle(page, LONG_TITLE);
-        await page.locator("[data-card]:not([data-card=lead]) h2").evaluateAll((els, t) => els.forEach((el) => { el.textContent = t; }), LONG_TITLE);
+        await setLeadTitle(page, title);
+        await page.locator("[data-card]:not([data-card=lead]) h2").evaluateAll((els, t) => els.forEach((el) => { el.textContent = t; }), title);
         for (const width of [320, 390, 568, 640, 900, 1400, 2560]) {
           await page.setViewportSize({ width, height: 900 });
           await page.evaluate(() => document.fonts.ready);
@@ -554,7 +574,7 @@ for (const { path, lang } of OVERVIEWS) {
             };
           }));
           for (const [i, m] of titles.entries()) {
-            const where = `${kind}, ${width} px, card ${i + 1}`;
+            const where = `${title}, ${kind}, ${width} px, card ${i + 1}`;
             expect(m.lines, where).toBeLessThanOrEqual(fonts === "web fonts" || i === 0 ? 2 : 3);
             expect(m.over, where).toBeLessThanOrEqual(0.5);
             expect(m.top, where).toBeGreaterThanOrEqual(0);

@@ -6,7 +6,7 @@
 // The cover's credit stands on the picture, or above a chart (rights condition). A chart is shown whole on light grey.
 import { Picture } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
-import { articlePath, localizedArticle, longDay, longestWord } from "../lib/blog";
+import { articlePath, localizedArticle, longDay, widestWord } from "../lib/blog";
 import type { Lang } from "../i18n/routes";
 
 interface Props {
@@ -33,12 +33,14 @@ const width = (page: string, cards: number, box: number) => {
   return `calc((${card}${beside ? " - 20px" : ""}) * ${((beside ? 11 / 24 : 1) * drawn(box)).toFixed(3)})`;
 };
 const wide = lead ? 25 / 12 : 3 / 2;
-const phone = lead && d.coverKind === "photo" ? 2 / 3 : 3 / 2;
+// A photo as the lead is taller on phones, so its title stays below a face.
+const tall = lead && d.coverKind === "photo";
 const sizes = [
   `(min-width: 1120px) ${width("1120px", columns, wide)}`,
   `(min-width: ${size === "row" ? 900 : 640}px) ${width("100vw", columns, wide)}`,
   ...(size === "row" ? [`(min-width: 640px) ${width("100vw", 1, wide)}`] : []),
-  `calc((100vw - 32px) * ${drawn(phone).toFixed(3)})`,
+  ...(tall ? [`(min-width: 480px) ${width("100vw", 1, 4 / 5)}`] : []),
+  `calc((100vw - 32px) * ${drawn(tall ? 2 / 3 : 3 / 2).toFixed(3)})`,
 ].join(", ");
 ---
 <article class:list={["card", size]} data-card={size} data-kind={d.coverKind}>
@@ -51,7 +53,7 @@ const sizes = [
       {d.credit && <span class="credit" data-credit>{d.credit}</span>}
     </span>
     <div class="text">
-      <Heading id={id} class="title" style={lead && `--longest: ${longestWord(d.title)}`}>{d.title}</Heading>
+      <Heading id={id} class="title" style={lead && `--widest: ${widestWord(d.title)}`}>{d.title}</Heading>
       {size !== "tile" && <p>{d.teaser}</p>}
       <time datetime={d.date.toISOString().slice(0, 10)}>{longDay(d.date, lang)}</time>
     </div>
@@ -106,18 +108,18 @@ const sizes = [
     .row p { font-size: 1rem; line-height: 1.45; }
   }
 
-  /* The lead. The ratio is a minimum: the card grows with its text. --longest: letters of the longest word of the
-     title. The title shrinks until that word fits the line, so it breaks only between words. */
+  /* The lead. The ratio is a minimum: the card grows with its text. --widest: width of the widest word of the title
+     in em (widestWord). The title shrinks until that word fits the line, so it breaks only between words. */
   .lead a { position: relative; display: flex; flex-direction: column; justify-content: flex-end; }
   .lead .title {
     --line: calc(min(100vw, var(--width)) - 2 * var(--gutter) - 2 * var(--side));
     --side: 20px;
-    margin: 0; font-size: min(12.5vw, 5.25rem, calc(1.7 * var(--line) / var(--longest))); line-height: 0.95;
+    margin: 0; font-size: min(12.5vw, 5.25rem, calc(var(--line) / var(--widest))); line-height: 0.95;
   }
   .lead p { max-width: 34rem; font-size: 1.125rem; line-height: 1.4; }
   @media (min-width: 640px) {
     .lead .pic { aspect-ratio: 25 / 12; }
-    .lead .title { --side: 40px; font-size: min(6.9vw, 5.25rem, calc(1.7 * var(--line) / var(--longest))); }
+    .lead .title { --side: 40px; font-size: min(6.9vw, 5.25rem, calc(var(--line) / var(--widest))); }
     .lead p { font-size: 1.25rem; }
   }
   .lead[data-kind="chart"] .text { margin-top: 20px; }
@@ -129,6 +131,9 @@ const sizes = [
   .lead[data-kind="photo"] .text {
     position: relative; padding: 112px 20px 20px; border-radius: 8px;
     background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.56) 84px, rgb(0 0 0 / 0.85));
+  }
+  @media (min-width: 480px) {
+    .lead[data-kind="photo"] a { aspect-ratio: 4 / 5; }
   }
   @media (min-width: 640px) {
     .lead[data-kind="photo"] a { aspect-ratio: 25 / 12; }

@@ -163,14 +163,24 @@ export function longDay(date: Date, lang: Lang): string {
   }).format(date);
 }
 
-/** Letters of the longest word of a title. */
-export function longestWord(title: string): number {
-  return Math.max(...title.split(/\s+/).map((w) => w.length));
+/** Width of a capital in em, rounded up: the heading font at --tight and its fallbacks. */
+function capitalWidth(letter: string): number {
+  if ("MW%".includes(letter)) return 0.81;
+  if ("GOQÖ&".includes(letter)) return 0.66;
+  if ("I.,:;!-".includes(letter)) return 0.3;
+  return 0.61;
+}
+
+/** Width in em of the widest word of a title in capitals. The text line divided by it is the largest font size that fits. */
+export function widestWord(title: string): number {
+  const widths = title.toUpperCase().split(/\s+/).map((word) => [...word].reduce((sum, c) => sum + capitalWidth(c), 0));
+  return Number(Math.max(...widths).toFixed(2));
 }
 
 /** Width of a title in characters: the longest word or half the title, whichever is larger. */
 export function titleMeasure(title: string): number {
-  return Math.max(longestWord(title), Math.ceil(title.length / 2));
+  const longest = Math.max(...title.split(/\s+/).map((w) => w.length));
+  return Math.max(longest, Math.ceil(title.length / 2));
 }
 
 /** Bars on one scale with a common zero: place and width of each bar in percent. Negative bars run left from zero. */

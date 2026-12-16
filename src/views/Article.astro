@@ -8,7 +8,7 @@ import { Picture } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import BlogCard from "../components/BlogCard.astro";
 import Figure from "../components/article/Figure.astro";
-import { localizedArticle, longDay, missingFiles, previewProblems, related, titleMeasure } from "../lib/blog";
+import { localizedArticle, longDay, missingFiles, previewProblems, related, titleMeasure, widestWord } from "../lib/blog";
 import type { Lang } from "../i18n/routes";
 import { ui } from "../i18n/ui";
 
@@ -37,7 +37,7 @@ const coverSizes = `max(100vw, ${Math.round((78 * d.cover.width) / d.cover.heigh
   preview={{ src: d.preview, alt: d.coverAlt }} bleed>
   <div class:list={["head", { "page-width": !photo }]} data-head data-cover={d.coverKind}>
     <div class="ground">
-      <h1 style={`--measure: ${titleMeasure(d.title)}`}>{d.title}</h1>
+      <h1 style={`--measure: ${titleMeasure(d.title)}; --widest: ${widestWord(d.title)}`}>{d.title}</h1>
       {d.facts && (
         <div class="facts">
           {d.facts.map(({ label, value, unit, note }) => (
@@ -90,9 +90,11 @@ const coverSizes = `max(100vw, ${Math.round((78 * d.cover.width) / d.cover.heigh
   }
 
   /* --measure: width of the title in characters (titleMeasure). So the longest word or half the title fills the line.
-     Above --width the title stops growing. It breaks only between words. */
+     --widest: width of the widest word in em (widestWord). The second limit keeps a word with many wide letters inside
+     the line. Above --width the title stops growing. It breaks only between words. */
   h1 {
-    --fit: calc(1.36 * min(100vw, var(--width)) / var(--measure));
+    --page: min(100vw, var(--width));
+    --fit: min(1.36 * var(--page) / var(--measure), (var(--page) - 2 * var(--gutter)) / var(--widest));
     margin: 0 0 0 -0.03em; font-weight: 900; font-size: min(19rem, var(--fit)); line-height: 0.95;
   }
   [data-cover="chart"] h1 { margin: 32px 0 24px; font-weight: 800; font-size: min(6rem, var(--fit)); }
