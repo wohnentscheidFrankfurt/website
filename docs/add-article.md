@@ -20,6 +20,8 @@ The article `wien` is the model. Keep its files open next to this guide.
 Look at every slide in both languages. The slides come first, then the caption.
 The list of sources decides about numbers and about what must not be written.
 If alt texts are missing, write them. The alt text of a chart names its numbers.
+If a chart of our map has no list of sources, take source, date and rules from the info text of that chart in the map.
+Find and name a source for every other claim.
 
 Ask only in two cases: the rights of a picture are unclear, or two sources contradict each other.
 Decide everything else with this guide, and name it in the closing message.
@@ -67,6 +69,8 @@ Decide everything else with this guide, and name it in the closing message.
    - Optional: `focus` (photos only, see Pictures), `credit` (see Rights), `facts`.
    - `facts`: one or two numbers from the first slide. `unit` and `note` are optional.
    - `recap: true`: optional, for a short look back at an event. Only then the sources block may be missing.
+     Link to the gallery of the event instead of showing it again: `/veranstaltungen/#<event id>`,
+     in English `/en/events/#<event id>`. The cover may be a photo from `src/assets/events/`. Do not copy it.
    - `en`: `title`, `teaser` and `coverAlt` are required. `en.facts` has as many entries as `facts`.
      Optional: `en.cover` for a cover with text in it, `en.credit` when the credit has German words, `en.preview`.
 4. Write `de.astro` and `en.astro` (see Text and Blocks).
@@ -121,7 +125,7 @@ import hof from "../../assets/blog/wien/metzleinstaler-hof.jpg";
 <p class="call">Und Frankfurt?</p>
 ```
 
-`call` is one short question at the end, in very large type.
+`call` is one short question or call at the end, in very large type.
 
 **Figure**: one picture, always whole. Optional: `caption`, `credit`, `narrow` (as wide as the text).
 
@@ -191,7 +195,8 @@ A link to a German page carries `hreflang="de"`. Its text carries `lang="de"` wh
   node -e 'require("sharp")(process.argv[1]).autoOrient().resize(1600,1600,{fit:"inside",withoutEnlargement:true}).toFile(process.argv[2]).then(console.log)' "<original>" src/assets/blog/<id>/<name>.jpg
   ```
 
-- Charts: cut the chart out of the biggest slide file. Leave out slide title, arrow, logo and page number.
+- Charts: cut the chart out of the biggest slide file. If there is only a JPG of 1080 px, export the slide again
+  at double size, and compare it with the JPG. Leave out slide title, arrow, logo and page number.
   Each language gets its own crop: `<name>.png` and `<name>-en.png`. Measure the box in pixels first:
 
   ```bash
