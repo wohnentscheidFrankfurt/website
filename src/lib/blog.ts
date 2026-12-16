@@ -163,23 +163,26 @@ export function longDay(date: Date, lang: Lang): string {
   }).format(date);
 }
 
+/** The parts of a title that stay on one line. A no-break space is no place to break. */
+const unbroken = (title: string): string[] => title.split(/[^\S\u00a0\u202f]+/);
+
 /** Width of a capital in em, rounded up: the heading font at --tight and its fallbacks. */
 function capitalWidth(letter: string): number {
   if ("MW%".includes(letter)) return 0.81;
   if ("GOQÖ&".includes(letter)) return 0.66;
-  if ("I.,:;!-".includes(letter)) return 0.3;
+  if ("I.,:;!-\u00a0\u202f".includes(letter)) return 0.3;
   return 0.61;
 }
 
 /** Width in em of the widest word of a title in capitals. The text line divided by it is the largest font size that fits. */
 export function widestWord(title: string): number {
-  const widths = title.toUpperCase().split(/\s+/).map((word) => [...word].reduce((sum, c) => sum + capitalWidth(c), 0));
+  const widths = unbroken(title.toUpperCase()).map((word) => [...word].reduce((sum, c) => sum + capitalWidth(c), 0));
   return Number(Math.max(...widths).toFixed(2));
 }
 
 /** Width of a title in characters: the longest word or half the title, whichever is larger. */
 export function titleMeasure(title: string): number {
-  const longest = Math.max(...title.split(/\s+/).map((w) => w.length));
+  const longest = Math.max(...unbroken(title).map((w) => w.length));
   return Math.max(longest, Math.ceil(title.length / 2));
 }
 

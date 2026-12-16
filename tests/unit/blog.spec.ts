@@ -161,6 +161,11 @@ test("widestWord adds up the widths of the capitals of the widest word", () => {
   expect(widestWord("Zwischennutzung in Büroleerstand")).toBeCloseTo(0.81 + 0.3 + 0.66 + 12 * 0.61);
 });
 
+test("a no-break space in a title is no place to break", () => {
+  expect(widestWord("8.700\u00a0Wohnungen")).toBeCloseTo(4 * 0.61 + 0.3 + 0.3 + 0.81 + 2 * 0.66 + 6 * 0.61);
+  expect(titleMeasure("Rund 8.700\u00a0Wohnungen leer")).toBe(15);
+});
+
 test("titleMeasure is the longer of the longest word and half the title", () => {
   expect(titleMeasure("Wien")).toBe(4);
   expect(titleMeasure("Zwischennutzung in Büroleerstand")).toBe(16);

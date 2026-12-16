@@ -10,6 +10,10 @@ const DESKTOP = "desktop-chrome";
 const LONG_TITLE = "Zwischennutzung in Büroleerstand";
 // Single words with many wide letters. In capitals, "ß" becomes "SS".
 const WIDE_WORDS = ["Mammutmaßnahmen", "Wohnraummangel", "Wohnungsbau"];
+// A no-break space is no place to break: number and word stay on one line.
+const UNBROKEN = "8.700\u00a0Wohnungen";
+// Longer than a line on a phone.
+const LONG_WORDS = ["Wohnungsgenossenschaften", "Zweckentfremdungsverbot"];
 const PHOTO_PAGES = ARTICLE_PAGES.filter((a) => a.coverKind === "photo");
 const CHART_PAGES = ARTICLE_PAGES.filter((a) => a.coverKind === "chart");
 
@@ -170,7 +174,7 @@ for (const { path } of PHOTO_PAGES) {
       test.skip(info.project.name !== DESKTOP, "sets its own sizes");
       if (fonts === "fallback fonts") await page.route("**/*.woff2", (route) => route.abort());
       await page.goto(path);
-      for (const title of [LONG_TITLE, ...WIDE_WORDS]) for (const width of [320, 390, 568, 1120, 1920, 2560]) {
+      for (const title of [LONG_TITLE, ...WIDE_WORDS, UNBROKEN]) for (const width of [320, 390, 568, 1120, 1920, 2560]) {
         await setTitle(page, title);
         await page.setViewportSize({ width, height: 900 });
         await page.evaluate(() => document.fonts.ready);
@@ -259,6 +263,38 @@ for (const { path } of CHART_PAGES) {
     expect(m.right).toBeLessThanOrEqual(page.viewportSize().width);
     expect(m.top).toBeGreaterThanOrEqual(m.title);
     for (const ground of m.grounds) expect(["rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"]).toContain(ground);
+  });
+}
+
+// Headings, punch lines and the closing question in large type. The browser sets the words, so the text of an article
+// does not matter.
+for (const { path, lang } of ARTICLE_PAGES.slice(0, 2)) {
+  test(`${path}: long words in large type fit the column`, async ({ page }, info) => {
+    test.skip(info.project.name !== DESKTOP, "sets its own sizes");
+    await page.goto(path);
+    for (const width of [320, 390, 1400]) for (const word of ["Erfahrungen", ...LONG_WORDS]) {
+      await page.setViewportSize({ width, height: 900 });
+      const blocks = await page.evaluate(async (word) => {
+        const text = document.querySelector("[data-text]");
+        text.innerHTML = `<h2>${word}</h2><p class="punch">${word}</p><p class="call">${word}</p>`;
+        await document.fonts.ready;
+        return [...text.children].map((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const boxes = [...range.getClientRects()];
+          const lines = new Set(boxes.map((r) => Math.round(r.top))).size;
+          return { over: Math.max(...boxes.map((r) => r.right)) - el.getBoundingClientRect().right, lines, boxes: boxes.length };
+        });
+      }, word);
+      for (const [i, m] of blocks.entries()) {
+        const where = `${["h2", "punch", "call"][i]}, ${word}, ${width} px`;
+        expect(m.over, where).toBeLessThanOrEqual(0.5);
+        if (word === "Erfahrungen") expect(m.lines, where).toBe(1);
+        // Chrome draws a hyphen as a box of its own. Its test profile has only the German word list.
+        else if (lang === "de") expect(m.boxes, where).toBe(2 * m.lines - 1);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${word}, ${width} px`).toBeLessThanOrEqual(width);
+    }
   });
 }
 
@@ -554,7 +590,7 @@ for (const { path, lang } of OVERVIEWS) {
       test.skip(info.project.name !== DESKTOP, "sets its own sizes");
       if (fonts === "fallback fonts") await page.route("**/*.woff2", (route) => route.abort());
       await page.goto(path);
-      for (const kind of ["photo", "chart"]) for (const title of [LONG_TITLE, ...WIDE_WORDS]) {
+      for (const kind of ["photo", "chart"]) for (const title of [LONG_TITLE, ...WIDE_WORDS, UNBROKEN]) {
         await setLeadKind(page, kind);
         await setLeadTitle(page, title);
         await page.locator("[data-card]:not([data-card=lead]) h2").evaluateAll((els, t) => els.forEach((el) => { el.textContent = t; }), title);
@@ -562,14 +598,14 @@ for (const { path, lang } of OVERVIEWS) {
           await page.setViewportSize({ width, height: 900 });
           await page.evaluate(() => document.fonts.ready);
           const titles = await page.locator("[data-card] h2").evaluateAll((els) => els.map((el) => {
-            // One rect per line. A word broken inside would add a line.
+            // One rect per line, and one per hyphen. A word broken inside would add a line.
             const range = document.createRange();
             range.selectNodeContents(el);
             const lines = [...range.getClientRects()];
             const box = el.getBoundingClientRect();
             const card = el.closest("[data-card]").getBoundingClientRect();
             return {
-              lines: lines.length, over: Math.max(...lines.map((r) => r.right)) - box.right,
+              lines: new Set(lines.map((r) => Math.round(r.top))).size, over: Math.max(...lines.map((r) => r.right)) - box.right,
               top: box.top - card.top, bottom: card.bottom - box.bottom, hyphens: getComputedStyle(el).hyphens,
             };
           }));
@@ -579,13 +615,40 @@ for (const { path, lang } of OVERVIEWS) {
             expect(m.over, where).toBeLessThanOrEqual(0.5);
             expect(m.top, where).toBeGreaterThanOrEqual(0);
             expect(m.bottom, where).toBeGreaterThanOrEqual(0);
-            expect(m.hyphens).toBe("manual");
+            // The lead breaks only between words. Long words in rows and tiles break with a hyphen.
+            expect(m.hyphens, where).toBe(i === 0 ? "manual" : "auto");
           }
           expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}`).toBeLessThanOrEqual(width);
         }
       }
     });
   }
+
+  test(`${path}: a long word in a row or a tile breaks with a hyphen`, async ({ page }, info) => {
+    test.skip(info.project.name !== DESKTOP || lang !== "de", "the Chrome of the tests has only the German word list");
+    await page.goto(path);
+    const titles = page.locator("[data-card]:not([data-card=lead]) h2");
+    let broken = 0;
+    for (const word of LONG_WORDS) for (const width of [320, 640, 900, 1400]) {
+      await page.setViewportSize({ width, height: 900 });
+      const cards = await titles.evaluateAll(async (els, word) => {
+        for (const el of els) el.textContent = word;
+        await document.fonts.ready;
+        return els.map((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const boxes = [...range.getClientRects()];
+          return { lines: new Set(boxes.map((r) => Math.round(r.top))).size, boxes: boxes.length };
+        });
+      }, word);
+      for (const { lines, boxes } of cards) {
+        // Chrome draws a hyphen as a box of its own.
+        expect(boxes, `${word}, ${width} px`).toBe(2 * lines - 1);
+        if (lines > 1) broken += 1;
+      }
+    }
+    expect(broken).toBeGreaterThan(0);
+  });
 
   // Review focus: white text on the brightest picture there is.
   for (const width of [1400, 640, 320]) {

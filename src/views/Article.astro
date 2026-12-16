@@ -113,7 +113,7 @@ const coverSizes = `max(100vw, ${Math.round((78 * d.cover.width) / d.cover.heigh
   .credit { margin: 14px 0 0; font-size: 0.75rem; line-height: 1.4; }
 
   /* The text: one narrow column. Blocks with data-wide use the whole page. */
-  .text { padding-top: 28px; }
+  .text { padding-top: 28px; overflow-wrap: break-word; }
   .text time { display: block; font-size: 0.9375rem; line-height: 1.4; }
   .text > :global(*) { max-width: 42rem; margin: 0; }
   .text > :global([data-wide]) { max-width: var(--figure, none); }
@@ -129,14 +129,20 @@ const coverSizes = `max(100vw, ${Math.round((78 * d.cover.width) / d.cover.heigh
   .text > :global(* + .call), .text > :global(* + [data-sources]) { margin-top: 56px; }
   .text > :global(.call + *) { margin-top: 8px; }
 
-  .text > :global(h2) { font-size: clamp(2rem, 6vw, 3rem); line-height: 1; overflow-wrap: break-word; }
+  /* Large type: a word too long for the line breaks with a hyphen. Short words stay whole.
+     A punch line has smaller type, so only phones need it. */
+  .text > :global(:is(h2, .punch, .call)) { hyphens: auto; hyphenate-limit-chars: 12 4 4; }
+  @media (min-width: 640px) {
+    .text > :global(.punch) { hyphens: manual; }
+  }
+  .text > :global(h2) { font-size: clamp(2rem, 6vw, 3rem); line-height: 1; }
   .text > :global(.lede) { font-size: clamp(1.375rem, 3vw, 1.625rem); line-height: 1.4; }
   .text > :global(.punch) {
     font-family: var(--slab); font-stretch: var(--wide); font-weight: 700; font-size: clamp(1.5rem, 3.6vw, 1.875rem);
-    line-height: 1.15; overflow-wrap: break-word;
+    line-height: 1.15;
   }
   .text > :global(.call) {
-    font-family: var(--slab); font-stretch: var(--tight); font-weight: 800; font-size: clamp(3.25rem, 13vw, 6rem);
+    font-family: var(--slab); font-stretch: var(--tight); font-weight: 800; font-size: min(13vw, 6rem);
     line-height: 0.95; text-transform: uppercase;
   }
   /* :where keeps this weaker than the styles of a block with its own list. */
