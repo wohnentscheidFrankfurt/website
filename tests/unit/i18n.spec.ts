@@ -5,6 +5,7 @@ import { ui, ANCHORS } from "../../src/i18n/ui.ts";
 const PAIRS = [
   ["/", "/en/"],
   ["/veranstaltungen/", "/en/events/"],
+  ["/blog/", "/en/blog/"],
   ["/impressum/", "/en/imprint/"],
   ["/datenschutz/", "/en/privacy/"],
   ["/danke/", "/en/thanks/"],
@@ -26,6 +27,14 @@ test("counterpart accepts a missing trailing slash", () => {
 
 test("counterpart throws for an unknown path", () => {
   expect(() => counterpart("/nope/")).toThrow(/No counterpart for \/nope\//);
+});
+
+test("counterpart maps an article page with exactly one segment", () => {
+  expect(counterpart("/blog/wien/")).toBe("/en/blog/wien/");
+  expect(counterpart("/en/blog/wien/")).toBe("/blog/wien/");
+  expect(counterpart("/blog/wien")).toBe("/en/blog/wien/");
+  expect(() => counterpart("/blog/a/b/")).toThrow(/No counterpart/);
+  expect(() => counterpart("/en/blog/a/b/")).toThrow(/No counterpart/);
 });
 
 test("langOf tells English paths from German ones", () => {

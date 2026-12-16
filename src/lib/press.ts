@@ -2,6 +2,7 @@
 // No Astro runtime imports, so unit tests can load it.
 import { z } from "astro/zod";
 import type { Lang } from "../i18n/routes";
+import { longDay } from "./blog";
 import { ui } from "../i18n/ui";
 
 export const PRESS_KINDS = ["article", "interview", "background", "podcast", "radio", "tv"] as const;
@@ -43,9 +44,7 @@ export function sortPress<T extends { id: string; date: Date }>(entries: T[], or
  *  and "ab" never ends a line. */
 export function dateLine(e: { date: Date; kind: PressKind; paywall?: string; from?: string }, lang: Lang): string {
   const t = ui[lang].press;
-  const day = new Intl.DateTimeFormat(lang === "de" ? "de-DE" : "en-GB", {
-    day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin",
-  }).format(e.date);
+  const day = longDay(e.date, lang);
   const kind = e.from ? `${t.kinds[e.kind]}, ${t.from}\u00a0${e.from}` : t.kinds[e.kind];
   return [day, kind, e.paywall].filter(Boolean).join(" ·\u00a0");
 }

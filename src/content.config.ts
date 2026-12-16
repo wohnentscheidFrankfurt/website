@@ -2,6 +2,7 @@ import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { englishProblems } from "./lib/event-english.ts";
+import { articleEntry } from "./lib/blog.ts";
 import { pressEntry } from "./lib/press.ts";
 
 const events = defineCollection({
@@ -52,4 +53,10 @@ const press = defineCollection({
   schema: pressEntry,
 });
 
-export const collections = { events, press };
+// Blog articles: front matter only. The texts are src/articles/<id>/de.astro and en.astro.
+const blog = defineCollection({
+  loader: glob({ pattern: "*.md", base: "src/content/blog" }),
+  schema: ({ image }) => articleEntry(image),
+});
+
+export const collections = { events, press, blog };
