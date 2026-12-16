@@ -1,0 +1,226 @@
+# Add a blog article
+
+This makes an article from a finished Instagram post. `<id>` is the short name of the article.
+You only add files. No code and no test changes:
+
+```
+src/content/blog/<id>.md              title, teaser, date, cover
+src/articles/<id>/de.astro, en.astro  the texts
+src/assets/blog/<id>/                 the pictures
+```
+
+The article `wien` is the model. Keep its files open next to this guide.
+
+## What the post supplies
+
+- The slides in German and English, the caption, the alt texts.
+- The list of sources: each number with its source and link. It also says what must not be written.
+- The pictures with their rights, the charts as big files, the day the post goes online.
+
+Look at every slide in both languages. The slides come first, then the caption.
+The list of sources decides about numbers and about what must not be written.
+If alt texts are missing, write them. The alt text of a chart names its numbers.
+
+Ask only in two cases: the rights of a picture are unclear, or two sources contradict each other.
+Decide everything else with this guide, and name it in the closing message.
+
+## Steps
+
+1. Choose the `<id>`: German, short, lower case, ASCII, hyphens (`wem-gehoert-frankfurt`).
+   It becomes the address in both languages: `/blog/<id>/` and `/en/blog/<id>/`.
+2. Put the pictures in `src/assets/blog/<id>/` (see Pictures).
+3. Write `src/content/blog/<id>.md`. It holds only these fields, no text below:
+
+   ```yaml
+   ---
+   title: "Wien"
+   teaser: "Vor 100 Jahren fing Wien von Unten an. Was Wien baut, bleibt."
+   date: "2026-12-14"
+   cover: ../../assets/blog/wien/karl-marx-hof.jpg
+   coverAlt: "Der Karl-Marx-Hof in Wien, rot getönt: ein langer Gemeindebau mit Türmen und einem Torbogen."
+   coverKind: photo
+   focus: "50% 45%"
+   credit: "Foto: planola, Wikimedia Commons, CC BY 3.0, bearbeitet"
+   preview: ../../assets/blog/wien/preview.jpg
+   facts:
+     - label: "Gemeindebau"
+       value: "5,50 €"
+       unit: "je m²"
+       note: "Viele bleiben ein Leben lang."
+   en:
+     title: "Vienna"
+     teaser: "100 years ago, Vienna started from the bottom up. What Vienna builds stays."
+     coverAlt: "The Karl-Marx-Hof in Vienna, toned red: a long council block with towers and an arch."
+     credit: "Photo: planola, Wikimedia Commons, CC BY 3.0, edited"
+     preview: ../../assets/blog/wien/preview-en.jpg
+     facts:
+       - label: "Council housing"
+         value: "€5.50"
+         unit: "per m²"
+         note: "Many stay for life."
+   ---
+   ```
+
+   - `title`: as short as on the first slide. `teaser`: one or two sentences, also the text of the link preview.
+   - `date`: the day the post went online. If the post does not name it, take the planned day.
+   - `coverKind`: `photo` is cropped and lies behind the title. `chart` stands whole below the title.
+   - Optional: `focus` (photos only, see Pictures), `credit` (see Rights), `facts`.
+   - `facts`: one or two numbers from the first slide. `unit` and `note` are optional.
+   - `recap: true`: optional, for a short look back at an event. Only then the sources block may be missing.
+   - `en`: `title`, `teaser` and `coverAlt` are required. `en.facts` has as many entries as `facts`.
+     Optional: `en.cover` for a cover with text in it, `en.credit` when the credit has German words, `en.preview`.
+4. Write `de.astro` and `en.astro` (see Text and Blocks).
+5. Run `npm run article:preview -- <id>`. It writes `preview.jpg`, the picture that apps show for a shared link.
+   With an `en.cover`, or an `en.credit` that differs, it also writes `preview-en.jpg`.
+   It prints the `preview` lines that the front matter still lacks. Add them.
+   Run it again after each change of `cover`, `focus` or `credit`.
+6. Run `npm run build && npm test`. The build stops when a file or a field is missing, and names it.
+   For a first run on a machine see Commands in `README.md`.
+7. Do the self-check below. Then commit on a branch.
+8. Send the closing message. Push and deploy only after the go.
+
+## Text
+
+- No new claims and no new numbers. Short sentences, one statement per sentence.
+- Keep words that limit a claim: "in der Regel", "vor allem", "viele", "rund".
+- Headings come from the slide titles. Say a thing once, even when slide and caption both say it.
+- Leave out what only works on Instagram: hashtags, "Link in Bio", "Slide 3", "Kommentare". A test looks for such words.
+- A question to the comments stays, but the answer goes by mail:
+  `<a href="mailto:info@wohnentscheid-frankfurt.de">Schreib uns</a>`, in English "Write to us".
+- A sentence with "heute" or a matter that moves on names its date: "Stand: 15. Dezember 2026".
+  Take the date from the sources.
+- English: British spelling, the wording of the English slides. Without a slide follow the tone rules in
+  `docs/architecture.md`, Languages. German and English say the same, paragraph by paragraph.
+- Numbers: `5,50 €`, `2,1 %`, `65.000` in German, `€5.50`, `2.1%`, `65,000` in English.
+- A no-break space stands between number and unit. In plain HTML write `&nbsp;`.
+  In the strings of a block and in the front matter write ` `: `&nbsp;` would show as text there.
+  On a block that means `caption={"2,1 %"}`, with braces.
+- German names and titles in English text carry `lang="de"`: `<span lang="de">Römerberg</span>`.
+- Internal notes never enter the repo, not even as a comment: drafts, decisions, names of team members, file paths.
+
+## Blocks
+
+A text file imports its blocks and pictures at the top, between two `---` lines. Below stand plain `<p>`, `<h2>` and
+`<ul>`, and the blocks. Add no styles and no wrappers: the page sets all spacing. The title comes from the front matter.
+Import only pictures you show. Otherwise their originals go online, and a test fails.
+
+```astro
+---
+import Figure from "../../components/article/Figure.astro";
+import Sources from "../../components/article/Sources.astro";
+import hof from "../../assets/blog/wien/metzleinstaler-hof.jpg";
+---
+<p class="lede">The first paragraph, in larger type.</p>
+<h2>A slide title</h2>
+<p>Text.</p>
+<p class="punch">A sentence to remember.</p>
+<p class="call">Und Frankfurt?</p>
+```
+
+`call` is one short question at the end, in very large type.
+
+**Figure**: one picture, always whole. Optional: `caption`, `credit`, `narrow` (as wide as the text).
+
+```astro
+<Figure src={hof} alt="Ein großer Eckbau mit vielen Fenstern." caption="Metzleinstaler Hof, um 1925."
+  credit="Foto: Carl Zapletal, Sammlung Wien Museum, CC0" />
+```
+
+**Collage**: exactly three photos as prints. The second one lies in front.
+
+```astro
+<Collage pictures={[
+  { src: reumannhof, alt: "…", caption: "Reumannhof, um 1930", credit: "Foto: …" },
+  { src: siedlerinnen, alt: "…", caption: "…", credit: "Foto: …" },
+  { src: heubergsiedlung, alt: "…", caption: "…", credit: "Foto: …" },
+]} />
+```
+
+**Years**: a timeline. The year starts the sentence.
+
+```astro
+<Years items={[{ year: "Seit 1984", text: "kauft die Stadt Boden auf Vorrat." }]} />
+```
+
+**Bars**: a bar chart with one scale. `value` sets the length, `text` is the number people read.
+Negative bars run left. `note` is optional small print. Colours: `#d40000` for the main bar, `#b9b5ae` for the others.
+
+```astro
+<Bars title="Wohnbauförderung der Stadt Wien, 2025" note="Optional." bars={[
+  { label: "für Bau und Sanierung", value: 492, text: "492 Mio. €", color: "#d40000" },
+  { label: "für Wohnbeihilfe", value: 72, text: "72 Mio. €", color: "#b9b5ae" },
+]} />
+```
+
+With `part: { value: 620, text: "~62 %" }` a bar becomes a frame, and only the part is filled: the rent as a part
+of the wage. `part.value` has the unit of `value`. The text in it is white, so take a dark colour.
+
+**Sources**: the last block. First a list, each entry with claim, source and link. Then the picture credits.
+
+```astro
+<Sources lang="de">
+  <ul>
+    <li>Boden auf Vorrat seit 1984: <a href="https://www.wohnfonds.wien.at/3237">wohnfonds_wien</a></li>
+  </ul>
+  <p>Titelbild: …</p>
+</Sources>
+```
+
+In English it is `lang="en"`, and `<p>The sources are in German.</p>` comes first if that is so.
+A link to a German page carries `hreflang="de"`. Its text carries `lang="de"` when it is a German title or name.
+
+## Pictures
+
+- File names: short, lower case, ASCII, hyphens. JPEG for photos, PNG for charts.
+- Size: the cover about 2400 px on the long edge, other pictures up to 1600 px. Never enlarge, no metadata.
+  For a cover put 2400 for both 1600:
+
+  ```bash
+  node -e 'require("sharp")(process.argv[1]).autoOrient().resize(1600,1600,{fit:"inside",withoutEnlargement:true}).toFile(process.argv[2]).then(console.log)' "<original>" src/assets/blog/<id>/<name>.jpg
+  ```
+
+- Charts: cut the chart out of the biggest slide file. Leave out slide title, arrow, logo and page number.
+  Each language gets its own crop: `<name>.png` and `<name>-en.png`. Measure the box in pixels first:
+
+  ```bash
+  node -e 'require("sharp")(process.argv[1]).extract({left:120,top:480,width:1900,height:1400}).resize(1600,1600,{fit:"inside",withoutEnlargement:true}).toFile(process.argv[2]).then(console.log)' "<slide>" src/assets/blog/<id>/<name>.png
+  ```
+
+- Everything in a chart must be readable at 390 px. Numbers that fit a simple bar chart become `Bars`, not a picture.
+- A picture less than about 1100 px wide takes `narrow`.
+- `focus` is the point of the cover photo that stays in view: `"50% 30%"` is the middle, 30 % from the top.
+  Title and dark ground cover the lower part of the head. A face must stay above them.
+  Look at 1400, 768, 390 and 320 px. The preview picture uses the same `focus`.
+
+## Rights
+
+- Every picture by other people has a `credit`. The page prints it on or below the picture, the script in the preview.
+- Write it as a plain string in double quotes: `credit="© Name"` on a Figure, `credit: "© Name"` in a Collage or in
+  the front matter. The tests find it that way.
+- The sources block names the licence, with links to the original and to the licence.
+- CC BY also asks to name changes. A crop or a tone is a change: "bearbeitet", in English "edited".
+- Data can have a licence too. Name it in the sources block.
+
+## Self-check
+
+- Compare every number on both pages with the list of sources.
+- Open every link. It must show what the text says.
+- Read German and English side by side. They say the same, nothing more and nothing less.
+- Check the list of what must not be written.
+- Look at both preview pictures. The credit is readable, the subject is in view.
+- Look at both pages at 1400 and 390 px. Run `npm run preview` (http://localhost:4321) and use a browser, or take
+  screenshots. Save them outside the repo. The tall window loads all pictures:
+
+  ```bash
+  npx playwright screenshot --channel chrome --wait-for-timeout 1000 --viewport-size 390,8000 http://localhost:4321/blog/<id>/ <file>.png
+  ```
+
+  For the cover take real window sizes: `1400,900`, `768,1024`, `390,844`, `320,640`.
+
+## Closing message
+
+Name everything to confirm in one go:
+
+- the date, and where it comes from,
+- English sentences that have no model in the post,
+- what you decided or left out, and links that did not open.
