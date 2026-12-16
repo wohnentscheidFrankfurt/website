@@ -142,6 +142,30 @@
   - Nothing comes from the media's sites: no logos, favicons or players.
   - The press contact is a mail button like the active view of the map: white, black frame, black shadow down right.
     It opens a mail to info@ with subject "Presseanfrage" ("Press enquiry").
+- The blog is `/blog/` and `/en/blog/`. Every article is one front matter file, two text files and its pictures.
+  How to add one: `add-article.md`. It needs no code change.
+  - Files: `src/content/blog/<id>.md` (front matter only, no text), `src/articles/<id>/de.astro` and `en.astro`
+    (the texts), `src/assets/blog/<id>/` (pictures). The `<id>` is the address in both languages.
+  - Schema: `articleEntry` in `src/lib/blog.ts`, used by the collection `blog` in `src/content.config.ts`.
+    It requires title, teaser (at most 110 characters), date, cover with alt text, cover kind and preview picture.
+    The English texts are in an `en:` block. Optional fields: focus, credit, facts (at most two), `recap`.
+  - Cover kind `photo` is cropped to the page and stands behind the title. `chart` stands whole below the title.
+  - The text is an `.astro` file, not Markdown, because it imports its blocks and its pictures.
+    The blocks are in `src/components/article/`: `Figure`, `Collage`, `Years`, `Bars`, `Quote` and `Sources`
+    (`Caption` is the caption they share).
+    A text file holds plain `<p>`, `<h2>` and `<ul>` and these blocks. The article view sets all spacing.
+  - Order: newest first by `date`, articles of the same day by id (`sortArticles`).
+  - Overview (`src/views/Blog.astro`): the newest article is the lead, the next two are rows, the rest are tiles,
+    three to a line. The last line always fills the page.
+    Each is a card (`src/components/BlogCard.astro`): one link with cover, title and day. Lead and row show the teaser.
+  - Article page (`src/views/Article.astro`): head with the cover, title and numbers, then the day and the text,
+    then "Weiterlesen" with the three newest other articles as tiles (`related`).
+  - `recap: true` marks a short look back at an event. Only such an article may go without a sources block.
+  - The build stops with a message that names the article when one of these is wrong:
+    - a text file or the front matter file is missing (`missingFiles`),
+    - a field is missing or invalid, `en.cover` has no `en.preview`, or `en.facts` and `facts` differ in length,
+    - a preview picture is not 1200×630 (`previewProblems`),
+    - a text has no `<Sources>` block, or one without a link (`sourcesProblems`).
 - Spacing: one scale with two steps in `src/styles/global.css`. The frame sets the space, not the block.
   - `--space-l: clamp(96px, 12vw, 160px)`: the start page. Its blocks below the hero stand this far apart
     (`.stack-l`), and it ends this far before the band (`Base` prop `space="l"`). Landing pages leave much air
@@ -152,7 +176,8 @@
     bottom margin. So a new block fits without new numbers. Inside blocks, spacing is the block's own.
   - Exceptions: the top of a page (32 px from the header to the heading) and the hero, which keeps the next
     events 40 px close.
-  - `tests/spacing.spec.mjs` measures the page end on every page in `src/pages/`, in both languages.
+  - `tests/spacing.spec.mjs` measures the page end on every page, in both languages.
+    Of the articles it takes the samples (see Checks).
 - Impressum (`/impressum/`) and Datenschutz (`/datenschutz/`) are plain text pages. They share the class `.prose`
   in `src/styles/global.css`: one left-aligned column of at most 42rem.
   Their texts are legal texts. The checks pin them word for word.
@@ -170,13 +195,19 @@ German is the main language. English is a second version under `/en/`. No Astro 
 - Route table: `src/i18n/routes.ts` holds every page with its German and English path. `route(lang, key)` gives a path.
   `counterpart(path)` gives the same page in the other language and throws for an unknown path.
   So a page without a counterpart fails the build, not the reader.
-  English paths: `/en/`, `/en/events/`, `/en/press/`, `/en/imprint/`, `/en/privacy/`, `/en/thanks/`, `/en/error/`, `/en/confirm/`.
+  English paths: `/en/`, `/en/events/`, `/en/press/`, `/en/blog/`, `/en/imprint/`, `/en/privacy/`, `/en/thanks/`, `/en/error/`, `/en/confirm/`.
+- Blog: an article has the paths `/blog/<id>/` and `/en/blog/<id>/`. `counterpart` maps a path with exactly one
+  segment below the blog by pattern, so a new article needs no entry in the route table.
+  Both pages come from the same `src/content/blog/<id>.md`. English title, teaser, cover alt text and `en.facts`
+  are required. English cover, preview and credit fall back to the German ones (`localizedArticle`).
+  Every article has a text file per language. The English text follows the tone rules below.
 - Dictionary: `src/i18n/ui.ts` holds the strings of the frame and the pages in both languages. A link inside a
   sentence is split into before, link and after. Legal texts, mails and event content are not in it.
   `ui.ts` is the source of the English strings. New English text follows the tone rules below, and the user
   approves it before it goes live. A missing string is asked for, not invented.
-- Views: `src/views/` has `Home`, `Events`, `Thanks`, `Error` and `Confirm`. They take `lang`. The page files of
-  these pages only render a view. The legal pages are written out in `src/pages/` and `src/pages/en/`.
+- Views: `src/views/` has `Home`, `Events`, `Press`, `Blog`, `Article`, `Thanks`, `Error` and `Confirm`. They take
+  `lang`. The page files of these pages only render a view (`Article` also gets its article).
+  The legal pages are written out in `src/pages/` and `src/pages/en/`.
   Every component takes `lang`. `Base` sets `<html lang>`.
 - Hreflang: indexable pages link `de`, `en` and `x-default` (German) with absolute URLs. `noindex` pages have none.
   That is why `astro.config.mjs` sets `site`.
@@ -277,21 +308,38 @@ edge, inside the 16 px gutter. It covers the end of the flyer's last lines; the 
 Link preview and icons: every page built by Astro carries Open Graph tags (`Base.astro`), noindex pages too.
 A shared link then shows the start page drawing with the red logo, title and intro, instead of a guessed image.
 The picture `src/assets/brand/preview.png` is white, 1200×630, with no text but the logo's name. So one picture
-serves both languages. Its recipe stands next to its import. The build re-encodes it to JPEG (about 120 KB, WhatsApp
+serves both languages. It is the default: every page except an article shows it. Its recipe stands next to its import. The build re-encodes it to JPEG (about 120 KB, WhatsApp
 drops pictures over about 600 KB). Its URL carries a hash: apps cache previews by URL, so a new picture reaches new
 shares at once and old shares later. `og:image` is absolute; most apps ignore a relative URL.
 Title is the page title, description the start page intro (`ui.start.intro`), the picture's alt the logo's and
-the drawing's alt. Locale `de_DE` or `en_GB`. Some apps crop a small square from the middle and cut the logo; the
+the drawing's alt. The blog overview has its own description (`ui.blog.description`).
+An article brings its own: `og:type` is `article`, the description is its teaser, the title is the article title
+and "Wohnentscheid Frankfurt", the alt text is the cover's. The picture is `preview` from the front matter, in English
+`en.preview` if there is one. `Base` takes it as the prop `preview` and re-encodes it like the default.
+The script `scripts/article-preview.mjs` makes it (`npm run article:preview -- <id>`): a photo is cropped
+to 1200×630 around `focus`, a chart stands whole on white. The credit of the cover is drawn into it.
+The JPEG stays under 300 KB. The script writes `preview.jpg`, and `preview-en.jpg` when the English cover or credit
+differs. It does not edit the front matter: it prints the missing `preview` lines. Locale `de_DE` or `en_GB`. Some apps crop a small square from the middle and cut the logo; the
 large preview shows all. The map pages are not built by Astro and have no preview yet.
 The tab icon is the black heart (the header's file). The home screen icon (`apple-touch-icon`) is `logo.png` at
 180 px on white, because iOS paints transparency black. Apple Mail shows it when a preview has no picture.
+
+Blog: the cover carries the look. The head of a photo article has a minimum height of 78 vh, kept between 460 and
+720 px. The photo fills it. Title, numbers and credit stand at the bottom in white on a dark fade.
+The title is set in heavy type, as large as the line allows. The head of a chart article shows the title, then the
+whole chart. The numbers (`facts`) are a label, a large number, a unit and a note.
+Cards: the lead of a photo article has its text on the picture. The lead of a chart stands whole on light grey with
+black text below. A row has the picture on the left from 640 px, a tile has it on top and no teaser.
+The credit of a cover sits in the upper right corner of the picture, above a chart so that it covers no number.
+A card grows with a soft shadow on hover like the flyer, only with a real pointer and not with reduced motion.
 
 Band "Bleib informiert": black, white text, white buttons, white focus rings. From 900 px three columns
 (heading, mail, Signal), below stacked. The QR code brings its own white quiet zone and shows from 900 px only.
 Under the form stands only the line "Oder schreib an …". The privacy page is one short scroll away in the footer.
 
 Footer: three centred columns (stacked under 720 px). B-side has a black link bar above them.
-We leave it out: the band "Bleib informiert" sits right above, and the bar would only repeat links. The column "Wohnentscheid Frankfurt" links Startseite, Veranstaltungen, Presse, Impressum and Datenschutz.
+We leave it out: the band "Bleib informiert" sits right above, and the bar would only repeat links.
+The column "Wohnentscheid Frankfurt" links Startseite, Veranstaltungen, Blog, Presse, Impressum and Datenschutz.
 The column "Andere Plattformen" links Instagram and GitHub (the account `wohnentscheidFrankfurt`), each with its
 icon in front of the name, like b-side. Only the name is underlined.
 All links are plain, nothing loads from outside. "Schreib uns" in the column "Mitmachen" jumps to
@@ -366,12 +414,21 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
   absolute URLs, the switch (href, name), no German words on English pages, English footer links.
   Language, one h1, white background, footer links, no horizontal scroll (also at 320 px), no robots meta.
   One check reads all of `dist/`: every internal link and anchor leads somewhere.
-  Blog articles: the newest run all checks (`tests/articles.mjs`). Older ones run other origins, scroll and `dist/`.
+  Blog articles: the samples run all checks (`tests/articles.mjs`, see below). Every article runs the checks for other
+  origins, sideways scroll, one h1, its counterpart, links and anchors, and its own preview picture.
   Nothing loads from other origins. Brand fonts: family, case and width; date bars on the events page,
   visible headings only.
 - `tests/site.spec.mjs` also checks the link preview tags on every page.
   `tests/preview.spec.mjs`: the files behind them (JPEG 1200×630 under 300 KB without EXIF, heart icon, opaque
   180 px home screen icon), desktop only.
+- `tests/blog.spec.mjs`: the frame of the blog.
+  Article page: head with title, cover, numbers and day; the credit inside the head; "Weiterlesen"; a long title on
+  phones and wide screens, with web fonts and without; head inside 568×320; text on a white picture keeps 4.5:1;
+  a chart stands whole; long words in large type; each block on the newest article that uses it (bars on one scale,
+  collage, years, quote, sources heading).
+  Overview: newest first, one link per card; full lines with any number of articles at 390, 640, 900 and 1400 px;
+  lead ratio; picture sizes match the drawn size; credits keep 4.5:1; hover, reduced motion and focus ring;
+  long titles and words fit every card.
 - `tests/menu.spec.mjs`: the heart as brand (links home, size, link name), desktop bar,
   burger switch at 900 px. Phone menu (open, close, focus), sticky header.
   Header heart: black, beats twice, not again after a page change, reload or back. Orange on hover.
@@ -413,6 +470,16 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
 - `tests/glide.spec.mjs`: links to the current page glide (top on four pages, heart, "Mitmachen"): no reload, many
   positions in between. The anchor lands at its `scroll-margin-top`, also when content above grows. Back, reduced
   motion, stop by wheel, key or Back, a second click, the clicks left to the browser, focus, phone menu.
+- `tests/unit/blog.spec.ts`: the logic of `src/lib/blog.ts`: schema, cross-field rules, order, related articles,
+  fallbacks of the English fields, title measures, bar boxes, crop box, missing files, sources block.
+  `tests/unit/article-preview.spec.ts`: the preview script: crop around `focus`, credit label (readable, wraps, special
+  characters), chart on white, JPEG without metadata under 300 KB, the files and front matter lines it names, errors.
+- Principle for articles: the tests check the frame, never the content of an article. `tests/articles.mjs` reads the
+  front matter and text files, so a new article needs no new test and no changed test.
+  The samples are the newest article of each cover kind (photo, chart) in both languages. They run all frame checks.
+  An older article runs only the checks of `site.spec.mjs` named above. So a new article that is not the newest of its
+  kind gets a manual look at 568×320 (`add-article.md`).
+  Extreme cases (long titles, white pictures, long credits) are set in the browser, not written into articles.
 - `tests/unit/`: date logic, press list (schema, order, date line, contrast), menu items, glide logic, no EXIF and no raster original in `dist/` and the server files in `server/`
   (Caddyfile, units, `deploy.sh`).
 - `tests/api/`: token, address check, rate limit, config, mail texts and the routes of the API (`node:test`,
