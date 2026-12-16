@@ -1,0 +1,83 @@
+---
+import Bars from "../../components/article/Bars.astro";
+import Collage from "../../components/article/Collage.astro";
+import Figure from "../../components/article/Figure.astro";
+import Sources from "../../components/article/Sources.astro";
+import Years from "../../components/article/Years.astro";
+import frankfurt from "../../assets/drawings/frankfurt.svg";
+import heubergsiedlung from "../../assets/blog/wien/heubergsiedlung.jpg";
+import metzleinstalerHof from "../../assets/blog/wien/metzleinstaler-hof.jpg";
+import reumannhof from "../../assets/blog/wien/reumannhof.jpg";
+import siedlerinnen from "../../assets/blog/wien/siedlerinnen.jpg";
+---
+<p class="lede">People in council housing in Vienna pay €5.50 per&nbsp;m² on average, without heating and service charges. In housing cooperatives they pay €6.50. This counts all current contracts in 2025.</p>
+
+<h2>100 years ago, Vienna started from the bottom up.</h2>
+<Collage pictures={[
+  {
+    src: reumannhof,
+    alt: "The courtyard of the Reumannhof, a large council block.",
+    caption: "Reumannhof, about 1930",
+    credit: "Photo: Martin Gerlach jun., Wien Museum collection, CC0",
+  },
+  {
+    src: siedlerinnen,
+    alt: "Two women in headscarves and aprons sieve sand, behind them half-built houses.",
+    caption: "Women settlers at the Rosenhügel, 1921",
+    credit: "Photo: Josef Derbolav, Wien Museum collection",
+  },
+  {
+    src: heubergsiedlung,
+    alt: "A row of small houses on a slope.",
+    caption: "Heuberg estate, about 1926",
+    credit: "Photo: unknown, Wien Museum collection, CC0",
+  },
+]} />
+<Years items={[
+  { year: "After 1918,", text: "people build their own houses on the edge of the city – at first without permission." },
+  { year: "From 1921,", text: "they build in cooperatives, and the city helps." },
+  { year: "From 1923,", text: "the city builds on a large scale – partly with the housing tax. For small workers’ flats the tax is 2.1%, for luxury flats 36.6%. The money goes only into housing." },
+]} />
+<p>The housing tax was socially graded. It covered about a third of the costs.</p>
+<p class="punch">By 1934, there are about 65,000 council flats.</p>
+
+<h2>What Vienna builds stays.</h2>
+<Figure src={metzleinstalerHof} alt="The Metzleinstaler Hof, a large corner building with many windows."
+  caption="Metzleinstaler Hof, about 1925. The first council block was started here in 1919."
+  credit="Photo: Carl Zapletal, Wien Museum collection, CC0" />
+<Years items={[
+  { year: "Since 1919,", text: "the city has kept its council flats – about 220,000 today." },
+  { year: "Since 1979,", text: "non-profit housing companies have rented at cost." },
+  { year: "Since 1984,", text: "the city has bought land in advance." },
+  { year: "Since 2019,", text: "two thirds of the floor space on new building land must usually be subsidised." },
+]} />
+<p class="punch">Today, more than half of the rented flats in Vienna are council or cooperative flats.</p>
+
+<h2>Affordable homes – for generations.</h2>
+<p>In Germany, paying towards rising rents has long been the norm. Vienna still mainly pays for cheap flats that stay for good – and help generations find an affordable home.</p>
+<Bars title="Housing subsidies of the City of Vienna, 2025" bars={[
+  { label: "for building and renovation", value: 492, text: "€492 million", color: "#d40000" },
+  { label: "for housing benefit, help with the rent", value: 72, text: "€72 million", color: "#b9b5ae" },
+]} />
+
+<p class="call">And Frankfurt?</p>
+<Figure src={frankfurt} alt="Frankfurt as a drawing: the Römer, St Paul’s Church and homes." narrow />
+
+<Sources lang="en">
+  <p>The sources are in German.</p>
+  <ul>
+    <li>Rents and number of rented flats in 2025: Statistik Austria, <a href="https://www.statistik.at/fileadmin/pages/351/Tabellenband_2025.ods" hreflang="de" lang="de">Tabellenband Wohnen 2025</a>, table 1.22. Rent without service charges and heating, with VAT.</li>
+    <li>How long people stay in council housing: the same <a href="https://www.statistik.at/fileadmin/pages/351/Tabellenband_2025.ods" hreflang="de" lang="de">Tabellenband</a>, table 1.12. The figures are for all of Austria.</li>
+    <li>Rent once the house is paid off: <a href="https://wien.arbeiterkammer.at/beratung/Wohnen/miete/Zulaessiger-Mietzins-bei-WGG-Mietwohnungen.html" hreflang="de" lang="de">Arbeiterkammer Wien</a></li>
+    <li>Settlers and cooperatives: Wien Geschichte Wiki, <a href="https://www.geschichtewiki.wien.gv.at/Siedlerbewegung" hreflang="de" lang="de">Siedlerbewegung</a>, and Wien Museum Magazin, <a href="https://magazin.wienmuseum.at/die-siedlerinnen-vom-rosenhuegel" hreflang="de" lang="de">Die Siedlerinnen vom Rosenhügel</a></li>
+    <li>Tax rates and share of the costs: Wien Geschichte Wiki, <a href="https://www.geschichtewiki.wien.gv.at/Wohnbausteuer" hreflang="de" lang="de">Wohnbausteuer</a></li>
+    <li>Council flats by 1934 and today, first block in 1919: Wiener Wohnen, <a href="https://www.wienerwohnen.at/dam/jcr:bf3fb341-36a4-499a-9ace-1988dd3e2ace/Wiener-Gemeindebau-WEB-deutsch.2025-03-06-15-09-15.pdf" hreflang="de" lang="de">Der Wiener Gemeindebau</a> (PDF), page 3</li>
+    <li>Rents at cost since 1979: <a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10011509" hreflang="de" lang="de">Wohnungsgemeinnützigkeitsgesetz</a>, sections 1 and 13</li>
+    <li>Land in advance since 1984: <a href="https://www.wohnfonds.wien.at/3237" hreflang="de" lang="de">wohnfonds_wien</a></li>
+    <li>Subsidised floor space since 2019: City of Vienna, <a href="https://www.wien.gv.at/pdf/ma21/planungsgrundlagen-gefoerderter-wohnbau.pdf" hreflang="de" lang="de">Planungsgrundlagen</a> (PDF), and <a href="https://www.derstandard.at/story/3000000197016/wiener-widmungskategorie-gefoerderter-wohnbau-greift-langsam" hreflang="de" lang="de">Der Standard</a></li>
+    <li>Help with rising rents in Germany: Sara Schulte and Max Krahé, <a href="https://hdl.handle.net/10419/341178" hreflang="de" lang="de">Eine kurze Fiskalgeschichte der deutschen Wohnungspolitik</a>, Dezernat Zukunft, 2026</li>
+    <li>Building and renovation in 2025: <a href="https://presse.wien.gv.at/presse/2026/04/30/hanel-torsch-neubau-weiter-beleben-bundeswohnbaupaket-fortsetzen" hreflang="de">City of Vienna, 30 April 2026</a></li>
+    <li>Housing benefit in 2025: City of Vienna, <a href="https://www.wien.gv.at/spezial/leistungsberichte/leistungsberichte-der-magistratsdienststellen/magistratsabteilung-50-wohnbauforderung-und-schlichtungsstelle-fur-wohnrechtliche-angelegenheiten/" hreflang="de" lang="de">Leistungsbericht der MA 50</a></li>
+  </ul>
+  <p>Cover picture: the Karl-Marx-Hof in Vienna. Photo: planola, <a href="https://commons.wikimedia.org/wiki/File:Metropolis_-_panoramio.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, edited. The photos from the Wien Museum collection are details and toned.</p>
+</Sources>

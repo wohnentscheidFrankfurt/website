@@ -1,0 +1,49 @@
+---
+// Exactly three photo prints, laid over each other. The second one lies in front, in the middle.
+// On phones they stand one below the other.
+import type { ImageMetadata } from "astro";
+import { Picture } from "astro:assets";
+import Caption from "./Caption.astro";
+
+interface Print {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  /** Names the rights holder. Printed on the white border. */
+  credit?: string;
+}
+interface Props {
+  pictures: [Print, Print, Print];
+}
+const { pictures } = Astro.props;
+if (pictures.length !== 3) throw new Error(`Collage needs exactly 3 pictures, got ${pictures.length}`);
+---
+<div class="collage" data-wide data-collage>
+  {pictures.map(({ src, alt, caption, credit }) => (
+    <figure>
+      <Picture src={src} alt={alt} formats={["avif", "webp"]} fallbackFormat="webp" widths={[400, 800, 1200]}
+        sizes="(min-width: 1120px) 440px, (min-width: 720px) 40vw, calc(100vw - 52px)" loading="lazy" />
+      <Caption caption={caption} credit={credit} />
+    </figure>
+  ))}
+</div>
+
+<style>
+  .collage { display: grid; gap: 20px; }
+  figure { margin: 0; padding: 10px 10px 12px; background: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / 0.24); }
+  figure :global(img) { display: block; width: 100%; height: auto; }
+  figure:nth-child(1) { rotate: -1.6deg; }
+  figure:nth-child(2) { rotate: 0.8deg; }
+  figure:nth-child(3) { rotate: 2deg; }
+  figure:nth-child(3) :global(figcaption) { text-align: right; }
+
+  @media (min-width: 720px) {
+    .collage { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0; align-items: start; }
+    figure:nth-child(1) { grid-area: 1 / 1 / 2 / 6; margin-top: 8px; }
+    figure:nth-child(2) { grid-area: 1 / 5 / 2 / 10; margin-top: 76px; z-index: 1; }
+    figure:nth-child(3) { grid-area: 1 / 9 / 2 / 13; }
+    /* The front print covers a fifth of the left one and a quarter of the right one. The captions stay clear of it. */
+    figure:nth-child(1) :global(figcaption) { margin-right: 22%; }
+    figure:nth-child(3) :global(figcaption) { margin-left: 28%; }
+  }
+</style>

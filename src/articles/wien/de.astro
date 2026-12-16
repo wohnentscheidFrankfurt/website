@@ -1,0 +1,82 @@
+---
+import Bars from "../../components/article/Bars.astro";
+import Collage from "../../components/article/Collage.astro";
+import Figure from "../../components/article/Figure.astro";
+import Sources from "../../components/article/Sources.astro";
+import Years from "../../components/article/Years.astro";
+import frankfurt from "../../assets/drawings/frankfurt.svg";
+import heubergsiedlung from "../../assets/blog/wien/heubergsiedlung.jpg";
+import metzleinstalerHof from "../../assets/blog/wien/metzleinstaler-hof.jpg";
+import reumannhof from "../../assets/blog/wien/reumannhof.jpg";
+import siedlerinnen from "../../assets/blog/wien/siedlerinnen.jpg";
+---
+<p class="lede">Wer in Wien im Gemeindebau wohnt, zahlt im Schnitt 5,50&nbsp;€ Kaltmiete je&nbsp;m², in Genossenschaften 6,50&nbsp;€. Gezählt sind alle laufenden Verträge 2025.</p>
+
+<h2>Vor 100 Jahren fing Wien von Unten an.</h2>
+<Collage pictures={[
+  {
+    src: reumannhof,
+    alt: "Der Hof des Reumannhofs, ein großer Gemeindebau.",
+    caption: "Reumannhof, um 1930",
+    credit: "Foto: Martin Gerlach jun., Sammlung Wien Museum, CC0",
+  },
+  {
+    src: siedlerinnen,
+    alt: "Zwei Frauen mit Kopftuch und Schürze sieben Sand, dahinter halb gebaute Häuser.",
+    caption: "Siedlerinnen am Rosenhügel, 1921",
+    credit: "Foto: Josef Derbolav, Sammlung Wien Museum",
+  },
+  {
+    src: heubergsiedlung,
+    alt: "Eine Reihe kleiner Häuser am Hang.",
+    caption: "Heubergsiedlung, um 1926",
+    credit: "Foto: unbekannt, Sammlung Wien Museum, CC0",
+  },
+]} />
+<Years items={[
+  { year: "Nach 1918", text: "bauen Wiener*innen am Stadtrand selbst – erst wild, ohne Genehmigung." },
+  { year: "Ab 1921", text: "bauen sie in Genossenschaften, und die Stadt hilft mit." },
+  { year: "Ab 1923", text: "baut die Stadt im großen Stil – auch mit der Wohnbausteuer. Für kleine Arbeiterwohnungen beträgt sie 2,1 %, für Luxuswohnungen 36,6 %. Das Geld fließt nur in den Wohnbau." },
+]} />
+<p>Die Wohnbausteuer war sozial gestaffelt. Sie deckte rund ein Drittel der Kosten.</p>
+<p class="punch">Bis 1934 entstehen rund 65.000 Gemeindewohnungen.</p>
+
+<h2>Was Wien baut, bleibt.</h2>
+<Figure src={metzleinstalerHof} alt="Der Metzleinstaler Hof, ein großer Eckbau mit vielen Fenstern."
+  caption="Metzleinstaler Hof, um 1925. Hier begann 1919 der erste Gemeindebau."
+  credit="Foto: Carl Zapletal, Sammlung Wien Museum, CC0" />
+<Years items={[
+  { year: "Seit 1919", text: "behält die Stadt ihre rund 220.000 Gemeindewohnungen." },
+  { year: "Seit 1979", text: "vermieten gemeinnützige Bauträger kostendeckend." },
+  { year: "Seit 1984", text: "kauft die Stadt Boden auf Vorrat." },
+  { year: "Seit 2019", text: "müssen auf neuem Bauland in der Regel zwei Drittel der Wohnfläche gefördert sein." },
+]} />
+<p class="punch">Heute ist mehr als jede zweite Mietwohnung in Wien eine Gemeinde- oder Genossenschaftswohnung.</p>
+
+<h2>Günstiger Wohnraum – für Generationen.</h2>
+<p>In Deutschland ist es längst Standard, steigende Mieten zu bezuschussen. Wien finanziert bis heute vor allem günstige Wohnungen, die dauerhaft erhalten bleiben – und Generationen helfen, ein bezahlbares Zuhause zu finden.</p>
+<Bars title="Wohnbauförderung der Stadt Wien, 2025" bars={[
+  { label: "für Bau und Sanierung", value: 492, text: "492 Mio. €", color: "#d40000" },
+  { label: "für Wohnbeihilfe, einen Zuschuss zur Miete", value: 72, text: "72 Mio. €", color: "#b9b5ae" },
+]} />
+
+<p class="call">Und Frankfurt?</p>
+<Figure src={frankfurt} alt="Frankfurt als Zeichnung: Römer, Paulskirche und Wohnhäuser." narrow />
+
+<Sources lang="de">
+  <ul>
+    <li>Mieten und Zahl der Mietwohnungen 2025: Statistik Austria, <a href="https://www.statistik.at/fileadmin/pages/351/Tabellenband_2025.ods">Tabellenband Wohnen 2025</a>, Tabelle 1.22. Miete ohne Betriebskosten und Heizung, mit Umsatzsteuer.</li>
+    <li>Wie lange Menschen im Gemeindebau bleiben: derselbe <a href="https://www.statistik.at/fileadmin/pages/351/Tabellenband_2025.ods">Tabellenband</a>, Tabelle 1.12. Die Zahlen gelten für ganz Österreich.</li>
+    <li>Miete nach der Abzahlung: <a href="https://wien.arbeiterkammer.at/beratung/Wohnen/miete/Zulaessiger-Mietzins-bei-WGG-Mietwohnungen.html">Arbeiterkammer Wien</a></li>
+    <li>Siedler*innen und Genossenschaften: Wien Geschichte Wiki, <a href="https://www.geschichtewiki.wien.gv.at/Siedlerbewegung">Siedlerbewegung</a>, und Wien Museum Magazin, <a href="https://magazin.wienmuseum.at/die-siedlerinnen-vom-rosenhuegel">Die Siedlerinnen vom Rosenhügel</a></li>
+    <li>Steuersätze und Anteil an den Kosten: Wien Geschichte Wiki, <a href="https://www.geschichtewiki.wien.gv.at/Wohnbausteuer">Wohnbausteuer</a></li>
+    <li>Gemeindewohnungen bis 1934 und heute, Baubeginn 1919: Wiener Wohnen, <a href="https://www.wienerwohnen.at/dam/jcr:bf3fb341-36a4-499a-9ace-1988dd3e2ace/Wiener-Gemeindebau-WEB-deutsch.2025-03-06-15-09-15.pdf">Der Wiener Gemeindebau</a> (PDF), Seite 3</li>
+    <li>Kostendeckende Mieten seit 1979: <a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10011509">Wohnungsgemeinnützigkeitsgesetz</a>, §§ 1 und 13</li>
+    <li>Boden auf Vorrat seit 1984: <a href="https://www.wohnfonds.wien.at/3237">wohnfonds_wien</a></li>
+    <li>Geförderte Wohnfläche seit 2019: Stadt Wien, <a href="https://www.wien.gv.at/pdf/ma21/planungsgrundlagen-gefoerderter-wohnbau.pdf">Planungsgrundlagen</a> (PDF), und <a href="https://www.derstandard.at/story/3000000197016/wiener-widmungskategorie-gefoerderter-wohnbau-greift-langsam">Der Standard</a></li>
+    <li>Zuschüsse zur Miete in Deutschland: Sara Schulte und Max Krahé, <a href="https://hdl.handle.net/10419/341178">Eine kurze Fiskalgeschichte der deutschen Wohnungspolitik</a>, Dezernat Zukunft, 2026</li>
+    <li>Bau und Sanierung 2025: <a href="https://presse.wien.gv.at/presse/2026/04/30/hanel-torsch-neubau-weiter-beleben-bundeswohnbaupaket-fortsetzen">Stadt Wien, 30. April 2026</a></li>
+    <li>Wohnbeihilfe 2025: Stadt Wien, <a href="https://www.wien.gv.at/spezial/leistungsberichte/leistungsberichte-der-magistratsdienststellen/magistratsabteilung-50-wohnbauforderung-und-schlichtungsstelle-fur-wohnrechtliche-angelegenheiten/">Leistungsbericht der MA 50</a></li>
+  </ul>
+  <p>Titelbild: der Karl-Marx-Hof in Wien. Foto: planola, <a href="https://commons.wikimedia.org/wiki/File:Metropolis_-_panoramio.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, bearbeitet. Die Fotos aus der Sammlung Wien Museum sind Ausschnitte und getönt.</p>
+</Sources>

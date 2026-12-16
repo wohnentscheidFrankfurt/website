@@ -1,8 +1,10 @@
 ---
 // Frame of every page: language, meta tags, base styles, main area, the band "Bleib informiert" and footer.
 // Indexable pages link their counterpart in the other language (hreflang). x-default is the German page.
-// Every page carries a link preview (Open Graph) and the icons. Texts come from the start page: its intro and alts.
+// Every page carries a link preview (Open Graph) and the icons. Picture and texts come from the start page: its intro
+// and alts. Articles bring their own.
 import "../styles/global.css";
+import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -12,7 +14,7 @@ import { ui } from "../i18n/ui";
 // preview.png: the start page hero as a link preview, made with sharp on a white 1200×630 canvas.
 // The drawing utopie.png resized to 945×590 (lanczos3) at left 245, top 28.
 // logo-red.png resized to 470×342 (lanczos3) at left 30, top 24, half on the drawing.
-import preview from "../assets/brand/preview.png";
+import startPreview from "../assets/brand/preview.png";
 import logo from "../assets/brand/logo.png";
 import heart from "../assets/brand/heart.svg";
 interface Props {
@@ -22,22 +24,30 @@ interface Props {
   stayInformed?: boolean;
   /** Step of the spacing scale before the band or footer: "l" on the start page, "m" elsewhere. */
   space?: "m" | "l";
+  /** Meta description and preview text. Default: the intro of the start page. */
+  description?: string;
+  /** Preview picture of an article, 1200×630. The page is then an `article`. Default: the start page drawing. */
+  preview?: { src: ImageMetadata; alt: string };
+  /** main without width and side padding, for a cover as wide as the window. */
+  bleed?: boolean;
 }
-const { title, lang, noindex = false, stayInformed = true, space = "m" } = Astro.props;
+const {
+  title, lang, noindex = false, stayInformed = true, space = "m", description = ui[lang].start.intro, preview, bleed = false,
+} = Astro.props;
 const origin = Astro.site!.origin;
 const here = Astro.url.pathname;
 const other = noindex ? undefined : counterpart(here);
 const german = lang === "de" ? here : other;
 const english = lang === "en" ? here : other;
 // The build re-encodes the picture, so its URL carries a hash and a new picture gets a new URL in the apps' caches.
-const previewJpeg = await getImage({ src: preview, format: "jpeg", quality: 80, width: 1200, height: 630,
+const previewJpeg = await getImage({ src: preview?.src ?? startPreview, format: "jpeg", quality: 80, width: 1200, height: 630,
   background: "#fff" });
 // iOS paints transparency black, so the home screen icon gets a white ground.
 const touchIcon = await getImage({ src: logo, format: "png", width: 180, height: 180, background: "#fff" });
 // The same file as the header heart (Heart.astro), so the browser loads it once.
 const icon = await getImage({ src: heart, format: "svg", width: 80, height: 80 });
 const locale = { de: "de_DE", en: "en_GB" };
-const description = ui[lang].start.intro;
+const previewAlt = preview?.alt ?? `${ui[lang].start.logoAlt}. ${ui[lang].start.drawingAlt}`;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -52,7 +62,7 @@ const description = ui[lang].start.intro;
     <meta name="description" content={description} />
     <link rel="icon" href={icon.src} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={touchIcon.src} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={preview ? "article" : "website"} />
     <meta property="og:site_name" content="Wohnentscheid Frankfurt" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -63,12 +73,12 @@ const description = ui[lang].start.intro;
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${ui[lang].start.logoAlt}. ${ui[lang].start.drawingAlt}`} />
+    <meta property="og:image:alt" content={previewAlt} />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <Header lang={lang} />
-    <main id="main" data-space={space}>
+    <main id="main" data-space={space} data-bleed={bleed ? "" : undefined}>
       <slot />
     </main>
     {stayInformed && <StayInformed lang={lang} />}

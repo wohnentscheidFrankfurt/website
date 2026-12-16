@@ -1,0 +1,14 @@
+---
+// A list of years: "Seit 1984 kauft die Stadt Boden auf Vorrat." The year is bold and starts the sentence.
+interface Props {
+  items: { year: string; text: string }[];
+}
+const { items } = Astro.props;
+---
+<ul>
+  {items.map(({ year, text }) => <li><b>{year}</b> {text}</li>)}
+</ul>
+
+<style>
+  ul { display: grid; gap: 12px; padding: 0; list-style: none; }
+</style>

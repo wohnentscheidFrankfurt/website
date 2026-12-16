@@ -34,4 +34,5 @@ npm test          # API tests, then Playwright checks against dist/ (needs Mailp
 
 - Code: MIT (`LICENSE`).
 - Texts, drawings, logo and photos: © Wohnentscheid Frankfurt, all rights reserved.
+- Pictures by other people keep their own rights. The name stands beside the picture.
 - Fonts keep their licence: SIL Open Font License (`src/assets/fonts/`).

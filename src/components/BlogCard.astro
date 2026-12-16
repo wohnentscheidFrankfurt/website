@@ -1,0 +1,66 @@
+---
+// Card of a blog article: one link with the cover, the title and the day. The link's name is the title.
+// size: "tile" has the picture on top and no teaser. "Read more" below an article shows tiles.
+// The cover's credit stands on the picture (rights condition). A chart is shown whole on light grey.
+import { Picture } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { articlePath, localizedArticle, longDay } from "../lib/blog";
+import type { Lang } from "../i18n/routes";
+
+interface Props {
+  article: CollectionEntry<"blog">;
+  lang: Lang;
+  size: "tile";
+  /** Level of the title: h2 below the page title, h3 below a section heading. */
+  heading?: "h2" | "h3";
+}
+const { article, lang, size, heading: Heading = "h2" } = Astro.props;
+const d = localizedArticle(article.data, lang);
+const id = `card-${article.id}`;
+---
+<article class:list={["card", size]} data-card data-kind={d.coverKind}>
+  <a href={articlePath(lang, article.id)} aria-labelledby={id}>
+    <span class="pic">
+      <Picture src={d.cover} alt={d.coverAlt} formats={["avif", "webp"]} fallbackFormat="webp" widths={[400, 800, 1200]}
+        sizes="(min-width: 1120px) 342px, (min-width: 640px) 32vw, calc(100vw - 32px)" loading="lazy"
+        style={d.focus && `object-position: ${d.focus}`} />
+      {d.credit && <span class="credit" data-credit>{d.credit}</span>}
+    </span>
+    <Heading id={id} class="title">{d.title}</Heading>
+    <time datetime={d.date.toISOString().slice(0, 10)}>{longDay(d.date, lang)}</time>
+  </a>
+</article>
+
+<style>
+  .card { min-width: 0; }
+  a { display: block; border-radius: 8px; color: var(--ink); text-decoration: none; }
+  a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+  /* The flyer effect, same values as Flyer.astro: 8 px corners, the picture grows with a soft shadow. */
+  .pic {
+    position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 8px;
+    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+  }
+  .pic :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  @media (hover: hover) {
+    a:hover .pic { transform: scale(1.05); box-shadow: 0 12px 32px rgb(0 0 0 / 0.25); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    a:hover .pic { transform: none; }
+  }
+
+  .credit {
+    position: absolute; top: 0; right: 0; z-index: 1; padding: 3px 8px; border-bottom-left-radius: 8px;
+    background: rgb(0 0 0 / 0.6); color: #fff; font-size: 0.75rem; line-height: 1.4;
+  }
+
+  /* A thin dark veil turns the chart's white and its margin into the same light grey (#efeeec in the design). */
+  [data-kind="chart"] .pic :global(img) { box-sizing: border-box; padding: 14px; background: #fff; object-fit: contain; }
+  [data-kind="chart"] .pic::after { content: ""; position: absolute; inset: 0; background: rgb(24 8 0 / 0.07); }
+
+  .title {
+    margin: 14px 0 0; font-family: var(--slab); font-stretch: var(--wide); font-weight: 700; font-size: 1.5rem;
+    line-height: 1.12; letter-spacing: normal; text-transform: none;
+  }
+  time { display: block; margin-top: 8px; font-size: 0.9375rem; line-height: 1.4; }
+</style>

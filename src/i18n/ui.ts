@@ -77,6 +77,8 @@ export interface Ui {
     kinds: Record<PressKind, string>;
     from: string;
   };
+  // Article pages: the headings of the sources and of the links to other articles.
+  blog: { sources: string; more: string };
   signup: {
     thanksTitle: string;
     thanksP1: string;
@@ -189,6 +191,7 @@ const de: Ui = {
     kinds: { article: "Artikel", interview: "Interview", background: "Hintergrund", podcast: "Podcast", radio: "Radio", tv: "TV" },
     from: "ab",
   },
+  blog: { sources: "Quellen", more: "Weiterlesen" },
   signup: {
     thanksTitle: "Fast geschafft",
     thanksP1: "Schau in dein Postfach und bestätige deine Anmeldung. Der Link gilt 72 Stunden.",
@@ -301,6 +304,7 @@ const en: Ui = {
     kinds: { article: "Article", interview: "Interview", background: "Background", podcast: "Podcast", radio: "Radio", tv: "TV" },
     from: "from",
   },
+  blog: { sources: "Sources", more: "Read more" },
   signup: {
     thanksTitle: "Almost done",
     thanksP1: "Look in your inbox and confirm your sign-up. The link is valid for 72 hours.",

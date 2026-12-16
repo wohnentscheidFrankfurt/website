@@ -1,0 +1,9 @@
+---
+import { getCollection } from "astro:content";
+import Article from "../../views/Article.astro";
+
+export async function getStaticPaths() {
+  return (await getCollection("blog")).map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+---
+<Article article={Astro.props.article} lang="de" />

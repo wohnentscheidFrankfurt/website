@@ -1,6 +1,7 @@
 // The spacing scale (docs/architecture.md, Spacing). The frame sets the space, not the block.
 // Start pages end --space-l before the band. Every other page ends --space-m before the band or the footer.
 import { test, expect } from "@playwright/test";
+import { ARTICLE_PAIRS } from "./articles.mjs";
 
 // The two steps of src/styles/global.css, computed from the viewport width.
 const large = (width) => Math.min(160, Math.max(96, 0.12 * width));
@@ -10,6 +11,7 @@ const START = ["/", "/en/"];
 const OTHER = [
   "/veranstaltungen/", "/en/events/", "/presse/", "/en/press/", "/impressum/", "/en/imprint/", "/datenschutz/", "/en/privacy/",
   "/danke/", "/en/thanks/", "/fehler/", "/en/error/", "/bestaetigen/", "/en/confirm/",
+  ...ARTICLE_PAIRS.flat(),
 ];
 
 // From the bottom of the lowest visible box in main to the top of the band, or of the footer without band.

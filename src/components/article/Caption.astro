@@ -1,0 +1,19 @@
+---
+// The line below a picture: the caption, then the credit on its own line. Used by Figure and Collage.
+interface Props {
+  caption?: string;
+  credit?: string;
+}
+const { caption, credit } = Astro.props;
+---
+{(caption || credit) && (
+  <figcaption>
+    {caption}
+    {credit && <span data-credit>{credit}</span>}
+  </figcaption>
+)}
+
+<style>
+  figcaption { margin-top: 8px; font-size: 0.875rem; line-height: 1.4; }
+  span { display: block; }
+</style>

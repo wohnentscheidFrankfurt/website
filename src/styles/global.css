@@ -98,6 +98,22 @@ main[data-space="l"] {
   padding-bottom: var(--space-l);
 }
 
+/* Article pages: main as wide as the window, for the cover. 100vw would overflow beside a scrollbar.
+   The blocks inside take .page-width. */
+main[data-bleed] {
+  max-width: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.page-width {
+  box-sizing: border-box;
+  max-width: var(--width);
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 var(--gutter);
+}
+
 /* Stacks: the space between blocks. Blocks have no outer margin, and their last child no bottom margin. */
 .stack-m > * + * {
   margin-top: var(--space-m);

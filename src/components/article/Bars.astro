@@ -1,0 +1,56 @@
+---
+// A bar chart in HTML. All bars share one scale. Negative bars run left from a common zero.
+// Below each bar stand its number (`text`) and what it counts (`label`).
+// With `part` the bar is a white frame, and only the part is filled: the rent as a part of the wage.
+import { barBoxes } from "../../lib/blog";
+
+interface Bar {
+  /** What the bar counts: "für Bau und Sanierung". */
+  label: string;
+  /** Length of the bar. Any unit, the same for all bars. */
+  value: number;
+  /** The number as people read it: "492 Mio. €". */
+  text: string;
+  /** CSS colour. With `part` it carries white text, so take a dark one. */
+  color: string;
+  /** A filled part of a positive bar, in the unit of `value`, with a short text inside: "~62 %". */
+  part?: { value: number; text: string };
+}
+interface Props {
+  title: string;
+  /** Small print below the chart. */
+  note?: string;
+  bars: Bar[];
+}
+const { title, note, bars } = Astro.props;
+const boxes = barBoxes(bars.map((bar) => bar.value));
+---
+<figure data-bars>
+  <figcaption>{title}</figcaption>
+  <ul>
+    {bars.map(({ label, value, text, color, part }, i) => (
+      <li>
+        <div class:list={["track", { framed: part }]} data-bar
+          style={`margin-left: ${boxes[i].left}%; width: ${boxes[i].width}%; --colour: ${color}`}>
+          {part && <span style={`width: ${(part.value / value) * 100}%`}>{part.text}</span>}
+        </div>
+        <p><b>{text}</b> {label}</p>
+      </li>
+    ))}
+  </ul>
+  {note && <p class="note">{note}</p>}
+</figure>
+
+<style>
+  figcaption { margin-bottom: 12px; font-weight: 700; }
+  ul { display: grid; gap: 20px; margin: 0; padding: 0; list-style: none; }
+  .track { box-sizing: border-box; height: 44px; background: var(--colour); }
+  .framed { background: none; box-shadow: inset 0 0 0 2px var(--ink); }
+  .framed span {
+    display: flex; align-items: center; justify-content: center; height: 100%; background: var(--colour); color: #fff;
+    font-weight: 700; white-space: nowrap;
+  }
+  p { margin: 6px 0 0; }
+  b { font-family: var(--slab); font-stretch: var(--wide); font-weight: 700; font-size: 1.5rem; line-height: 1.2; }
+  .note { margin-top: 16px; font-size: 0.875rem; line-height: 1.4; }
+</style>

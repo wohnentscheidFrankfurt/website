@@ -1,14 +1,16 @@
-// Checks that hold for every page. Add new pages to PAGES.
+// Checks that hold for every page. Add new pages to PAGES. Blog articles join by themselves (tests/articles.mjs).
 import { test, expect } from "@playwright/test";
+import { ARTICLE_PAGES, ARTICLE_PAIRS } from "./articles.mjs";
 
-const PAGES = ["/", "/veranstaltungen/", "/presse/", "/impressum/", "/datenschutz/"];
+const PAGES = ["/", "/veranstaltungen/", "/presse/", "/impressum/", "/datenschutz/", ...ARTICLE_PAIRS.map(([de]) => de)];
 // The English pages.
-const PAGES_EN = ["/en/", "/en/events/", "/en/press/", "/en/imprint/", "/en/privacy/"];
+const PAGES_EN = ["/en/", "/en/events/", "/en/press/", "/en/imprint/", "/en/privacy/", ...ARTICLE_PAIRS.map(([, en]) => en)];
 const ORIGIN = "https://wohnentscheid-frankfurt.de";
 // German page and English page of every pair that exists.
 const COUNTERPART = { "/": "/en/", "/veranstaltungen/": "/en/events/", "/en/": "/", "/en/events/": "/veranstaltungen/",
   "/impressum/": "/en/imprint/", "/datenschutz/": "/en/privacy/", "/en/imprint/": "/impressum/",
-  "/en/privacy/": "/datenschutz/", "/presse/": "/en/press/", "/en/press/": "/presse/" };
+  "/en/privacy/": "/datenschutz/", "/presse/": "/en/press/", "/en/press/": "/presse/",
+  ...Object.fromEntries(ARTICLE_PAIRS.flatMap(([de, en]) => [[de, en], [en, de]])) };
 const NAME = { de: "EN – Show the English version", en: "DE – Deutsche Version anzeigen" };
 const GERMAN_ONLY = ["Veranstaltungen", "Mitmachen", "Bleib informiert", " Uhr", "Einlass", "Startseite", "Datenschutz", "Impressum"];
 // German names that stay on the two English legal pages: the binding note and the authority.
@@ -207,10 +209,39 @@ for (const path of [...PAGES_EN, "/en/thanks/", "/en/error/", "/en/confirm/"]) {
 }
 
 // Link preview (Open Graph): every page built by Astro, both languages, noindex pages too.
-// Picture and texts come from the start page of the same language: its drawing, its red logo and its intro.
-for (const path of [...PAGES, ...PAGES_EN, ...NOINDEX_PAGES]) {
+async function previewTags(page) {
+  return page.evaluate(() => {
+    const all = {};
+    for (const el of document.head.querySelectorAll("meta[property], meta[name]")) {
+      const key = el.getAttribute("property") ?? el.getAttribute("name");
+      all[key] = el.getAttribute("content");
+    }
+    return all;
+  });
+}
+
+// What every page has in common.
+async function expectPreviewFrame(page, meta, path, lang) {
+  expect(meta["og:site_name"]).toBe("Wohnentscheid Frankfurt");
+  expect(meta["og:title"]).toBe(await page.title());
+  expect(meta["og:url"]).toBe(ORIGIN + path);
+  expect(meta["og:locale"]).toBe(lang === "de" ? "de_DE" : "en_GB");
+  expect(meta["og:locale:alternate"]).toBe(lang === "de" ? "en_GB" : "de_DE");
+  expect(meta["og:description"]).toBe(meta["description"]);
+  // Absolute and https on our origin: apps ignore relative picture URLs.
+  expect(meta["og:image"].startsWith(`${ORIGIN}/_astro/`)).toBe(true);
+  expect(meta["og:image"]).toMatch(/\.jpe?g$/);
+  expect(meta["og:image:type"]).toBe("image/jpeg");
+  expect(meta["og:image:width"]).toBe("1200");
+  expect(meta["og:image:height"]).toBe("630");
+  expect(meta["twitter:card"]).toBe("summary_large_image");
+}
+
+// Standard pages: picture and texts come from the start page of the same language: its drawing, its red logo and its intro.
+const isArticle = (path) => ARTICLE_PAIRS.flat().includes(path);
+for (const path of [...PAGES, ...PAGES_EN, ...NOINDEX_PAGES].filter((p) => !isArticle(p))) {
   const lang = path.startsWith("/en/") ? "en" : "de";
-  test(`${path} has a link preview`, async ({ page }) => {
+  test(`${path} has the link preview of the start page`, async ({ page }) => {
     await page.goto(lang === "en" ? "/en/" : "/");
     const intro = (await page.locator("[data-intro] p").innerText()).trim();
     const logoAlt = await page.locator("h1 img").getAttribute("alt");
@@ -218,31 +249,28 @@ for (const path of [...PAGES, ...PAGES_EN, ...NOINDEX_PAGES]) {
     // One picture for every page and both languages.
     const startImage = await page.locator('meta[property="og:image"]').getAttribute("content");
     await page.goto(path);
-    const meta = await page.evaluate(() => {
-      const all = {};
-      for (const el of document.head.querySelectorAll("meta[property], meta[name]")) {
-        const key = el.getAttribute("property") ?? el.getAttribute("name");
-        all[key] = el.getAttribute("content");
-      }
-      return all;
-    });
-    const title = await page.title();
+    const meta = await previewTags(page);
+    await expectPreviewFrame(page, meta, path, lang);
     expect(meta["og:type"]).toBe("website");
-    expect(meta["og:site_name"]).toBe("Wohnentscheid Frankfurt");
-    expect(meta["og:title"]).toBe(title);
-    expect(meta["og:url"]).toBe(ORIGIN + path);
-    expect(meta["og:locale"]).toBe(lang === "de" ? "de_DE" : "en_GB");
-    expect(meta["og:locale:alternate"]).toBe(lang === "de" ? "en_GB" : "de_DE");
     expect(meta["description"]).toBe(intro);
-    expect(meta["og:description"]).toBe(intro);
-    // Absolute and https on our origin: apps ignore relative picture URLs.
     expect(meta["og:image"].startsWith(`${ORIGIN}/_astro/preview.`)).toBe(true);
-    expect(meta["og:image"]).toMatch(/\.jpe?g$/);
     expect(meta["og:image"]).toBe(startImage);
-    expect(meta["og:image:type"]).toBe("image/jpeg");
-    expect(meta["og:image:width"]).toBe("1200");
-    expect(meta["og:image:height"]).toBe("630");
     expect(meta["og:image:alt"]).toBe(`${logoAlt}. ${drawingAlt}`);
-    expect(meta["twitter:card"]).toBe("summary_large_image");
+  });
+}
+
+// Articles: their own title, teaser and picture.
+for (const { path, lang, title, teaser, coverAlt } of ARTICLE_PAGES) {
+  test(`${path} has its own link preview`, async ({ page }) => {
+    await page.goto(lang === "en" ? "/en/" : "/");
+    const startImage = await page.locator('meta[property="og:image"]').getAttribute("content");
+    await page.goto(path);
+    const meta = await previewTags(page);
+    await expectPreviewFrame(page, meta, path, lang);
+    expect(meta["og:type"]).toBe("article");
+    expect(meta["og:title"]).toBe(`${title} – Wohnentscheid Frankfurt`);
+    expect(meta["description"]).toBe(teaser);
+    expect(meta["og:image"]).not.toBe(startImage);
+    expect(meta["og:image:alt"]).toBe(coverAlt);
   });
 }

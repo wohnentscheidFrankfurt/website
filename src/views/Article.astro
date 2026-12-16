@@ -1,0 +1,150 @@
+---
+// Page of a blog article: head with the cover, the text, then the newest other articles.
+// Front matter: src/content/blog/<id>.md. Text: src/articles/<id>/de.astro and en.astro.
+// The text files hold plain <p>, <h2> and <ul> and the blocks of src/components/article/. This page sets all spacing.
+// Classes for a <p>: "lede" (first paragraph), "punch" (a sentence to remember), "call" (the big question at the end).
+import { getCollection, type CollectionEntry } from "astro:content";
+import { Picture } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import BlogCard from "../components/BlogCard.astro";
+import Figure from "../components/article/Figure.astro";
+import { localizedArticle, longDay, missingFiles, previewProblems, related, titleMeasure } from "../lib/blog";
+import type { Lang } from "../i18n/routes";
+import { ui } from "../i18n/ui";
+
+interface Props {
+  article: CollectionEntry<"blog">;
+  lang: Lang;
+}
+const { article, lang } = Astro.props;
+const articles = await getCollection("blog");
+
+const texts = import.meta.glob<{ default: typeof Figure }>("/src/articles/*/*.astro");
+const problems = [
+  ...missingFiles(articles.map(({ id }) => id), Object.keys(texts)),
+  ...previewProblems(article.id, article.data),
+];
+if (problems.length) throw new Error(problems.join("\n"));
+const { default: Text } = await texts[`/src/articles/${article.id}/${lang}.astro`]();
+
+const d = localizedArticle(article.data, lang);
+const more = related(articles, article.id);
+const photo = d.coverKind === "photo";
+// The photo covers a box as wide as the window and 78vh high, so on phones it is drawn wider than the window.
+const coverSizes = `max(100vw, ${Math.round((78 * d.cover.width) / d.cover.height)}vh)`;
+---
+<Base lang={lang} title={`${d.title} – Wohnentscheid Frankfurt`} description={d.teaser}
+  preview={{ src: d.preview, alt: d.coverAlt }} bleed>
+  <div class:list={["head", { "page-width": !photo }]} data-head data-cover={d.coverKind}>
+    <div class="ground">
+      <h1 style={`--measure: ${titleMeasure(d.title)}`}>{d.title}</h1>
+      {d.facts && (
+        <div class="facts">
+          {d.facts.map(({ label, value, unit, note }) => (
+            <div class="fact" data-fact>
+              <p class="label">{label}</p>
+              <p><strong>{value}</strong> {unit && <span>{unit}</span>}</p>
+              {note && <p>{note}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+      {photo && d.credit && <p class="credit" data-credit>{d.credit}</p>}
+    </div>
+    {photo
+      ? <Picture src={d.cover} alt={d.coverAlt} formats={["avif", "webp"]} fallbackFormat="webp"
+          widths={[640, 960, 1440, 1920, 2400]} sizes={coverSizes} loading="eager" fetchpriority="high"
+          style={d.focus && `object-position: ${d.focus}`} />
+      : <Figure src={d.cover} alt={d.coverAlt} credit={d.credit} eager />}
+  </div>
+  <div class="page-width stack-m">
+    <div class="text" data-text>
+      <time datetime={d.date.toISOString().slice(0, 10)}>{longDay(d.date, lang)}</time>
+      <Text />
+    </div>
+    {more.length > 0 && (
+      <section data-related>
+        <h2>{ui[lang].blog.more}</h2>
+        <div class="tiles">
+          {more.map((other) => <BlogCard article={other} lang={lang} size="tile" heading="h3" />)}
+        </div>
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  /* The head of a photo: the picture fills it, the text stands at the bottom. It grows with its text. */
+  [data-cover="photo"] {
+    position: relative; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden;
+    min-height: clamp(460px, 78vh, 720px); background: var(--ink); color: #fff;
+  }
+  [data-cover="photo"] :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+  /* The dark ground belongs to the text box, so it covers titles of any length. White text keeps 4.5:1 on a white
+     picture from the end of the fade on. The text lines up with the page below. */
+  [data-cover="photo"] .ground {
+    position: relative; z-index: 1;
+    padding: 112px max(var(--gutter), calc((100% - var(--width)) / 2 + var(--gutter))) 20px;
+    background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.56) 84px, rgb(0 0 0 / 0.66));
+  }
+
+  /* --measure: width of the title in characters (titleMeasure). So the longest word or half the title fills the line.
+     Above --width the title stops growing. It breaks only between words. */
+  h1 {
+    --fit: calc(1.36 * min(100vw, var(--width)) / var(--measure));
+    margin: 0 0 0 -0.03em; font-weight: 900; font-size: min(19rem, var(--fit)); line-height: 0.95;
+  }
+  [data-cover="chart"] h1 { margin: 32px 0 24px; font-weight: 800; font-size: min(6rem, var(--fit)); }
+  [data-cover="chart"] :global(figure) { margin: 24px 0 0; }
+
+  /* Up to two numbers side by side. Label, number and note line up across both. */
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; max-width: 42rem; margin-top: 12px; }
+  .fact { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; }
+  .fact p { margin: 0; font-size: 1rem; line-height: 1.4; }
+  .fact .label { align-self: end; font-family: var(--slab); font-stretch: var(--wide); font-weight: 700; font-size: 1.125rem; line-height: 1.2; }
+  .fact strong {
+    font-family: var(--slab); font-stretch: var(--wide); font-weight: 800; font-size: clamp(2.25rem, 6vw, 3.5rem);
+    line-height: 1.1; white-space: nowrap;
+  }
+  .fact span { white-space: nowrap; }
+  .credit { margin: 14px 0 0; font-size: 0.75rem; line-height: 1.4; }
+
+  /* The text: one narrow column. Blocks with data-wide use the whole page. */
+  .text { padding-top: 28px; }
+  .text time { display: block; font-size: 0.9375rem; line-height: 1.4; }
+  .text > :global(*) { max-width: 42rem; margin: 0; }
+  .text > :global([data-wide]) { max-width: var(--figure, none); }
+  .text > :global(* + *) { margin-top: 16px; }
+  .text > :global(* + ul), .text > :global(ul + *) { margin-top: 24px; }
+  .text > :global(* + figure), .text > :global(figure + *) { margin-top: 32px; }
+  .text > :global(* + [data-collage]), .text > :global([data-collage] + *) { margin-top: 44px; }
+  .text > :global(* + h2) { margin-top: 56px; }
+  .text > :global(h2 + *) { margin-top: 12px; }
+  .text > :global(h2 + [data-wide]) { margin-top: 24px; }
+  .text > :global(* + .lede) { margin-top: 12px; }
+  .text > :global(* + .punch) { margin-top: 28px; }
+  .text > :global(* + .call), .text > :global(* + [data-sources]) { margin-top: 56px; }
+  .text > :global(.call + *) { margin-top: 8px; }
+
+  .text > :global(h2) { font-size: clamp(2rem, 6vw, 3rem); line-height: 1; overflow-wrap: break-word; }
+  .text > :global(.lede) { font-size: clamp(1.375rem, 3vw, 1.625rem); line-height: 1.4; }
+  .text > :global(.punch) {
+    font-family: var(--slab); font-stretch: var(--wide); font-weight: 700; font-size: clamp(1.5rem, 3.6vw, 1.875rem);
+    line-height: 1.15; overflow-wrap: break-word;
+  }
+  .text > :global(.call) {
+    font-family: var(--slab); font-stretch: var(--tight); font-weight: 800; font-size: clamp(3.25rem, 13vw, 6rem);
+    line-height: 0.95; text-transform: uppercase;
+  }
+  /* :where keeps this weaker than the styles of a block with its own list. */
+  :global(:where([data-text] > ul)) { padding-left: 1.1em; }
+  .text :global(a) { color: inherit; text-underline-offset: 3px; }
+  .text :global(a:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  section h2 { margin: 0 0 24px; font-size: clamp(1.625rem, 4vw, 2rem); }
+  .tiles { display: grid; gap: 40px 32px; }
+  @media (min-width: 640px) {
+    .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
