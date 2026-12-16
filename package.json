@@ -11,6 +11,7 @@
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
     "test": "npm run test:api && playwright test",
     "test:api": "node --test tests/api/*.test.ts",
+    "article:preview": "node scripts/article-preview.mjs",
     "dev:api": "TOKEN_SECRET=dev-secret-0123456789 SITE_ORIGIN=http://localhost:4321 SMTP_HOST=127.0.0.1 SMTP_PORT=1025 SMTP_TLS=none node --watch api/src/main.ts"
   },
   "dependencies": {
@@ -20,6 +21,8 @@
     "photoswipe": "5.4.4"
   },
   "devDependencies": {
-    "@playwright/test": "1.64.0"
+    "@playwright/test": "1.64.0",
+    "sharp": "0.35.5",
+    "yaml": "2.9.1"
   }
 }

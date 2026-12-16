@@ -22,6 +22,7 @@ en:
   teaser: "100 years ago, Vienna started from the bottom up. What Vienna builds stays."
   coverAlt: "The Karl-Marx-Hof in Vienna, toned red: a long council block with towers, flag poles and a large arch."
   credit: "Photo: planola, Wikimedia Commons, CC BY 3.0, edited"
+  preview: ../../assets/blog/wien/preview-en.jpg
   facts:
     - label: "Council housing"
       value: "€5.50"

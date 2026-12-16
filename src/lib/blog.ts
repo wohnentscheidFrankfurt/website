@@ -12,7 +12,7 @@ interface Picture {
 export const PREVIEW_SIZE = { width: 1200, height: 630 } as const;
 
 /** A CSS position such as "72% 30%". */
-const FOCUS = /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/;
+export const FOCUS = /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/;
 
 /** A number in the article head: "Gemeindebau", "5,50 €", "je m²", "Viele bleiben ein Leben lang." */
 const fact = z.object({
