@@ -328,6 +328,43 @@ for (const lang of ["de", "en"]) {
     });
   }
 
+  test(`${lang}: a quote is set in the serif, its first quotation mark large beside it`, async ({ page }) => {
+    await openNewestWith(page, /<Quote\b/, "Quote");
+    const quotes = await page.locator("[data-quote]").evaluateAll((els) => els.map((el) => {
+      const quote = el.querySelector("blockquote");
+      const mark = quote.querySelector("[data-open]");
+      const line = document.createRange();
+      line.selectNodeContents(quote);
+      line.setStartAfter(mark);
+      return {
+        family: getComputedStyle(quote).fontFamily,
+        text: quote.textContent,
+        mark: mark.textContent,
+        times: parseFloat(getComputedStyle(mark).fontSize) / parseFloat(getComputedStyle(quote).fontSize),
+        gap: Math.min(...[...line.getClientRects()].map((r) => r.left)) - mark.getBoundingClientRect().right,
+      };
+    }));
+    expect(quotes.length).toBeGreaterThan(0);
+    for (const { family, text, mark, times, gap } of quotes) {
+      expect(family).toMatch(/^Georgia,.*serif$/);
+      // One pair of marks in the text, so a copied quote is complete.
+      expect(mark).toBe(lang === "de" ? "„" : "“");
+      expect(text.startsWith(mark)).toBe(true);
+      expect(text.split(mark)).toHaveLength(2);
+      expect(times).toBeGreaterThan(3);
+      expect(gap).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  test(`${lang}: marked words in a quote are named as our marking`, async ({ page }) => {
+    await openNewestWith(page, /<mark>/, "mark");
+    const note = lang === "de" ? "Markierung von uns." : "Our highlighting.";
+    for (const quote of await page.locator("[data-quote]").all()) {
+      const marked = await quote.locator("mark").count();
+      await expect(quote.locator("figcaption").getByText(note)).toHaveCount(marked ? 1 : 0);
+    }
+  });
+
   test(`${lang}: the sources have a heading`, async ({ page }) => {
     await openNewestWith(page, /<Sources\b/, "Sources");
     const sources = page.locator("[data-sources]");

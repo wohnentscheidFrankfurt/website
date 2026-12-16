@@ -152,7 +152,9 @@
   - Cover kind `photo` is cropped to the page and stands behind the title. `chart` stands whole below the title.
   - The text is an `.astro` file, not Markdown, because it imports its blocks and its pictures.
     The blocks are in `src/components/article/`: `Figure`, `Collage`, `Years`, `Bars`, `Quote` and `Sources`
-    (`Caption` is the caption they share).
+    (`Caption` is the caption of the pictures).
+    `Quote`: the quote is in Georgia, a system font as on the press page, so it reads as the voice of someone else.
+    Our headings stay in Archivo. Android has no Georgia and shows its own serif.
     A text file holds plain `<p>`, `<h2>` and `<ul>` and these blocks. The article view sets all spacing.
   - Order: newest first by `date`, articles of the same day by id (`sortArticles`).
   - Overview (`src/views/Blog.astro`): the newest article is the lead, the next two are rows, the rest are tiles,
@@ -168,7 +170,8 @@
     - `en.preview` is missing, but `en.cover` is set or `en.credit` differs from `credit` (`ownEnglishPreview`,
       the preview script asks the same),
     - a preview picture is not 1200×630 (`previewProblems`),
-    - a text has no `<Sources>` block, or one without a link (`sourcesProblems`).
+    - a text has no `<Sources>` block, or one without a link (`sourcesProblems`),
+    - a quote does not begin with a quotation mark (`openingMark`).
 - Spacing: one scale with two steps in `src/styles/global.css`. The frame sets the space, not the block.
   - `--space-l: clamp(96px, 12vw, 160px)`: the start page. Its blocks below the hero stand this far apart
     (`.stack-l`), and it ends this far before the band (`Base` prop `space="l"`). Landing pages leave much air
@@ -430,7 +433,7 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
   Article page: head with title, cover, numbers and day; the credit inside the head; "Weiterlesen"; a long title on
   phones and wide screens, with web fonts and without; head inside 568×320; text on a white picture keeps 4.5:1;
   a chart stands whole; long words in large type; each block on the newest article that uses it (bars on one scale,
-  collage, years, quote, sources heading).
+  collage, years, quote with its large mark and the note on marked words, sources heading).
   Overview: newest first, one link per card; full lines with any number of articles at 390, 640, 900 and 1400 px;
   lead ratio; picture sizes match the drawn size; no credit on a card; hover, reduced motion and focus ring;
   long titles and words fit every card.

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { z } from "astro/zod";
 import {
   articleEntry, articlePath, articleProblems, barBoxes, cropBox, idProblems, localizedArticle, longDay,
-  missingFiles, previewProblems, related, sourcesProblems, sortArticles, titleMeasure, widestWord,
+  missingFiles, openingMark, previewProblems, related, sourcesProblems, sortArticles, titleMeasure, widestWord,
 } from "../../src/lib/blog.ts";
 
 // Stand-in for Astro's image(): any object with width and height.
@@ -256,4 +256,11 @@ test("a sources block without a link is a problem, a look back may go without", 
 test("articlePath gives the page of an article", () => {
   expect(articlePath("de", "wien")).toBe("/blog/wien/");
   expect(articlePath("en", "wien")).toBe("/en/blog/wien/");
+});
+
+test("openingMark splits the first quotation mark from a quote and keeps the rest", () => {
+  expect(openingMark("„Der <mark>Boden</mark> …“")).toEqual({ mark: "„", rest: "Der <mark>Boden</mark> …“" });
+  expect(openingMark("\n  “The ‘land’ …”\n")).toEqual({ mark: "“", rest: "The ‘land’ …”" });
+  expect(openingMark("Der Boden …“")).toBeNull();
+  expect(openingMark('"Der Boden …"')).toBeNull();
 });

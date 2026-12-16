@@ -1,19 +1,59 @@
 ---
-// A quote with its origin below: who said it, and when. The quote itself is the slot, with its quotation marks.
-import Caption from "./Caption.astro";
+// A quote with its origin below: who said it, when and where. The slot is the quote with both quotation marks.
+// The first mark is drawn large beside the quote. It stays part of the text, for copies and screen readers.
+// <mark> in the quote is a text marker on the words that matter. The origin then says that the marking is ours.
+import { langOf } from "../../i18n/routes";
+import { ui } from "../../i18n/ui";
+import { openingMark } from "../../lib/blog";
 
 interface Props {
-  /** Day or year and origin: "September 1945, Frankfurter CDU". */
-  source: string;
+  /** "Frankfurter CDU" */
+  who: string;
+  /** Day, month or year: "September 1945". */
+  when: string;
+  /** The work it stands in: "Politische Leitsätze". */
+  work: string;
 }
-const { source } = Astro.props;
+const { who, when, work } = Astro.props;
+const html = await Astro.slots.render("default");
+const quote = openingMark(html);
+if (!quote) throw new Error(`Quote "${who}, ${when}" must begin with „ or “`);
+const marked = html.includes("<mark");
 ---
 <figure data-quote>
-  <blockquote><slot /></blockquote>
-  <Caption caption={source} />
+  <blockquote><span class="open" data-open>{quote.mark}</span><Fragment set:html={quote.rest} /></blockquote>
+  <figcaption>
+    <b>{who}, {when}</b>
+    <span>{work}{marked && `. ${ui[langOf(Astro.url.pathname)].blog.marked}`}</span>
+  </figcaption>
 </figure>
 
 <style>
-  figure { padding-left: 20px; border-left: 4px solid var(--ink); }
-  blockquote { margin: 0; }
+  /* --mark: font size of the large quotation mark. The text stands right of it. */
+  figure { --mark: 6rem; position: relative; padding-left: calc(0.47 * var(--mark)); }
+
+  /* Georgia like the quotes on the press page (PressClip.astro). Android has no Georgia and takes its own serif. */
+  blockquote { margin: 0; font: italic 400 clamp(1.25rem, 3.1vw, 1.4375rem)/1.5 Georgia, "Times New Roman", serif; }
+
+  /* The box of the mark reaches over the text above, so it takes no clicks. „ stands on the baseline and “ hangs at the
+     top, so each has its own shift to the first line. */
+  .open {
+    position: absolute; top: calc(-0.66 * var(--mark)); left: 0; pointer-events: none;
+    font: 900 var(--mark)/1 var(--slab); font-stretch: var(--tight);
+  }
+  .open:lang(en) { top: calc(-0.13 * var(--mark)); }
+
+  /* The orange marker of our posts: #ec6a08 at 45 % on white. Ink on it has 11.3:1. Each line gets its own slanted stroke. */
+  blockquote :global(mark) {
+    margin: 0 -0.1em; padding: 0.04em 0.2em; color: inherit;
+    background: linear-gradient(176deg, transparent 6%, #f6bc90 10%, #f6bc90 90%, transparent 94%);
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+
+  figcaption { margin-top: 14px; font-size: 0.875rem; line-height: 1.4; }
+  figcaption :is(b, span) { display: block; }
+
+  @media (min-width: 640px) {
+    figure { --mark: 9rem; }
+  }
 </style>

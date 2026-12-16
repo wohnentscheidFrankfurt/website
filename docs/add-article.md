@@ -186,14 +186,19 @@ Where a colour stands for a group on the slides, keep the colours of the slides 
 With `part: { value: 620, text: "~62\u00a0%" }` a bar becomes a frame, and only the part is filled: the rent as a part
 of the wage. `part.value` has the unit of `value`. The text in it is white, so take a dark colour.
 
-**Quote**: a quote with its origin below: day or year, and who said it. Keep the exact wording and spelling of the
-source. Mark a gap with `[…]`. In English say once, in the sources block, that the translation is ours.
+**Quote**: a quote with its origin below: `who` said it, `when`, and the `work` it stands in. Keep the exact wording and
+spelling of the source. Mark a gap with `[…]`. In English say once, in the sources block, that the translation is ours.
 
 ```astro
-<Quote source="September 1945, Frankfurter CDU">„Der Wiederaufbau der zerstörten Städte …“</Quote>
+<Quote who="Frankfurter CDU" when="September 1945" work="Politische Leitsätze">„Der Wiederaufbau der zerstörten Städte
+darf aber <mark>nicht allein der privaten Initiative</mark> überlassen bleiben.“</Quote>
 ```
 
-With a no-break space the origin needs braces, like every string of a block: `source={"§\u00a01 Absatz 2, 1950"}`.
+The text has both quotation marks: `„…“` in German, `“…”` in English. The block draws the first one large.
+Without it the build stops.
+`<mark>` is a text marker on the few words that matter. It is optional. The note that the marking is ours comes by itself.
+Take the marked words of the slides. Mark the same words in both languages. The marked words alone must not say more than the whole sentence.
+With a no-break space a string needs braces, like every string of a block: `work={"§\u00a01 Absatz 2"}`.
 
 **Sources**: the last block. First a list, each entry with claim, source and link. Then the picture credits.
 

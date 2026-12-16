@@ -79,8 +79,9 @@ export interface Ui {
     kinds: Record<PressKind, string>;
     from: string;
   };
-  // Overview of the blog: heading and meta description. Article pages: headings of the sources and of the other articles.
-  blog: { title: string; description: string; sources: string; more: string };
+  // Overview of the blog: heading and meta description. Article pages: headings of the sources and of the other articles,
+  // and the note below a quote with marked words.
+  blog: { title: string; description: string; sources: string; more: string; marked: string };
   signup: {
     thanksTitle: string;
     thanksP1: string;
@@ -201,6 +202,7 @@ const de: Ui = {
     description: "Unser Blog: Zahlen, Geschichte und Rückblicke. Es geht ums Wohnen, in Frankfurt und anderswo.",
     sources: "Quellen",
     more: "Weiterlesen",
+    marked: "Markierung von uns.",
   },
   signup: {
     thanksTitle: "Fast geschafft",
@@ -322,6 +324,7 @@ const en: Ui = {
     description: "Our blog: figures, history and look-backs. It is about housing, in Frankfurt and elsewhere.",
     sources: "Sources",
     more: "Read more",
+    marked: "Our highlighting.",
   },
   signup: {
     thanksTitle: "Almost done",

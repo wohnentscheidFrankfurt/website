@@ -134,6 +134,12 @@ export function sourcesProblems(id: string, lang: Lang, recap: boolean, text: st
   return [];
 }
 
+/** The opening quotation mark of a quote („ or “) and the rest of it. null when the quote begins without one. */
+export function openingMark(quote: string): { mark: string; rest: string } | null {
+  const text = quote.trim();
+  return /^[„“]/.test(text) ? { mark: text[0], rest: text.slice(1) } : null;
+}
+
 interface Dated {
   id: string;
   data: { date: Date };
