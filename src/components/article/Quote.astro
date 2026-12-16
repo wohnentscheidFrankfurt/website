@@ -4,7 +4,7 @@
 // <mark> in the quote is a text marker on the words that matter. The origin then says that the marking is ours.
 import { langOf } from "../../i18n/routes";
 import { ui } from "../../i18n/ui";
-import { openingMark } from "../../lib/blog";
+import { OPENING_MARK, openingMark } from "../../lib/blog";
 
 interface Props {
   /** "Frankfurter CDU" */
@@ -15,16 +15,17 @@ interface Props {
   work: string;
 }
 const { who, when, work } = Astro.props;
+const lang = langOf(Astro.url.pathname);
 const html = await Astro.slots.render("default");
-const quote = openingMark(html);
-if (!quote) throw new Error(`Quote "${who}, ${when}" must begin with „ or “`);
+const quote = openingMark(html, lang);
+if (!quote) throw new Error(`Quote "${who}, ${when}" must begin with ${OPENING_MARK[lang]}`);
 const marked = html.includes("<mark");
 ---
 <figure data-quote>
   <blockquote><span class="open" data-open>{quote.mark}</span><Fragment set:html={quote.rest} /></blockquote>
   <figcaption>
     <b>{who}, {when}</b>
-    <span>{work}{marked && `. ${ui[langOf(Astro.url.pathname)].blog.marked}`}</span>
+    <span>{work}{marked && `. ${ui[lang].blog.marked}`}</span>
   </figcaption>
 </figure>
 
@@ -55,5 +56,12 @@ const marked = html.includes("<mark");
 
   @media (min-width: 640px) {
     figure { --mark: 9rem; }
+  }
+
+  /* Forced colours (Windows high contrast) drop the gradient, so the marker takes the system's colours. The system also
+     paints a plate behind text: behind the tall box of the mark it would cover the text above. */
+  @media (forced-colors: active) {
+    blockquote :global(mark) { background: Mark; color: MarkText; }
+    .open { forced-color-adjust: none; color: CanvasText; }
   }
 </style>

@@ -134,10 +134,14 @@ export function sourcesProblems(id: string, lang: Lang, recap: boolean, text: st
   return [];
 }
 
-/** The opening quotation mark of a quote („ or “) and the rest of it. null when the quote begins without one. */
-export function openingMark(quote: string): { mark: string; rest: string } | null {
+/** How a quote begins in each language of the site. */
+export const OPENING_MARK: Record<Lang, string> = { de: "„", en: "“" };
+
+/** Splits the opening quotation mark of the language from a quote. null when the quote begins without it. */
+export function openingMark(quote: string, lang: Lang): { mark: string; rest: string } | null {
   const text = quote.trim();
-  return /^[„“]/.test(text) ? { mark: text[0], rest: text.slice(1) } : null;
+  const mark = OPENING_MARK[lang];
+  return text.startsWith(mark) ? { mark, rest: text.slice(mark.length) } : null;
 }
 
 interface Dated {

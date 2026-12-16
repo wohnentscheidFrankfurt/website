@@ -7,6 +7,8 @@ import { ARTICLES, ARTICLE_PAGES, HEAD_PAGES, SAMPLE_PAGES, newestWith } from ".
 import { titleMeasure, widestWord } from "../src/lib/blog.ts";
 
 const DESKTOP = "desktop-chrome";
+// A quote with marked words.
+const MARKED = /<Quote\b[^]*?<mark>[^]*?<\/Quote>/;
 // Two long words.
 const LONG_TITLE = "Zwischennutzung in Büroleerstand";
 // Single words with many wide letters. In capitals, "ß" becomes "SS".
@@ -347,22 +349,36 @@ for (const lang of ["de", "en"]) {
     expect(quotes.length).toBeGreaterThan(0);
     for (const { family, text, mark, times, gap } of quotes) {
       expect(family).toMatch(/^Georgia,.*serif$/);
-      // One pair of marks in the text, so a copied quote is complete.
+      // The large mark is part of the text, once, so a copied quote is complete.
       expect(mark).toBe(lang === "de" ? "„" : "“");
       expect(text.startsWith(mark)).toBe(true);
-      expect(text.split(mark)).toHaveLength(2);
+      expect(text[1]).not.toBe(mark);
       expect(times).toBeGreaterThan(3);
       expect(gap).toBeGreaterThanOrEqual(0);
     }
   });
 
   test(`${lang}: marked words in a quote are named as our marking`, async ({ page }) => {
-    await openNewestWith(page, /<mark>/, "mark");
+    await openNewestWith(page, MARKED, "mark");
     const note = lang === "de" ? "Markierung von uns." : "Our highlighting.";
+    await expect(page.locator("[data-quote] mark")).not.toHaveCount(0);
     for (const quote of await page.locator("[data-quote]").all()) {
       const marked = await quote.locator("mark").count();
       await expect(quote.locator("figcaption").getByText(note)).toHaveCount(marked ? 1 : 0);
     }
+  });
+
+  // Windows high contrast drops gradients. Without a ground of its own the marked text would have no contrast.
+  test(`${lang}: marked words keep a ground in forced colours`, async ({ page }, info) => {
+    test.skip(info.project.name !== DESKTOP, "only Chrome on the desktop can force colours here");
+    await page.emulateMedia({ forcedColors: "active", colorScheme: "dark" });
+    await openNewestWith(page, MARKED, "mark");
+    const { ground, text } = await page.locator("[data-quote] mark").first().evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { ground: s.backgroundColor, text: s.color };
+    });
+    expect(ground).not.toBe("rgba(0, 0, 0, 0)");
+    expect(ground).not.toBe(text);
   });
 
   test(`${lang}: the sources have a heading`, async ({ page }) => {

@@ -190,14 +190,16 @@ of the wage. `part.value` has the unit of `value`. The text in it is white, so t
 spelling of the source. Mark a gap with `[…]`. In English say once, in the sources block, that the translation is ours.
 
 ```astro
-<Quote who="Frankfurter CDU" when="September 1945" work="Politische Leitsätze">„Der Wiederaufbau der zerstörten Städte
-darf aber <mark>nicht allein der privaten Initiative</mark> überlassen bleiben.“</Quote>
+<Quote who="Frankfurter CDU" when="September 1945" work="Politische Leitsätze">„Der Wiederaufbau der zerstörten Städte,
+insbesondere der Wohnungsbau, darf aber <mark>nicht allein der privaten Initiative</mark> und den ‚guten Beziehungen‘
+überlassen bleiben.“</Quote>
 ```
 
 The text has both quotation marks: `„…“` in German, `“…”` in English. The block draws the first one large.
 Without it the build stops.
 `<mark>` is a text marker on the few words that matter. It is optional. The note that the marking is ours comes by itself.
-Take the marked words of the slides. Mark the same words in both languages. The marked words alone must not say more than the whole sentence.
+Take the marked words of the slides. Mark the same passage in both languages, as far as the
+grammar allows. The marked words alone must not say more than the whole sentence.
 With a no-break space a string needs braces, like every string of a block: `work={"§\u00a01 Absatz 2"}`.
 
 **Sources**: the last block. First a list, each entry with claim, source and link. Then the picture credits.

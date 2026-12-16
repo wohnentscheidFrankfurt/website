@@ -258,9 +258,12 @@ test("articlePath gives the page of an article", () => {
   expect(articlePath("en", "wien")).toBe("/en/blog/wien/");
 });
 
-test("openingMark splits the first quotation mark from a quote and keeps the rest", () => {
-  expect(openingMark("„Der <mark>Boden</mark> …“")).toEqual({ mark: "„", rest: "Der <mark>Boden</mark> …“" });
-  expect(openingMark("\n  “The ‘land’ …”\n")).toEqual({ mark: "“", rest: "The ‘land’ …”" });
-  expect(openingMark("Der Boden …“")).toBeNull();
-  expect(openingMark('"Der Boden …"')).toBeNull();
+test("openingMark splits the first quotation mark of the language from a quote", () => {
+  expect(openingMark("„Der <mark>Boden</mark> …“", "de")).toEqual({ mark: "„", rest: "Der <mark>Boden</mark> …“" });
+  expect(openingMark("\n  “The ‘land’ …”\n", "en")).toEqual({ mark: "“", rest: "The ‘land’ …”" });
+  expect(openingMark("Der Boden …“", "de")).toBeNull();
+  expect(openingMark('"Der Boden …"', "de")).toBeNull();
+  // The marks of the other language.
+  expect(openingMark("“The land …”", "de")).toBeNull();
+  expect(openingMark("„Der Boden …“", "en")).toBeNull();
 });
