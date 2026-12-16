@@ -307,7 +307,8 @@ Share sticker: a turquoise circle (#16cccc, the opposite of the flyer's red) on 
 word and icon (9.5:1), white ring, black offset shadow. Paper plane and "Teilen" when it can share, arrow down and
 "Sichern" when it saves. The word is short to fit the circle; `aria-label` holds "Flyer teilen" or "Flyer speichern".
 Only icon and word tilt: a tilted box would grow sideways and make phones scroll. It hangs 8 px over the flyer's
-edge, inside the 16 px gutter. It covers the end of the flyer's last lines; the shared image is complete.
+right edge, inside the 16 px gutter, and far below its bottom edge. It covers only the flyer's bottom strip, so all its
+text stays readable. A test checks that.
 
 Link preview and icons: every page built by Astro carries Open Graph tags (`Base.astro`), noindex pages too.
 A shared link then shows the start page drawing with the red logo, title and intro, instead of a guessed image.

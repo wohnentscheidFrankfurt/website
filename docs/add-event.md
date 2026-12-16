@@ -22,8 +22,7 @@
 6. Optional flyer: set `flyer` and `flyerAlt`, both or none. The build fails if only one is set.
    Put the file in `src/assets/events/<file-name>/flyer.png`. Cut off the white print margin first.
    `flyer` points to it. `flyerAlt` repeats the full text of the flyer.
-   Keep the lower right corner free of text, about 310 × 260 px on a flyer 1060 px wide: on phones the share sticker
-   covers that much.
+   Keep the bottom 5 % of the flyer free of text: the share sticker covers a bit of it on the right.
    The sticker on the flyer shares or saves this image. Nothing to do for it.
 7. Add the `en:` block. It is required.
    `title` and `imageAlt` are always needed.

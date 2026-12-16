@@ -264,12 +264,13 @@ const fileName = shareFileName(event.id, lang, lang === "en" && d.en.flyer !== u
   /* The share sticker: turquoise, the opposite of the flyer's red, so it stands out from the flyer.
      Black text (9.5:1), a white ring and a black offset shadow like a misprint.
      Only the icon and the word tilt. A tilted box would grow sideways and make phones scroll.
+     It hangs far below the flyer: only its top 24 px cover the flyer's bottom edge, so no text hides behind it.
      It hangs 8 px over the flyer's right edge: with its shadow and hover scale, that stays inside the 16 px gutter.
      z-index keeps it above the flyer when the flyer grows on hover. */
   .share {
     position: absolute;
     right: -8px;
-    bottom: -26px;
+    bottom: -88px;
     z-index: 1;
     box-sizing: border-box;
     display: grid;

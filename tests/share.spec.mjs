@@ -211,6 +211,10 @@ for (const path of PAGES) {
     expect(l.x + l.width).toBeGreaterThan(f.x + f.width);
     expect(l.y).toBeLessThan(f.y + f.height);
     expect(l.y + l.height).toBeGreaterThan(f.y + f.height);
+    // It covers only the flyer's bottom strip, so the text above stays readable. The next heading stays free too.
+    expect(f.y + f.height - l.y).toBeLessThan(f.height * 0.055);
+    const heading = await page.locator("main [data-next] ~ section h2").first().boundingBox();
+    expect(heading.y - (l.y + l.height)).toBeGreaterThan(4); // 4 px: its shadow
     expect(await shareLink(page).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(TURQUOISE);
     // A tap on the sticker hits the sticker, not the flyer link below it.
     expect(await stickerOnTop(page)).toBe(true);
