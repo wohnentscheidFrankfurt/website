@@ -334,7 +334,7 @@ The title is set in heavy type, as large as the line allows. The head of a chart
 whole chart. The numbers (`facts`) are a label, a large number, a unit and a note.
 Cards: the lead of a photo article has its text on the picture. The lead of a chart stands whole on light grey with
 black text below. A row has the picture on the left from 640 px, a tile has it on top and no teaser.
-The credit of a cover sits in the upper right corner of the picture, above a chart so that it covers no number.
+A card shows no credit. The credit of a cover stands in its article and in the link preview.
 A card grows with a soft shadow on hover like the flyer, only with a real pointer and not with reduced motion.
 
 Band "Bleib informiert": black, white text, white buttons, white focus rings. From 900 px three columns
@@ -431,7 +431,7 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
   a chart stands whole; long words in large type; each block on the newest article that uses it (bars on one scale,
   collage, years, quote, sources heading).
   Overview: newest first, one link per card; full lines with any number of articles at 390, 640, 900 and 1400 px;
-  lead ratio; picture sizes match the drawn size; credits keep 4.5:1; hover, reduced motion and focus ring;
+  lead ratio; picture sizes match the drawn size; no credit on a card; hover, reduced motion and focus ring;
   long titles and words fit every card.
 - `tests/menu.spec.mjs`: the heart as brand (links home, size, link name), desktop bar,
   burger switch at 900 px. Phone menu (open, close, focus), sticky header.

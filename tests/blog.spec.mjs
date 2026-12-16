@@ -123,12 +123,9 @@ for (const { id, path, lang } of SAMPLE_PAGES) {
       await expect(link).toHaveCount(1);
       await expect(link).toHaveAttribute("href", other.path);
       await expect(link).toHaveAccessibleName(other.title);
-      await expect(cards.nth(i).locator("[data-credit]")).toHaveCount(other.credit ? 1 : 0);
-      if (other.credit) {
-        await expect(cards.nth(i).locator("[data-credit]")).toHaveText(other.credit);
-        await expectReadable(cards.nth(i).locator("[data-credit]"));
-      }
     }
+    // The credit stands in the article the card leads to.
+    await expect(section.locator("[data-credit]")).toHaveCount(0);
   });
 }
 
@@ -366,7 +363,7 @@ const setCount = (page, count) =>
   }, count);
 
 // With sizes, naturalWidth is the width the browser was told. It matches the width the picture is drawn with in its frame.
-// A cropped photo is drawn wider than the frame. The strip of a credit makes a chart smaller, so it does not count.
+// A cropped photo is drawn wider than the frame.
 async function expectFittingPicture(img) {
   await img.scrollIntoViewIfNeeded();
   await img.evaluate((el) => el.decode());
@@ -411,9 +408,10 @@ for (const { path, lang } of OVERVIEWS) {
       await expect(card.locator("img")).toHaveAttribute("loading", i === 0 ? "eager" : "lazy");
       // The tiles have no teaser.
       await expect(card.locator("p")).toHaveText(i < 3 ? [a.teaser] : []);
-      await expect(card.locator("[data-credit]")).toHaveText(a.credit ? [a.credit] : []);
-      for (const text of await card.locator("h2, p, time, [data-credit]").all()) await expectReadable(text);
+      for (const text of await card.locator("h2, p, time").all()) await expectReadable(text);
     }
+    // The credits stand in the articles.
+    await expect(page.locator("[data-blog] [data-credit]")).toHaveCount(0);
   });
 
   for (const width of [390, 640, 900, 1400]) {
@@ -492,10 +490,7 @@ for (const { path, lang } of OVERVIEWS) {
   test(`${path}: the browser gets pictures in the size it draws`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator("[data-card] img")).toHaveCount(list.length);
-    for (const credit of [null, "Daten: Statistisches Bundesamt, Mikrozensus 2022, dl-de/by-2-0, eigene Berechnung"]) {
-      if (credit) await page.locator("[data-card] [data-credit]").evaluateAll((els, t) => els.forEach((el) => { el.textContent = t; }), credit);
-      for (const img of await page.locator("[data-card] img").all()) await expectFittingPicture(img);
-    }
+    for (const img of await page.locator("[data-card] img").all()) await expectFittingPicture(img);
   });
 
   test(`${path}: the photo of the lead fits every width`, async ({ page }, info) => {
@@ -524,18 +519,6 @@ for (const { path, lang } of OVERVIEWS) {
       };
     });
     expect(loaded).toBeGreaterThanOrEqual(Math.min(needed, largest) * 0.95);
-  });
-
-  test(`${path}: no credit covers a chart`, async ({ page }, info) => {
-    test.skip(info.project.name !== DESKTOP, "sets its own sizes");
-    await page.goto(path);
-    await setLeadKind(page, "chart");
-    for (const width of [320, 390, 640, 900, 1400]) {
-      await page.setViewportSize({ width, height: 900 });
-      const gaps = await page.locator('[data-kind="chart"]:has([data-credit])').evaluateAll((els) => els.map((el) =>
-        el.querySelector("img").getBoundingClientRect().top - el.querySelector("[data-credit]").getBoundingClientRect().bottom));
-      for (const gap of gaps) expect(gap, `${width}`).toBeGreaterThanOrEqual(-0.5);
-    }
   });
 
   test(`${path}: a card grows with a shadow, only with a real pointer`, async ({ page }, info) => {
@@ -670,7 +653,7 @@ for (const { path, lang } of OVERVIEWS) {
 
   // Review focus: white text on the brightest picture there is.
   for (const width of [1400, 640, 320]) {
-    test(`${path}: the lead and all credits keep 4.5:1 on white pictures at ${width} px`, async ({ page }, info) => {
+    test(`${path}: the lead keeps 4.5:1 on a white picture at ${width} px`, async ({ page }, info) => {
       test.skip(info.project.name !== DESKTOP, "sets its own size");
       // Tall, so the bar at the bottom of small windows covers no card.
       await page.setViewportSize({ width, height: 3000 });
@@ -679,9 +662,8 @@ for (const { path, lang } of OVERVIEWS) {
       await page.evaluate(() => document.fonts.ready);
       for (const title of [null, LONG_TITLE]) {
         if (title) await setLeadTitle(page, title);
-        await expectContrastOnWhite(page, PHOTO_LEAD, "h2, p, time, [data-credit]");
+        await expectContrastOnWhite(page, PHOTO_LEAD, "h2, p, time");
       }
-      if (list.slice(1).some((a) => a.credit)) await expectContrastOnWhite(page, "[data-blog]", ":not([data-card=lead]) > a [data-credit]");
     });
   }
 

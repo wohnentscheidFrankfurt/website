@@ -3,7 +3,7 @@
 // size: "lead" has the text on the picture, "row" has the picture on the left, "tile" has it on top and no teaser.
 // On phones a row has its picture on top too. The grid around the cards sets their place (src/views/Blog.astro).
 // "Read more" below an article shows tiles.
-// The cover's credit stands on the picture, or above a chart (rights condition). A chart is shown whole on light grey.
+// A chart is shown whole on light grey. The credit of the cover stands in the article, not on the card.
 import { Picture } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import { articlePath, localizedArticle, longDay, widestWord } from "../lib/blog";
@@ -50,7 +50,6 @@ const sizes = [
         widths={lead ? [640, 960, 1440, 1920, 2400] : [400, 800, 1200]} sizes={sizes}
         loading={lead ? "eager" : "lazy"} fetchpriority={lead ? "high" : undefined}
         style={d.focus && `--focus: ${d.focus}`} />
-      {d.credit && <span class="credit" data-credit>{d.credit}</span>}
     </span>
     <div class="text">
       <Heading id={id} class="title" style={lead && `--widest: ${widestWord(d.title)}`}>{d.title}</Heading>
@@ -69,15 +68,7 @@ const sizes = [
   .pic :global(img) {
     display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50% 50%);
   }
-  .credit {
-    position: absolute; top: 0; right: 0; z-index: 1; padding: 3px 8px; border-bottom-left-radius: 8px;
-    background: rgb(0 0 0 / 0.6); color: #fff; font-size: 0.75rem; line-height: 1.4;
-  }
 
-  /* The credit of a chart has its own strip above the chart, so it covers no number. */
-  [data-kind="chart"] .pic { display: flex; flex-direction: column; }
-  [data-kind="chart"] .pic :global(picture) { flex: 1; min-height: 0; }
-  [data-kind="chart"] .credit { position: relative; order: -1; align-self: flex-end; }
   /* A thin dark veil turns the chart's white and its margin into the same light grey (#efeeec in the design). */
   [data-kind="chart"] .pic :global(img) {
     box-sizing: border-box; padding: 14px; background: #fff; object-fit: contain; object-position: center;

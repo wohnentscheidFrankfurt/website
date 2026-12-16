@@ -240,7 +240,8 @@ A link to a German page carries `hreflang="de"`. Its text carries `lang="de"` wh
 
 ## Rights
 
-- Every picture by other people has a `credit`. The page prints it on or below the picture, the script in the preview.
+- Every picture by other people has a `credit`. The article prints it on or below the picture, the script in the preview.
+  The cards of the overview show no credit.
 - Write `credit="© Name"` on a Figure, `credit: "© Name"` in a Collage or in the front matter.
 - The sources block names the licence, with links to the original and to the licence.
   Without a licence, but with a permission, write "mit Erlaubnis", in English "with permission".
