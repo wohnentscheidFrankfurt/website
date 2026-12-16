@@ -1,0 +1,38 @@
+---
+import Bars from "../../components/article/Bars.astro";
+import Figure from "../../components/article/Figure.astro";
+import Sources from "../../components/article/Sources.astro";
+import ohneInflation from "../../assets/blog/mieten-in-frankfurt/ohne-inflation-en.png";
+---
+<p class="lede">Since 2017, the rents of new contracts in Frankfurt have risen more than prices and wages. Even without inflation, they were about 9% higher in 2025.</p>
+<p>From 2017 to 2025, the rents of new contracts rose by 37%. Wages in Hessen rose by 30% and prices by 25%. In older contracts, the rents rose by 16%.</p>
+
+<h2>The number of dwellings has grown faster than the population.</h2>
+<p>Since 2017, there are 7% more dwellings and 2% more residents. These are the figures for the end of 2025.</p>
+<p class="punch">The rents of new contracts have grown faster still.</p>
+<Figure src={ohneInflation} alt="Line chart: change from 2017 to 2025, adjusted for inflation. Rents of new contracts +9%, wages in Hessen +4%, prices ±0%, rents of older contracts −7%. The older contracts were lowest in 2023, at almost −10%." />
+
+<h2>Rent does not hit everyone the same.</h2>
+<p>After Munich, Frankfurt has the highest rents of all big cities in Germany. People with low wages spend a much bigger part of their wage on housing.</p>
+<Bars title="Warm rent of ~€993 as a part of the net wage"
+  note={"As of 2025. Minimum wage €12.82 an hour, new rental contract, 55 m², one person, full time. Each bar is the net wage of one month, and the red part is the warm rent: the rent with heating and service charges."}
+  bars={[
+    { label: "Minimum wage, ~€612 left", value: 1605, text: "~€1,605", color: "#d40000", part: { value: 993, text: "~62%" } },
+    { label: "Median wage, ~€2,170 left", value: 3163, text: "~€3,163", color: "#d40000", part: { value: 993, text: "~31%" } },
+    { label: "High wage, ~€3,709 left", value: 4703, text: "~€4,703", color: "#d40000", part: { value: 993, text: "~21%" } },
+  ]} />
+
+<p class="call">What is your experience?</p>
+<p><a href="mailto:info@wohnentscheid-frankfurt.de">Write to us</a>.</p>
+
+<Sources lang="en">
+  <p>The sources are in German.</p>
+  <ul>
+    <li>Rents of new and older contracts: City of Frankfurt, rent index (<span lang="de">Mietspiegel</span>) 2018 to 2026, rent per&nbsp;m² without heating and service charges, as of 1 July 2025. New contracts began in the six years before the survey; in 2017, in the four years before it. Subsidised dwellings with a restricted rent do not count.</li>
+    <li>Prices and wages: <span lang="de">Hessisches Statistisches Landesamt</span>, consumer price index of Hessen, July 2025, and wage index of Hessen (<span lang="de">Nominallohnindex</span>), third quarter of 2025</li>
+    <li>Dwellings and residents: <span lang="de">Hessisches Statistisches Landesamt</span>, updated figures (<span lang="de">Fortschreibung</span>), 31 December 2025. The census of 2022 revised both numbers down. Calculated on the same basis, the dwellings have grown by 7.8% since 2017 and the population by 5.3%.</li>
+    <li>Rents of the big cities: <span lang="de">Statistisches Bundesamt</span>, <a href="https://www.destatis.de/DE/Presse/Pressemitteilungen/Zensus2022-Pressemitteilungen/PM_zenus2022_45.html" hreflang="de">Zensus 2022</a>, rent per&nbsp;m² without heating and service charges, all current contracts</li>
+    <li>Rent and wages: our example calculation. Sources: <span lang="de">Frankfurter Mietspiegel</span> 2026, <span lang="de">Bundesagentur für Arbeit</span>, <span lang="de">Bundesministerium der Finanzen</span>, <span lang="de">Hessisches Statistisches Landesamt</span>. Tax class I, no children, no church tax. The median wage is the median of the full-time employees who live in Frankfurt. The high wage equals the pension insurance contribution ceiling.</li>
+    <li>All sources and calculations in detail: our map <a href="/en/sozialraum-frankfurt/" lang="de" hreflang="en">Sozialraum Frankfurt</a></li>
+  </ul>
+</Sources>

@@ -1,0 +1,37 @@
+---
+import Bars from "../../components/article/Bars.astro";
+import Figure from "../../components/article/Figure.astro";
+import Sources from "../../components/article/Sources.astro";
+import ohneInflation from "../../assets/blog/mieten-in-frankfurt/ohne-inflation.png";
+---
+<p class="lede">Seit 2017 sind die Mieten neuer Verträge in Frankfurt stärker gestiegen als Preise und Löhne. Auch ohne Inflation lagen sie 2025 rund 9&nbsp;% höher.</p>
+<p>Von 2017 bis 2025 stiegen die Mieten neuer Verträge um 37&nbsp;%. Die Löhne in Hessen stiegen um 30&nbsp;% und die Preise um 25&nbsp;%. Bei älteren Verträgen stiegen die Mieten um 16&nbsp;%.</p>
+
+<h2>Die Zahl der Wohnungen wuchs schneller als die Bevölkerung.</h2>
+<p>Seit 2017 gibt es 7&nbsp;% mehr Wohnungen und 2&nbsp;% mehr Einwohner*innen. Das ist der Stand von Ende 2025.</p>
+<p class="punch">Die Mieten neuer Verträge wuchsen noch schneller.</p>
+<Figure src={ohneInflation} alt="Liniendiagramm: Veränderung von 2017 bis 2025, inflationsbereinigt. Mieten neuer Verträge +9 %, Löhne in Hessen +4 %, Preise ±0 %, Mieten älterer Verträge −7 %. Am tiefsten lagen die älteren Verträge 2023, bei fast −10 %." />
+
+<h2>Die Miete trifft nicht alle gleich.</h2>
+<p>Frankfurt hat nach München die höchsten Mieten aller deutschen Großstädte. Wer wenig verdient, gibt einen viel größeren Teil des Lohns für die Wohnung aus.</p>
+<Bars title={"Warmmiete ~993 € als Teil des Nettolohns"}
+  note={"Stand 2025. Mindestlohn 12,82 € pro Stunde, neuer Mietvertrag, 55 m², eine Person, Vollzeit. Jeder Balken ist der Nettolohn eines Monats, der rote Teil die Warmmiete."}
+  bars={[
+    { label: "Mindestlohn, es bleiben ~612 €", value: 1605, text: "~1.605 €", color: "#d40000", part: { value: 993, text: "~62 %" } },
+    { label: "Mittlerer Lohn, es bleiben ~2.170 €", value: 3163, text: "~3.163 €", color: "#d40000", part: { value: 993, text: "~31 %" } },
+    { label: "Hoher Lohn, es bleiben ~3.709 €", value: 4703, text: "~4.703 €", color: "#d40000", part: { value: 993, text: "~21 %" } },
+  ]} />
+
+<p class="call">Welche Erfahrungen machst Du?</p>
+<p><a href="mailto:info@wohnentscheid-frankfurt.de">Schreib uns</a>.</p>
+
+<Sources lang="de">
+  <ul>
+    <li>Mieten neuer und älterer Verträge: Stadt Frankfurt, Mietspiegel 2018 bis 2026, Nettokaltmiete je&nbsp;m², Stand 1. Juli 2025. Neue Verträge haben in den sechs Jahren vor der Erhebung begonnen, 2017 in den vier Jahren davor. Geförderte Wohnungen mit gebundener Miete zählen nicht mit.</li>
+    <li>Preise und Löhne: Hessisches Statistisches Landesamt, Verbraucherpreisindex Hessen, Juli 2025, und Nominallohnindex Hessen, 3. Quartal 2025</li>
+    <li>Wohnungen und Einwohner*innen: Hessisches Statistisches Landesamt, Fortschreibung, 31. Dezember 2025. Der Zensus 2022 hat beide Zahlen nach unten korrigiert. Auf gleicher Grundlage gerechnet wuchsen die Wohnungen seit 2017 um 7,8&nbsp;% und die Bevölkerung um 5,3&nbsp;%.</li>
+    <li>Mieten der Großstädte: Statistisches Bundesamt, <a href="https://www.destatis.de/DE/Presse/Pressemitteilungen/Zensus2022-Pressemitteilungen/PM_zenus2022_45.html">Zensus 2022</a>, Nettokaltmiete je&nbsp;m² aller laufenden Verträge</li>
+    <li>Miete und Lohn: unser Rechenbeispiel. Quellen: Frankfurter Mietspiegel 2026, Bundesagentur für Arbeit, Bundesministerium der Finanzen, Hessisches Statistisches Landesamt. Steuerklasse I, ohne Kinder, ohne Kirchensteuer. Der mittlere Lohn ist der Median der Vollzeitbeschäftigten mit Wohnort Frankfurt. Der hohe Lohn liegt an der Beitragsbemessungsgrenze der Rentenversicherung.</li>
+    <li>Alle Quellen und Rechnungen im Einzelnen: unsere Karte <a href="/sozialraum-frankfurt/">Sozialraum Frankfurt</a></li>
+  </ul>
+</Sources>
