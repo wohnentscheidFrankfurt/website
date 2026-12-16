@@ -358,16 +358,6 @@ for (const lang of ["de", "en"]) {
     }
   });
 
-  test(`${lang}: marked words in a quote are named as our marking`, async ({ page }) => {
-    await openNewestWith(page, MARKED, "mark");
-    const note = lang === "de" ? "Markierung von uns." : "Our highlighting.";
-    await expect(page.locator("[data-quote] mark")).not.toHaveCount(0);
-    for (const quote of await page.locator("[data-quote]").all()) {
-      const marked = await quote.locator("mark").count();
-      await expect(quote.locator("figcaption").getByText(note)).toHaveCount(marked ? 1 : 0);
-    }
-  });
-
   // Windows high contrast drops gradients. Without a ground of its own the marked text would have no contrast.
   test(`${lang}: marked words keep a ground in forced colours`, async ({ page }, info) => {
     test.skip(info.project.name !== DESKTOP, "only Chrome on the desktop can force colours here");

@@ -1,9 +1,8 @@
 ---
 // A quote with its origin below: who said it, when and where. The slot is the quote with both quotation marks.
 // The first mark is drawn large beside the quote. It stays part of the text, for copies and screen readers.
-// <mark> in the quote is a text marker on the words that matter. The origin then says that the marking is ours.
+// <mark> in the quote is a text marker on the words that matter.
 import { langOf } from "../../i18n/routes";
-import { ui } from "../../i18n/ui";
 import { OPENING_MARK, openingMark } from "../../lib/blog";
 
 interface Props {
@@ -19,13 +18,12 @@ const lang = langOf(Astro.url.pathname);
 const html = await Astro.slots.render("default");
 const quote = openingMark(html, lang);
 if (!quote) throw new Error(`Quote "${who}, ${when}" must begin with ${OPENING_MARK[lang]}`);
-const marked = html.includes("<mark");
 ---
 <figure data-quote>
   <blockquote><span class="open" data-open>{quote.mark}</span><Fragment set:html={quote.rest} /></blockquote>
   <figcaption>
     <b>{who}, {when}</b>
-    <span>{work}{marked && `. ${ui[lang].blog.marked}`}</span>
+    <span>{work}</span>
   </figcaption>
 </figure>
 

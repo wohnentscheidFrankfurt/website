@@ -433,7 +433,7 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
   Article page: head with title, cover, numbers and day; the credit inside the head; "Weiterlesen"; a long title on
   phones and wide screens, with web fonts and without; head inside 568×320; text on a white picture keeps 4.5:1;
   a chart stands whole; long words in large type; each block on the newest article that uses it (bars on one scale,
-  collage, years, quote with its large mark, the note on marked words and their ground in forced colours, sources heading).
+  collage, years, quote with its large mark, the ground of marked words in forced colours, sources heading).
   Overview: newest first, one link per card; full lines with any number of articles at 390, 640, 900 and 1400 px;
   lead ratio; picture sizes match the drawn size; no credit on a card; hover, reduced motion and focus ring;
   long titles and words fit every card.
