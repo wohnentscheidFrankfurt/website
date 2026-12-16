@@ -383,7 +383,7 @@ for (const { path, lang } of OVERVIEWS) {
     });
   }
 
-  test(`${path}: the lead is 25:12, on phones 4:5, and grows with its text`, async ({ page }, info) => {
+  test(`${path}: the lead is 25:12, on phones 2:3, and grows with its text`, async ({ page }, info) => {
     test.skip(info.project.name !== DESKTOP, "sets its own sizes");
     await page.goto(path);
     await setLeadKind(page, "photo");
@@ -395,10 +395,10 @@ for (const { path, lang } of OVERVIEWS) {
     const teaser = page.locator(`${PHOTO_LEAD} p`);
     await setLeadTitle(page, "Wien");
     await teaser.evaluate((el) => { el.textContent = "Was Wien baut, bleibt."; });
-    for (const [width, ratio] of [[320, 4 / 5], [639, 4 / 5], [640, 25 / 12], [1400, 25 / 12]]) {
+    for (const [width, ratio] of [[320, 2 / 3], [639, 2 / 3], [640, 25 / 12], [1400, 25 / 12]]) {
       await page.setViewportSize({ width, height: 900 });
       const m = await sizes();
-      expect(m.width / m.height, `${width}`).toBeCloseTo(ratio, 1);
+      expect(m.width / m.height, `${width}`).toBeCloseTo(ratio, 2);
     }
     await teaser.evaluate((el) => { el.textContent = "Was Wien baut, bleibt. ".repeat(30); });
     for (const width of [320, 640]) {
@@ -407,6 +407,13 @@ for (const { path, lang } of OVERVIEWS) {
       expect(m.height, `${width}`).toBeCloseTo(m.card, 0);
       expect(m.inside, `${width}`).toBeGreaterThan(80);
     }
+    // A chart as the lead is not cropped, so it needs no tall box.
+    await setLeadKind(page, "chart");
+    const frame = await page.locator('[data-card="lead"] a > :first-child').boundingBox();
+    await page.setViewportSize({ width: 320, height: 900 });
+    const phone = await page.locator('[data-card="lead"] a > :first-child').boundingBox();
+    expect(frame.width / frame.height).toBeCloseTo(25 / 12, 2);
+    expect(phone.width / phone.height).toBeCloseTo(3 / 2, 2);
   });
 
   test(`${path}: the browser gets pictures in the size it draws`, async ({ page }) => {
@@ -426,6 +433,24 @@ for (const { path, lang } of OVERVIEWS) {
       // The strip of a credit makes a chart a little smaller.
       expect(told / drawn).toBeLessThan(1.3);
     }
+  });
+
+  // The photo is wider than the tall lead on phones, so its height decides how many pixels it needs.
+  test(`${path}: the photo of the lead is sharp`, async ({ page }) => {
+    await page.goto(path);
+    const img = page.locator(`${PHOTO_LEAD} img`);
+    test.skip((await img.count()) === 0, "the newest article has a chart");
+    await img.evaluate((el) => el.decode());
+    const { loaded, largest, needed } = await img.evaluate((el) => {
+      const sets = [el, ...el.parentElement.querySelectorAll("source")].map((s) => s.srcset).join(", ");
+      const files = [...sets.matchAll(/(\S+) (\d+)w/g)].map(([, url, w]) => ({ url: new URL(url, location.href).href, w: Number(w) }));
+      const drawn = Math.max(el.clientWidth, el.clientHeight * (el.naturalWidth / el.naturalHeight));
+      return {
+        loaded: files.find(({ url }) => url === el.currentSrc).w,
+        largest: Math.max(...files.map(({ w }) => w)), needed: drawn * devicePixelRatio,
+      };
+    });
+    expect(loaded).toBeGreaterThanOrEqual(Math.min(needed, largest) * 0.95);
   });
 
   test(`${path}: no credit covers a chart`, async ({ page }, info) => {

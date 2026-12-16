@@ -33,7 +33,7 @@ const width = (page: string, cards: number, box: number) => {
   return `calc((${card}${beside ? " - 20px" : ""}) * ${((beside ? 11 / 24 : 1) * drawn(box)).toFixed(3)})`;
 };
 const wide = lead ? 25 / 12 : 3 / 2;
-const phone = lead && d.coverKind === "photo" ? 4 / 5 : 3 / 2;
+const phone = lead && d.coverKind === "photo" ? 2 / 3 : 3 / 2;
 const sizes = [
   `(min-width: 1120px) ${width("1120px", columns, wide)}`,
   `(min-width: ${size === "row" ? 900 : 640}px) ${width("100vw", columns, wide)}`,
@@ -124,7 +124,7 @@ const sizes = [
 
   /* A photo as the lead: white text on a dark ground. The ground belongs to the text box, so it covers titles of any
      length. White text keeps 4.5:1 on a white picture from the end of the fade on. */
-  .lead[data-kind="photo"] a { aspect-ratio: 4 / 5; color: #fff; }
+  .lead[data-kind="photo"] a { aspect-ratio: 2 / 3; color: #fff; }
   .lead[data-kind="photo"] .pic { position: absolute; inset: 0; aspect-ratio: auto; }
   .lead[data-kind="photo"] .text {
     position: relative; padding: 112px 20px 20px; border-radius: 8px;
