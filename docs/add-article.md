@@ -44,7 +44,7 @@ Decide everything else with this guide, and name it in the closing message.
    preview: ../../assets/blog/wien/preview.jpg
    facts:
      - label: "Gemeindebau"
-       value: "5,50 €"
+       value: "5,50\u00a0€"
        unit: "je m²"
        note: "Viele bleiben ein Leben lang."
    en:
@@ -93,8 +93,10 @@ Decide everything else with this guide, and name it in the closing message.
   `docs/architecture.md`, Languages. German and English say the same, paragraph by paragraph.
 - Numbers: `5,50 €`, `2,1 %`, `65.000` in German, `€5.50`, `2.1%`, `65,000` in English.
 - A no-break space stands between number and unit. In plain HTML write `&nbsp;`.
-  In the strings of a block and in the front matter write ` `: `&nbsp;` would show as text there.
-  On a block that means `caption={"2,1 %"}`, with braces.
+  In the strings of a block and in the front matter write the escape `\u00a0` (a backslash, then u00a0).
+  `&nbsp;` would show as text there. On a block the string then needs braces: `caption={"2,1\u00a0%"}`.
+  In the front matter it needs double quotes: `value: "5,50\u00a0€"`.
+  A `credit` in a text file takes no escape: the test compares its source text with the page.
 - German names and titles in English text carry `lang="de"`: `<span lang="de">Römerberg</span>`.
 - Internal notes never enter the repo, not even as a comment: drafts, decisions, names of team members, file paths.
 
@@ -147,12 +149,12 @@ Negative bars run left. `note` is optional small print. Colours: `#d40000` for t
 
 ```astro
 <Bars title="Wohnbauförderung der Stadt Wien, 2025" note="Optional." bars={[
-  { label: "für Bau und Sanierung", value: 492, text: "492 Mio. €", color: "#d40000" },
-  { label: "für Wohnbeihilfe", value: 72, text: "72 Mio. €", color: "#b9b5ae" },
+  { label: "für Bau und Sanierung", value: 492, text: "492\u00a0Mio.\u00a0€", color: "#d40000" },
+  { label: "für Wohnbeihilfe", value: 72, text: "72\u00a0Mio.\u00a0€", color: "#b9b5ae" },
 ]} />
 ```
 
-With `part: { value: 620, text: "~62 %" }` a bar becomes a frame, and only the part is filled: the rent as a part
+With `part: { value: 620, text: "~62\u00a0%" }` a bar becomes a frame, and only the part is filled: the rent as a part
 of the wage. `part.value` has the unit of `value`. The text in it is white, so take a dark colour.
 
 **Sources**: the last block. First a list, each entry with claim, source and link. Then the picture credits.
