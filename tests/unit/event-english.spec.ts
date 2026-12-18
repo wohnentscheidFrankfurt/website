@@ -163,3 +163,8 @@ test("flyerFor: English without en.flyer uses the German wide image", () => {
   const d = { flyer: "de.png", flyerWide: "de-w.png", flyerAlt: "de", en: { flyerAlt: "en" } };
   expect(flyerFor(d, "en")).toEqual({ src: "de.png", wide: "de-w.png", alt: "en" });
 });
+
+test("flyerFor: English with en.flyer but no en.flyerWide has no wide image", () => {
+  const d = { flyer: "de.png", flyerWide: "de-w.png", flyerAlt: "de", en: { flyer: "en.png", flyerAlt: "en" } };
+  expect(flyerFor(d, "en")).toEqual({ src: "en.png", wide: undefined, alt: "en" });
+});
