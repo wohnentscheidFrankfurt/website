@@ -108,10 +108,21 @@
   Some Android apps never answer the share. When the page shows again, the button works again.
   There is no "copy image": it needed a PNG through a canvas and Safari's own clipboard path, for few browsers.
   Add it if people miss it.
+- The blocks of the start page, in this order: hero, the flyer or the next events, "Mitmachen", the photo wall,
+  the map teaser. A block without content is left out.
 - Below the flyer the start page shows "Mitmachen" (`src/components/Join.astro`, id `mitmachen`): text and a
   black button that opens a mail with subject "Mitmachen". The menu item "Mitmachen" links to `/#mitmachen`.
   It is never marked current. `scroll-margin-top` keeps the heading clear of the sticky header.
   The English start page `/en/` and events page `/en/events/` show the same blocks (see Languages).
+- Below "Mitmachen" the photo wall shows the last meeting (`src/components/PhotoWall.astro`). `src/lib/wall.ts`
+  picks the last past event with a gallery and its marked pictures (`wall: true`, at most six), else the first six.
+  The heading is `wallTitle`, else "Unser Treffen am <day>". "Alle Fotos" links to the event on the events page.
+  Each picture is a print: white border, cream tape, a slight tilt, the gallery caption in the page's language.
+  The prints are no links and open no lightbox.
+  Phones: two columns, the first four prints. From 900 px a collage of up to six overlapping prints.
+  They share one grid cell and sit by margins in % of the wall's width, so the wall grows with its lowest print
+  and keeps the stack's spacing. The upper row lies on the lower one, each print on its left neighbour, so no print
+  covers a caption.
 - Every page has the band "Bleib informiert" above the footer (`src/components/StayInformed.astro`). Three
   columns: a sign-up form (see API), the address with the mail button, and the Signal button.
   The form posts to `/api/anmelden`. The pages `/danke/`, `/fehler/` and `/bestaetigen/` are dead ends:
@@ -119,7 +130,7 @@
   The QR codes `src/assets/brand/signal-qr-1x.png` and `-2x.png` encode the Signal link. A new link needs new ones.
   They were redrawn from Signal's export: module grid read from the finder patterns, 2 or 4 px per module,
   two-colour palette PNG of about 1 KB. They are served unscaled, so the modules stay sharp.
-- The start page shows a teaser for the map (`src/components/MapTeaser.astro`) below "Mitmachen", as the
+- The start page shows a teaser for the map (`src/components/MapTeaser.astro`) below the photo wall, as the
   last block. It links to the map of its language. The English start page shows it only while the English map is
   online. Its texts are in `ui.ts` (`mapTeaser`), the heading is the map's name in both languages.
   The images `src/assets/map/teaser.png` and `teaser-en.png` are screenshots of the maps. To refresh one, run
@@ -473,7 +484,9 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
   size, place at the flyer (beside or below the upright one, on the corner of the landscape one).
 - `tests/home.spec.mjs`: start page: hero layout, flyer or event rows, countdown states (with a fixed clock),
   without JavaScript, hover and reduced motion. The landscape flyer: its shape by window width, countdown and flyer
-  in one screen, no sideways scroll, the English image. The countdown checks weight and width of its numbers,
+  in one screen, no sideways scroll, the English image. The photo wall: title, link, alt texts and captions read
+  from the event files (`tests/wall.mjs`), four prints on phones, the collage inside the column with no caption
+  covered. The countdown checks weight and width of its numbers,
   of "Läuft gerade" and of the date line. The red logo is the h1, red, and half on the drawing at five widths.
 - `tests/map.spec.mjs`: the map page is served, has no robots meta and loads nothing from other origins.
   Tiles come from a `page.route` stub. Once online the same for the English map, plus the `hreflang` pair;

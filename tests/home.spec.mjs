@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { ENGLISH_MAP } from "./english-map.mjs";
+import { expectedWall } from "./wall.mjs";
 
 const DESKTOP = "desktop-chrome";
 const hero = (page) => page.locator("[data-hero]");
@@ -613,6 +614,116 @@ test.describe("English start page", () => {
   });
 });
 
+// The photo wall of the last meeting, right after "Mitmachen". Expected values come from the
+// event files (tests/wall.mjs). Without a past event with a gallery there is no wall.
+const wall = (page) => page.locator("section[data-wall]");
+const ALL_PHOTOS = { de: "Alle Fotos", en: "All photos" };
+const ANCHOR = { de: "mitmachen", en: "get-involved" };
+
+for (const [home, lang] of [["/", "de"], ["/en/", "en"]]) {
+  test(`the wall on ${home} shows the chosen photos of the last meeting`, async ({ page }) => {
+    const spec = await expectedWall(page, lang);
+    await page.goto(home);
+    if (!spec) {
+      await expect(wall(page)).toHaveCount(0);
+      return;
+    }
+    await expect(wall(page).getByRole("heading", { level: 2 })).toHaveText(spec.title);
+    // The prints are no links. Only "Alle Fotos" leads on.
+    const more = wall(page).getByRole("link");
+    await expect(more).toHaveCount(1);
+    await expect(more).toHaveText(ALL_PHOTOS[lang]);
+    await expect(more).toHaveAttribute("href", spec.href);
+    const shown = await wall(page).locator("figure").evaluateAll((els) => els.map((f) => ({
+      alt: f.querySelector("img").getAttribute("alt"),
+      caption: f.querySelector("figcaption")?.textContent.trim(),
+      loading: f.querySelector("img").getAttribute("loading"),
+    })));
+    // A print without caption has no caption bar.
+    expect(shown).toEqual(spec.items.map(({ alt, caption }) => ({ alt, caption, loading: "lazy" })));
+    // Order: the wall comes right after "Mitmachen".
+    expect(await wall(page).evaluate((el) => el.previousElementSibling?.id)).toBe(ANCHOR[lang]);
+    await more.click();
+    await expect(page).toHaveURL(new RegExp(`${spec.href}$`));
+    await expect(page.locator(`article[id="${spec.id}"]`)).toBeInViewport();
+  });
+}
+
+test("phones show at most four prints, two per row", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === DESKTOP, "phone layout");
+  const spec = await expectedWall(page, "de");
+  test.skip(!spec, "no past event with a gallery");
+  await page.goto("/");
+  // offset* ignores the tilt: the boxes as laid out.
+  const boxes = await wall(page).locator("figure").evaluateAll((els) => els
+    .filter((el) => el.getClientRects().length > 0)
+    .map((el) => ({ left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth })));
+  expect(boxes).toHaveLength(Math.min(4, spec.items.length));
+  boxes.forEach((box, i) => {
+    if (i % 2 === 1) {
+      expect(box.top).toBe(boxes[i - 1].top);
+      expect(box.left).toBeGreaterThan(boxes[i - 1].left + boxes[i - 1].width);
+    }
+    if (i >= 2) {
+      expect(box.left).toBe(boxes[i - 2].left);
+      expect(box.top).toBeGreaterThan(boxes[i - 2].top);
+    }
+  });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+// From 900 px a collage: the prints overlap, tilted, but no print reaches past the column, and six fill it.
+// No print covers a caption: probes at the start, middle and end of each caption line hit that caption's print.
+for (const width of [900, 1000, 1440]) {
+  test(`the wall is a collage inside the column at ${width} px`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== DESKTOP, "the window is resized");
+    const spec = await expectedWall(page, "de");
+    test.skip(!spec, "no past event with a gallery");
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await wall(page).scrollIntoViewIfNeeded();
+    const { prints, column, scroll, covered } = await page.evaluate(() => {
+      const main = document.querySelector("main");
+      const r = main.getBoundingClientRect();
+      const s = getComputedStyle(main);
+      const covered = [];
+      for (const caption of document.querySelectorAll("section[data-wall] figcaption")) {
+        const range = document.createRange();
+        range.selectNodeContents(caption);
+        for (const line of range.getClientRects()) {
+          const y = line.top + line.height / 2;
+          for (const x of [line.left + 4, (line.left + line.right) / 2, line.right - 4]) {
+            const hit = document.elementFromPoint(x, y);
+            if (!caption.parentElement.contains(hit)) covered.push(caption.textContent.trim());
+          }
+        }
+      }
+      return {
+        covered,
+        prints: [...document.querySelectorAll("section[data-wall] figure")]
+          .filter((el) => el.getClientRects().length > 0)
+          .map((el) => el.getBoundingClientRect().toJSON()),
+        column: { left: r.left + parseFloat(s.paddingLeft), right: r.right - parseFloat(s.paddingRight) },
+        scroll: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+    expect(prints).toHaveLength(spec.items.length);
+    for (const box of prints) {
+      expect(box.left).toBeGreaterThanOrEqual(column.left);
+      expect(box.right).toBeLessThanOrEqual(column.right);
+    }
+    const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    if (prints.length > 1) expect(prints.some((a, i) => prints.slice(i + 1).some((b) => overlap(a, b)))).toBe(true);
+    if (prints.length === 6) {
+      const span = column.right - column.left;
+      expect(Math.min(...prints.map((b) => b.left)) - column.left).toBeLessThan(0.03 * span);
+      expect(column.right - Math.max(...prints.map((b) => b.right))).toBeLessThan(0.03 * span);
+    }
+    expect(covered).toEqual([]);
+    expect(scroll).toBeLessThanOrEqual(0);
+  });
+}
+
 // The start page promotes the map "Sozialraum Frankfurt". The English start page does so only while the
 // English map is online (ENGLISH_MAP). The German start page always does.
 const TEASERS = {
@@ -657,23 +768,28 @@ for (const [home, spec] of Object.entries(TEASERS)) {
     await expect(teaser.locator("img")).toHaveAttribute("alt", spec.alt);
     await expect(teaser.getByText(spec.credit, { exact: true })).toBeVisible();
     await expect(teaser.getByRole("link", { name: "basemap.de" })).toHaveAttribute("href", "https://basemap.de");
-    // Order: next events, then "Mitmachen", then the teaser as the last block of the stack, the last block of main.
-    const order = await page.evaluate((join) => {
+    // Order: "Mitmachen", the photo wall if there is one, then the teaser as the last block of the stack,
+    // the last block of main.
+    const before = (await expectedWall(page, home === "/" ? "de" : "en")) ? "[data-wall]" : `#${spec.join}`;
+    await page.goto(home);
+    const order = await page.evaluate((before) => {
       const teaser = document.querySelector("section.map-teaser");
       return {
-        afterJoin: teaser.previousElementSibling?.id === join,
+        after: Boolean(teaser.previousElementSibling?.matches(before)),
         last: !teaser.nextElementSibling && teaser.parentElement === document.querySelector("main").lastElementChild,
       };
-    }, spec.join);
-    expect(order).toEqual({ afterJoin: true, last: true });
+    }, before);
+    expect(order).toEqual({ after: true, last: true });
   });
 }
 
 // The hero and the blocks of the start page stand --space-l apart: clamp(96px, 12vw, 160px).
 // It also holds before the band. The flyer or the next events get no closer to the hero.
 for (const [home, spec] of Object.entries(TEASERS)) {
-  const blocks = ["[data-hero]", "[data-next]", `#${spec.join}`, ...(promoted(home) ? ["section.map-teaser"] : []), spec.band];
   test(`the blocks of ${home} stand --space-l apart`, async ({ page }) => {
+    const photos = (await expectedWall(page, home === "/" ? "de" : "en")) ? ["[data-wall]"] : [];
+    const blocks = ["[data-hero]", "[data-next]", `#${spec.join}`, ...photos,
+      ...(promoted(home) ? ["section.map-teaser"] : []), spec.band];
     await page.goto(home);
     const { width, gaps } = await page.evaluate((sels) => {
       const boxes = sels.map((sel) => document.querySelector(sel).getBoundingClientRect());

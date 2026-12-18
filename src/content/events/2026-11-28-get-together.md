@@ -9,17 +9,21 @@ address: "Gärtnerweg 62, 60322 Frankfurt, Nähe Alte Oper"
 image: "../../assets/events/2026-11-28-get-together/sharepic.jpg"
 imageAlt: "Bild: Logo Wohnentscheid Frankfurt. Im Hintergrund die Villa Gründergeist hinter Bäumen. Ein rotes Band verbindet fünf Kreise mit kleinen Zeichnungen: Doktorhut, Häuser, Wohnblock, Haus mit Solardach, Altbau mit Sprechblasen. Text: Get Together. Anders Wohnen. 28.11., Samstag, 14 Uhr. Villa Gründergeist."
 callout: "28. November | 14 Uhr | Villa Gründergeist"
+wallTitle: "Unser Get Together"
 review: "Danke an alle, die am 28. November beim Get Together waren! Mistelfink hat Musik gemacht. An den AG-Inseln gab es viele Gespräche. Und ihr habt bunte Punkte für das Stimmungsbild geklebt. Wir machen weiter. Kommt wieder!"
 gallery:
   - kind: photo
     src: "../../assets/events/2026-11-28-get-together/saal.jpg"
+    wall: true
     alt: "Der Saal der Villa Gründergeist mit Publikum auf Stühlen. Hinten hohe Fenster."
   - kind: photo
     src: "../../assets/events/2026-11-28-get-together/mistelfink.jpg"
+    wall: true
     alt: "Mistelfink spielt vor großen Fenstern: zwei Gitarristen am Mikrofon, dazwischen eine Person am Cajón."
     caption: "Musik von Mistelfink zum Eingrooven"
   - kind: photo
     src: "../../assets/events/2026-11-28-get-together/ag-inseln.jpg"
+    wall: true
     alt: "Menschen stehen in einer Gruppe an einer Pinnwand mit Plakaten und reden."
     caption: "An den AG-Inseln"
   - kind: flipchart
@@ -36,10 +40,12 @@ gallery:
     caption: "Wohnen für Alle?"
   - kind: flipchart
     src: "../../assets/events/2026-11-28-get-together/flipchart-junges-wohnen.jpg"
+    wall: true
     alt: "Flipchart der AG Junges Wohnen mit roten und blauen Klebepunkten. Zwei Hände halten es vor hohen Fenstern hoch."
     caption: "Junges Wohnen"
   - kind: flipchart
     src: "../../assets/events/2026-11-28-get-together/flipchart-leerstand.jpg"
+    wall: true
     alt: "Zwei Plakate der AG Leerstand, Umnutzung und Aufstockung an einer Pinnwand. Links fünf Forderungen mit vielen roten Klebepunkten, rechts eine Mindmap."
     caption: "Leerstand, Umnutzung & Aufstockung"
   - kind: flipchart
@@ -48,6 +54,7 @@ gallery:
     caption: "Punkte kleben für das Stimmungsbild"
   - kind: photo
     src: "../../assets/events/2026-11-28-get-together/abschlussrunde.jpg"
+    wall: true
     alt: "Viele Menschen stehen im Saal der Villa Gründergeist zusammen."
     caption: "Abschlussrunde"
 en:
@@ -57,6 +64,7 @@ en:
   image: "../../assets/events/2026-11-28-get-together/sharepic-en.jpg"
   imageAlt: "Picture: Logo Wohnentscheid Frankfurt. In the background the Villa Gründergeist behind trees. A red band connects five circles with small drawings: graduation cap, houses, apartment block, house with solar roof, old building with speech bubbles. Text: Get Together. Housing for All. 28 Nov, Saturday, 2 pm. Villa Gründergeist."
   callout: "28 November | 2 pm | Villa Gründergeist"
+  wallTitle: "Our Get Together"
   review: "Thank you to everyone who came to the Get Together on 28 November! Mistelfink played music. There were many talks at the working group tables. And you put colourful dots on the posters to show your opinion. We continue. Come again!"
   gallery:
     - alt: "The hall of the Villa Gründergeist with people on chairs. High windows at the back."

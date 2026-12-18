@@ -16,6 +16,11 @@
 5. After the event, add the optional fields `review` (text) and `gallery` (`kind: photo` or `flipchart`, `src`, `alt`,
    `caption`). Photos go in `src/assets/events/<file-name>/`.
    Strip the metadata (EXIF, GPS) and keep the long edge at about 2000 px. Pictures in one row share one aspect ratio.
+   The start page shows a photo wall of the last past event with a gallery. Mark up to six entries with
+   `wall: true` (German `gallery` only). The build fails with more. Without marks the wall takes the first six.
+   Phones show the first four. The wall crops each picture to 4:3 and shows its caption, if it has one.
+   Optional `wallTitle` and `en.wallTitle` name the wall, both or none ("Unser Get Together").
+   Without them it reads "Unser Treffen am 28. November" / "Our meeting on 28 November".
    Remove the flyer then: the fields `flyer`, `flyerAlt`, `flyerWide`, `en.flyer`, `en.flyerAlt`, `en.flyerWide`
    and the files.
    A past event renders no flyer, and an image that is imported but not rendered reaches `dist/` as its original.

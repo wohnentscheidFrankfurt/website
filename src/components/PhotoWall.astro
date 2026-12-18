@@ -1,0 +1,171 @@
+---
+// Photo wall on the start page: the last meeting as prints taped to the page (src/lib/wall.ts picks event and photos).
+// Each print: white border, a strip of cream tape over its top edge, a slight tilt, a soft shadow.
+// The caption comes from the gallery. A photo without caption gets no caption bar.
+// The prints are no links. "Alle Fotos" leads to the event and its full gallery.
+// Phones: two columns, the first four prints. From 900 px a collage of up to six overlapping prints.
+import { Picture } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { localized } from "../lib/event-english";
+import { wallItems, wallTitle } from "../lib/wall";
+import { route, type Lang } from "../i18n/routes";
+import { ui } from "../i18n/ui";
+
+interface Props {
+  event: CollectionEntry<"events">;
+  lang: Lang;
+}
+const { event, lang } = Astro.props;
+const d = event.data;
+const gallery = d.gallery ?? [];
+const text = localized(d, lang).gallery;
+// Width of each collage place, as a share of the column (the CSS below). Phones: half the column.
+const SHARES = [0.35, 0.3, 0.27, 0.28, 0.34, 0.21];
+const prints = wallItems(gallery).map((i, n) => ({
+  src: gallery[i].src,
+  alt: text[i].alt,
+  caption: text[i].caption,
+  sizes: `(min-width: 1152px) ${Math.round(SHARES[n] * 1120)}px, (min-width: 900px) ${Math.round(SHARES[n] * 100)}vw, 46vw`,
+}));
+---
+<section class="photo-wall" data-wall aria-labelledby="wall-title">
+  <div class="head">
+    <h2 id="wall-title">{wallTitle(d, lang)}</h2>
+    <a class="more" href={`${route(lang, "events")}#${event.id}`}>{ui[lang].wall.allPhotos}</a>
+  </div>
+  <div class="wall">
+    {prints.map((print) => (
+      <figure class:list={["print", !print.caption && "bare"]}>
+        <Picture src={print.src} formats={["avif", "webp"]} fallbackFormat="webp" widths={[240, 480, 800]}
+          sizes={print.sizes} alt={print.alt} loading="lazy" />
+        {print.caption && <figcaption>{print.caption}</figcaption>}
+      </figure>
+    ))}
+  </div>
+</section>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+
+  /* As big as "Mitmachen" above it. */
+  h2 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    line-height: 1;
+  }
+
+  .more {
+    color: var(--ink);
+    font-family: var(--slab);
+    font-stretch: var(--wide);
+    font-weight: 800;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    text-underline-offset: 4px;
+  }
+
+  .more:hover {
+    color: var(--hover);
+  }
+
+  .more:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* Phones: two columns, each print as high as its caption needs. The tape sticks out 12 px above a print, so the wall keeps that much more air. */
+  .wall {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px 18px;
+    margin-top: 32px;
+  }
+
+  .print {
+    position: relative;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 8px 8px 0;
+    background: #fff;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
+  }
+
+  /* Without a caption the white border runs round the photo, a bit wider at the bottom. */
+  .bare {
+    padding-bottom: 16px;
+  }
+
+  .print :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  figcaption {
+    padding: 10px 4px 12px;
+    font-family: var(--slab);
+    font-stretch: var(--wide);
+    font-weight: 800;
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+
+  /* The tape: a cream strip over the top edge, tilted against the print. */
+  .print::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: -12px;
+    left: 50%;
+    width: 96px;
+    height: 26px;
+    translate: -50% 0;
+    rotate: -4deg;
+    background: rgb(243 235 221 / 0.85);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+
+  .print:nth-child(1) { rotate: -2.5deg; }
+  .print:nth-child(2) { rotate: 1.8deg; }
+  .print:nth-child(3) { rotate: 1.2deg; }
+  .print:nth-child(4) { rotate: -1.6deg; }
+  .print:nth-child(n+5) { display: none; }
+
+  /* From 900 px a collage, like a wall: all prints in one grid cell, placed by margins.
+     Margins in % refer to the wall's width, so the collage scales as one. The cell grows with the lowest print,
+     so the wall holds all of them and the stack keeps its spacing. Three prints or fewer make one row.
+     The places of 1 and 6 keep 1 % off the column's edges: the tilt would push their corners out.
+     No print covers a caption. The upper row lies on the lower one, and each print on its left neighbour.
+     A caption keeps its text out of the strip that the next print covers. */
+  @media (min-width: 900px) {
+    .wall {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .print {
+      grid-area: 1 / 1;
+      justify-self: start;
+    }
+
+    .print:nth-child(n+5) { display: block; }
+    .print:nth-child(1) { z-index: 4; width: 35%; margin: 2.7% 0 0 1%; }
+    .print:nth-child(2) { z-index: 5; width: 30%; margin: 0 0 0 31%; }
+    .print:nth-child(3) { z-index: 6; width: 27%; margin: 4.5% 0 0 57%; }
+    .print:nth-child(4) { z-index: 1; width: 28%; margin: 33% 0 0 14%; }
+    .print:nth-child(5) { z-index: 2; width: 34%; margin: 30% 0 0 47%; rotate: 2.4deg; }
+    .print:nth-child(6) { z-index: 3; width: 21%; margin: 26% 0 0 78%; rotate: -3deg; }
+    .print:nth-child(1) figcaption { padding-right: 16%; }
+    .print:nth-child(2) figcaption { padding-right: 18%; }
+    .print:nth-child(5) figcaption { padding-right: 13%; }
+  }
+</style>
