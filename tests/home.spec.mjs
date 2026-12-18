@@ -860,7 +860,8 @@ for (const [lang, spec] of Object.entries(BLOG)) {
     await page.goto(spec.home);
     const boxes = await newBlog(page).locator("article.card").evaluateAll((els) => els.map((el) => {
       const r = el.getBoundingClientRect();
-      return { x: r.x, y: r.y, w: r.width, h: r.height };
+      const pic = el.querySelector(".pic").getBoundingClientRect();
+      return { x: r.x, y: r.y, w: r.width, h: r.height, pic: pic.y };
     }));
     const [first, second, third] = boxes;
     if (testInfo.project.name === DESKTOP) {
@@ -868,7 +869,9 @@ for (const [lang, spec] of Object.entries(BLOG)) {
       expect(third.x).toBeCloseTo(second.x, 0);
       expect(third.y).toBeGreaterThanOrEqual(second.y + second.h - 1);
       expect(first.y).toBeCloseTo(second.y, 0);
-      expect(first.y + first.h).toBeCloseTo(third.y + third.h, 0);
+      // The first right picture stands level with the newest picture, and the right cards stand 40 px apart.
+      expect(second.pic).toBeCloseTo(first.pic, 0);
+      expect(third.y - (second.y + second.h)).toBeCloseTo(40, 0);
     } else {
       // One column, one below the other.
       expect(second.x).toBeCloseTo(first.x, 0);

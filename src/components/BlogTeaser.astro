@@ -1,6 +1,6 @@
 ---
 // "Neu im Blog" on the start page: the three newest articles. Without an article there is no block.
-// From 900 px the newest stands left and is as high as the two others together, which are stacked right.
+// From 900 px the newest stands left, the two others stacked right, level with its top.
 // Phones: one below the other.
 import { getCollection } from "astro:content";
 import BlogCard from "./BlogCard.astro";
@@ -23,7 +23,9 @@ const [first, ...others] = sortArticles(await getCollection("blog")).slice(0, 3)
     </div>
     <div class="cards">
       <BlogCard article={first} lang={lang} size="tile" feature columns={2} heading="h3" />
-      {others.map((article) => <BlogCard article={article} lang={lang} size="row" columns={2} heading="h3" />)}
+      <div class="rows">
+        {others.map((article) => <BlogCard article={article} lang={lang} size="row" columns={2} heading="h3" />)}
+      </div>
     </div>
   </section>
 )}
@@ -69,14 +71,21 @@ const [first, ...others] = sortArticles(await getCollection("blog")).slice(0, 3)
     margin-top: 32px;
   }
 
-  /* The newest spans both rows, so it is as high as the two others together. */
+  /* The two others stand 40 px apart, as on the blog overview. */
+  .rows {
+    display: grid;
+    align-content: start;
+    gap: 40px;
+  }
+
+  /* Their pictures start at the top of their cards, so the first one stands level with the newest picture. */
+  .rows :global(.row a) {
+    align-items: start;
+  }
+
   @media (min-width: 900px) {
     .cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .cards > :global(.feature) {
-      grid-row: span 2;
     }
   }
 </style>
