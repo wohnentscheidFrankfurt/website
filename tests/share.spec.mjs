@@ -1,4 +1,4 @@
-// Checks of the share button below the start page flyer. They skip while no upcoming event has a flyer.
+// Checks of the share button on the start page flyer. They skip while no upcoming event has a flyer.
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 
@@ -201,25 +201,45 @@ test.describe("without JavaScript", () => {
   }
 });
 
+// Where the page has room beside the flyer, the sticker sits on its right side. Phones lack that room: there it hangs
+// below the flyer's lower right corner.
+const SIDE = 720;
+
 for (const path of PAGES) {
-  test(`${path} puts a turquoise sticker on the flyer's lower right corner`, async ({ page }) => {
+  test(`${path} puts a turquoise sticker on the flyer's right edge`, async ({ page }) => {
     await openStart(page, path);
     const f = await flyer(page).boundingBox();
     const l = await shareLink(page).boundingBox();
-    // The corner of the flyer lies under the sticker.
+    // The flyer's right edge lies under the sticker.
     expect(l.x).toBeLessThan(f.x + f.width);
     expect(l.x + l.width).toBeGreaterThan(f.x + f.width);
-    expect(l.y).toBeLessThan(f.y + f.height);
-    expect(l.y + l.height).toBeGreaterThan(f.y + f.height);
-    // It covers only the flyer's bottom strip, so the text above stays readable. The next heading stays free too.
-    expect(f.y + f.height - l.y).toBeLessThan(f.height * 0.055);
-    const heading = await page.locator("main [data-next] ~ section h2").first().boundingBox();
-    expect(heading.y - (l.y + l.height)).toBeGreaterThan(4); // 4 px: its shadow
+    if (page.viewportSize().width >= SIDE) {
+      // Beside the flyer, in its upper half. It covers only the flyer's right strip, so no text hides behind it.
+      expect(f.x + f.width - l.x).toBeLessThan(f.width * 0.05);
+      expect(l.y).toBeGreaterThanOrEqual(f.y);
+      expect(l.y + l.height).toBeLessThan(f.y + f.height / 2);
+    } else {
+      // Below the lower right corner. It covers only the flyer's bottom strip. The next heading stays free too.
+      expect(l.y).toBeLessThan(f.y + f.height);
+      expect(l.y + l.height).toBeGreaterThan(f.y + f.height);
+      expect(f.y + f.height - l.y).toBeLessThan(f.height * 0.055);
+      const heading = await page.locator("main [data-next] ~ section h2").first().boundingBox();
+      expect(heading.y - (l.y + l.height)).toBeGreaterThan(4); // 4 px: its shadow
+    }
     expect(await shareLink(page).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(TURQUOISE);
     // A tap on the sticker hits the sticker, not the flyer link below it.
     expect(await stickerOnTop(page)).toBe(true);
   });
 }
+
+test("the sticker stays inside the window beside the flyer", async ({ page }) => {
+  await page.setViewportSize({ width: SIDE, height: 900 });
+  await openStart(page, "/");
+  const l = await shareLink(page).boundingBox();
+  expect(l.x + l.width + 4).toBeLessThanOrEqual(SIDE); // 4 px: its shadow
+  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollWidth).toBeLessThanOrEqual(SIDE);
+});
 
 test("the sticker causes no sideways scroll at 320 px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
@@ -231,10 +251,11 @@ test("the sticker causes no sideways scroll at 320 px", async ({ page }) => {
 test("the hovered flyer does not cover the sticker", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== DESKTOP, "hover needs a mouse");
   await openStart(page, "/");
-  // Scroll first, then hover near the flyer's lower left corner, so nothing scrolls the mouse off the flyer.
+  // Scroll first, then hover at the flyer's left edge level with the sticker, so nothing scrolls the sticker away.
   await shareLink(page).scrollIntoViewIfNeeded();
   const rest = await flyer(page).boundingBox();
-  await flyer(page).hover({ position: { x: 20, y: rest.height - 40 } });
+  const sticker = await shareLink(page).boundingBox();
+  await flyer(page).hover({ position: { x: 20, y: sticker.y + sticker.height / 2 - rest.y } });
   // Wait until the scale transition has ended: the box is bigger and stays the same over two polls.
   let last = 0;
   await expect.poll(async () => {

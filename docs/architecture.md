@@ -91,7 +91,7 @@
   Without `end` it hides at the start. The flyer itself stays until the next deploy.
   The clock is in the markup from the start, so the flyer does not shift.
   Without JavaScript the countdown shows the date line with the start time.
-- A sticker on the flyer's lower right corner shares the flyer image (look: Brand, share sticker). In the HTML it is a save
+- A sticker on the flyer's right edge shares the flyer image (look: Brand, share sticker). In the HTML it is a save
   link ("Sichern") to the JPEG, with `download` set to `wohnentscheid-flyer-<id>.jpg` (`-en` for an own English
   image). That is all it does without JavaScript, and in browsers that cannot share files (Firefox, some others).
   Where `navigator.canShare` accepts a JPEG (phones, Safari and Chrome on the Mac), the script turns it into "Teilen".
@@ -308,12 +308,13 @@ Flyer: like the b-side lunch banner. At most 440 px wide, centred, rounded corne
 to 1.05 with a soft shadow. Under reduced motion it does not scale. The focus ring is ink.
 The link's name is the event title and the date. The image's alt holds the whole flyer text.
 
-Share sticker: a turquoise circle (#16cccc, the opposite of the flyer's red) on the flyer's lower right corner, black
+Share sticker: a turquoise circle (#16cccc, the opposite of the flyer's red) on the flyer's right edge, black
 word and icon (9.5:1), white ring, black offset shadow. Paper plane and "Teilen" when it can share, arrow down and
 "Sichern" when it saves. The word is short to fit the circle; `aria-label` holds "Flyer teilen" or "Flyer speichern".
 Only icon and word tilt: a tilted box would grow sideways and make phones scroll. It hangs 8 px over the flyer's
-right edge, inside the 16 px gutter, and far below its bottom edge. It covers only the flyer's bottom strip, so all its
-text stays readable. A test checks that.
+right edge. From 720 px it sits beside the flyer, 48 px below its top, where the page has room. On phones there is no room
+beside it: there it stays inside the 16 px gutter and hangs far below the bottom edge. Either way it covers only a strip
+at the flyer's edge, so all its text stays readable. Tests check that.
 
 Link preview and icons: every page built by Astro carries Open Graph tags (`Base.astro`), noindex pages too.
 A shared link then shows the start page drawing with the red logo, title and intro, instead of a guessed image.

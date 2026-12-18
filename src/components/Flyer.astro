@@ -3,7 +3,7 @@
 // The clock is in the markup from the start, so the script does not shift the flyer. It fills it every 30 s.
 // Without JavaScript (scripting: none) the date line shows instead of the clock.
 // role="timer" is not live, so screen readers do not hear every update.
-// On the flyer's corner a sticker: a save link to a JPEG of the flyer. The script makes it a share button where the browser
+// On the flyer's right edge a sticker: a save link to a JPEG of the flyer. The script makes it a share button where the browser
 // can share files.
 import { Picture, getImage } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
@@ -48,7 +48,7 @@ const fileName = shareFileName(event.id, lang, lang === "en" && d.en.flyer !== u
     <Picture src={image.src} formats={["avif", "webp"]} fallbackFormat="webp" widths={[440, 880, 1060]}
       sizes="(min-width: 472px) 440px, calc(100vw - 32px)" loading="eager" alt={image.alt} />
   </a>
-  <!-- A sticker on the flyer's corner. It shows a short word; aria-label says what it does. -->
+  <!-- A sticker on the flyer's right edge. It shows a short word; aria-label says what it does. -->
   <a class="share" data-share href={jpeg.src} download={fileName} aria-label={ui[lang].flyer.save}
     data-label-share={ui[lang].flyer.share} data-word-share={ui[lang].flyer.shareWord}>
     <span class="tilt">
@@ -264,7 +264,7 @@ const fileName = shareFileName(event.id, lang, lang === "en" && d.en.flyer !== u
   /* The share sticker: turquoise, the opposite of the flyer's red, so it stands out from the flyer.
      Black text (9.5:1), a white ring and a black offset shadow like a misprint.
      Only the icon and the word tilt. A tilted box would grow sideways and make phones scroll.
-     It hangs far below the flyer: only its top 24 px cover the flyer's bottom edge, so no text hides behind it.
+     On phones it hangs far below the flyer: only its top 24 px cover the flyer's bottom edge, so no text hides behind it.
      It hangs 8 px over the flyer's right edge: with its shadow and hover scale, that stays inside the 16 px gutter.
      z-index keeps it above the flyer when the flyer grows on hover. */
   .share {
@@ -290,6 +290,17 @@ const fileName = shareFileName(event.id, lang, lang === "en" && d.en.flyer !== u
     text-transform: uppercase;
     text-decoration: none;
     transition: transform 0.2s ease-in-out;
+  }
+
+  /* Where the page has room beside the flyer, the sticker sits on its right side, in the upper third.
+     It covers only 8 px of the flyer: there the flyer shows its red ground, no text.
+     720 px leaves room for the sticker and its shadow beside the centred 440 px flyer. */
+  @media (min-width: 720px) {
+    .share {
+      right: -104px;
+      bottom: auto;
+      top: 48px;
+    }
   }
 
   .tilt {
