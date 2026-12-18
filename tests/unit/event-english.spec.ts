@@ -45,7 +45,7 @@ test("en.flyer needs the German flyer", () => {
 
 test("flyerFor: German uses flyer and flyerAlt", () => {
   const d = { flyer: "de.png", flyerAlt: "de", en: { flyer: "en.png", flyerAlt: "en" } };
-  expect(flyerFor(d, "de")).toEqual({ src: "de.png", alt: "de" });
+  expect(flyerFor(d, "de")).toEqual({ src: "de.png", wide: undefined, alt: "de" });
 });
 
 test("flyerFor: English uses en.flyer", () => {
@@ -121,4 +121,45 @@ test("the shared flyer is named after the event", () => {
 test("only an English image gets the English name", () => {
   expect(shareFileName("x", "en", true)).toBe("wohnentscheid-flyer-x-en.jpg");
   expect(shareFileName("x", "en", false)).toBe("wohnentscheid-flyer-x.jpg");
+});
+
+test("flyerWide needs flyer", () => {
+  expect(englishProblems({ ...base, flyer: "f", flyerWide: "w", en: { ...en, flyerAlt: "y" } })).toEqual([]);
+  expect(englishProblems({ ...base, flyerWide: "w" })).toEqual(["flyerWide needs flyer"]);
+});
+
+test("en.flyerWide needs flyerWide", () => {
+  const d = { ...base, flyer: "f", en: { ...en, flyerAlt: "y", flyerWide: "w" } };
+  expect(englishProblems(d)).toEqual(["en.flyerWide needs flyerWide"]);
+  expect(englishProblems({ ...d, flyerWide: "w" })).toEqual([]);
+});
+
+test("en.flyer and flyerWide need en.flyerWide", () => {
+  const d = { ...base, flyer: "f", flyerWide: "w", en: { ...en, flyer: "g", flyerAlt: "y" } };
+  expect(englishProblems(d)).toEqual(["en.flyer and flyerWide need en.flyerWide"]);
+  expect(englishProblems({ ...d, en: { ...d.en, flyerWide: "v" } })).toEqual([]);
+});
+
+test("en.wallTitle is required with wallTitle", () => {
+  expect(englishProblems({ ...base, wallTitle: "x", en: { ...en, wallTitle: "y" } })).toEqual([]);
+  expect(englishProblems({ ...base, wallTitle: "x" })).toEqual(["en.wallTitle is required when wallTitle is set"]);
+});
+
+test("at most 6 gallery entries have wall: true", () => {
+  const entry = (wall: boolean) => ({ wall });
+  const en6 = { ...en, gallery: Array.from({ length: 7 }, () => ({ alt: "a" })) };
+  const seven = Array.from({ length: 7 }, () => entry(true));
+  expect(englishProblems({ ...base, gallery: seven, en: en6 })).toEqual(["at most 6 gallery entries have wall: true"]);
+  expect(englishProblems({ ...base, gallery: [...seven.slice(0, 6), entry(false)], en: en6 })).toEqual([]);
+});
+
+test("flyerFor: wide image per language", () => {
+  const d = { flyer: "de.png", flyerWide: "de-w.png", flyerAlt: "de", en: { flyer: "en.png", flyerWide: "en-w.png", flyerAlt: "en" } };
+  expect(flyerFor(d, "de")).toEqual({ src: "de.png", wide: "de-w.png", alt: "de" });
+  expect(flyerFor(d, "en")).toEqual({ src: "en.png", wide: "en-w.png", alt: "en" });
+});
+
+test("flyerFor: English without en.flyer uses the German wide image", () => {
+  const d = { flyer: "de.png", flyerWide: "de-w.png", flyerAlt: "de", en: { flyerAlt: "en" } };
+  expect(flyerFor(d, "en")).toEqual({ src: "de.png", wide: "de-w.png", alt: "en" });
 });

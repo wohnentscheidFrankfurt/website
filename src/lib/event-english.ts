@@ -13,13 +13,17 @@ export interface EnglishFields {
   gallery?: { alt: string; caption?: string }[];
   flyer?: unknown;
   flyerAlt?: string;
+  flyerWide?: unknown;
+  wallTitle?: string;
 }
 
 export interface EventFields {
   callout?: string;
   review?: string;
-  gallery?: unknown[];
+  gallery?: { wall?: boolean }[];
   flyer?: unknown;
+  flyerWide?: unknown;
+  wallTitle?: string;
   en: EnglishFields;
 }
 
@@ -36,17 +40,24 @@ export function englishProblems(data: EventFields): string[] {
   if (data.flyer && !en.flyerAlt) problems.push("en.flyerAlt is required when flyer is set");
   if (en.flyer && !en.flyerAlt) problems.push("en.flyer needs en.flyerAlt");
   if (en.flyer && !data.flyer) problems.push("en.flyer needs flyer");
+  if (data.flyerWide && !data.flyer) problems.push("flyerWide needs flyer");
+  if (en.flyerWide && !data.flyerWide) problems.push("en.flyerWide needs flyerWide");
+  if (en.flyer && data.flyerWide && !en.flyerWide) problems.push("en.flyer and flyerWide need en.flyerWide");
+  if (data.wallTitle && !en.wallTitle) problems.push("en.wallTitle is required when wallTitle is set");
+  if ((data.gallery ?? []).filter((g) => g.wall).length > 6) problems.push("at most 6 gallery entries have wall: true");
   return problems;
 }
 
-/** Flyer image and alt text for a language. English falls back to the German image. */
+/** Flyer images and alt text for a language. `wide` is the landscape image. English falls back to the German images. */
 export function flyerFor<I>(
-  data: { flyer?: I; flyerAlt?: string; en: { flyer?: I; flyerAlt?: string } },
+  data: { flyer?: I; flyerWide?: I; flyerAlt?: string; en: { flyer?: I; flyerWide?: I; flyerAlt?: string } },
   lang: Lang,
-): { src: I; alt: string } | undefined {
+): { src: I; wide?: I; alt: string } | undefined {
   if (data.flyer === undefined) return undefined;
-  if (lang === "de") return { src: data.flyer, alt: data.flyerAlt ?? "" };
-  return { src: data.en.flyer ?? data.flyer, alt: data.en.flyerAlt ?? "" };
+  if (lang === "de") return { src: data.flyer, wide: data.flyerWide, alt: data.flyerAlt ?? "" };
+  // The German wide image only stands in when there is no English portrait flyer.
+  const wide = data.en.flyer === undefined ? (data.en.flyerWide ?? data.flyerWide) : data.en.flyerWide;
+  return { src: data.en.flyer ?? data.flyer, wide, alt: data.en.flyerAlt ?? "" };
 }
 
 /** Main image and alt text for a language. English falls back to the German image. */

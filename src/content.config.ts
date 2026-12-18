@@ -21,10 +21,12 @@ const events = defineCollection({
       callout: z.string().optional(),
       review: z.string().optional(),
       gallery: z
-        .array(z.object({ kind: z.enum(["photo", "flipchart"]), src: image(), alt: z.string(), caption: z.string().optional() }))
+        .array(z.object({ kind: z.enum(["photo", "flipchart"]), src: image(), alt: z.string(), caption: z.string().optional(), wall: z.boolean().optional() }))
         .optional(),
       flyer: image().optional(),
       flyerAlt: z.string().min(1).optional(),
+      flyerWide: image().optional(),
+      wallTitle: z.string().min(1).optional(),
       en: z.object({
         title: z.string(),
         subtitle: z.string().optional(),
@@ -34,9 +36,11 @@ const events = defineCollection({
         callout: z.string().optional(),
         review: z.string().optional(),
         body: z.string().optional(),
-        gallery: z.array(z.object({ alt: z.string(), caption: z.string().optional() })).optional(),
+        gallery: z.array(z.object({ alt: z.string(), caption: z.string().optional(), wall: z.boolean().optional() })).optional(),
         flyer: image().optional(),
         flyerAlt: z.string().min(1).optional(),
+        flyerWide: image().optional(),
+        wallTitle: z.string().min(1).optional(),
       }),
     })
     .refine((e) => (e.flyer === undefined) === (e.flyerAlt === undefined), {
