@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { wallEvent, wallItems, wallTitle } from "../../src/lib/wall.ts";
+import { placeStyle, wallEvent, wallItems, wallPlaces, wallTitle } from "../../src/lib/wall.ts";
 
 test("wallEvent picks the latest event with a gallery", () => {
   const a = { id: "a", start: new Date("2026-01-01T10:00:00Z"), gallery: [1] };
@@ -28,4 +28,30 @@ test("wallTitle: field wins, else date fallback in Berlin time", () => {
   expect(wallTitle({ start, en: {} }, "de")).toBe("Unser Treffen am 28. November");
   expect(wallTitle({ start, en: {} }, "en")).toBe("Our meeting on 28 November");
   expect(wallTitle({ start: new Date("2026-11-28T23:30:00Z"), en: {} }, "de")).toBe("Unser Treffen am 29. November");
+});
+
+test("wallPlaces: one place per print, inside the wall, rows centred below six", () => {
+  expect(wallPlaces(0)).toEqual([]);
+  for (let count = 1; count <= 6; count++) {
+    const places = wallPlaces(count);
+    expect(places).toHaveLength(count);
+    for (const p of places) {
+      expect(p.left).toBeGreaterThanOrEqual(1);
+      expect(p.left + p.width).toBeLessThanOrEqual(99);
+    }
+    if (count === 6) continue;
+    // Rows: the upper one starts at the top, the lower one a third down. Each row stands in the middle.
+    for (const row of [places.filter((p) => p.top < 15), places.filter((p) => p.top >= 15)]) {
+      if (row.length === 0) continue;
+      const left = Math.min(...row.map((p) => p.left));
+      const right = 100 - Math.max(...row.map((p) => p.left + p.width));
+      expect(Math.abs(left - right)).toBeLessThanOrEqual(2);
+    }
+  }
+});
+
+test("placeStyle: the custom properties of a place", () => {
+  expect(placeStyle({ left: 1, width: 35, top: 2.7, z: 4, inset: 16 }))
+    .toBe("--left: 1%; --width: 35%; --top: 2.7%; --z: 4; --inset: 16%");
+  expect(placeStyle({ left: 28, width: 44, top: 0, z: 1 })).toBe("--left: 28%; --width: 44%; --top: 0%; --z: 1; --inset: 0%");
 });

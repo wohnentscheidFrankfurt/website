@@ -7,7 +7,7 @@
 import { Picture } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import { localized } from "../lib/event-english";
-import { wallItems, wallTitle } from "../lib/wall";
+import { placeStyle, wallItems, wallPlaces, wallTitle } from "../lib/wall";
 import { route, type Lang } from "../i18n/routes";
 import { ui } from "../i18n/ui";
 
@@ -19,13 +19,15 @@ const { event, lang } = Astro.props;
 const d = event.data;
 const gallery = d.gallery ?? [];
 const text = localized(d, lang).gallery;
-// Width of each collage place, as a share of the column (the CSS below). Phones: half the column.
-const SHARES = [0.35, 0.3, 0.27, 0.28, 0.34, 0.21];
-const prints = wallItems(gallery).map((i, n) => ({
+// Places in the desktop collage (src/lib/wall.ts). Phones: half the column.
+const items = wallItems(gallery);
+const places = wallPlaces(items.length);
+const prints = items.map((i, n) => ({
   src: gallery[i].src,
   alt: text[i].alt,
   caption: text[i].caption,
-  sizes: `(min-width: 1152px) ${Math.round(SHARES[n] * 1120)}px, (min-width: 900px) ${Math.round(SHARES[n] * 100)}vw, 46vw`,
+  style: placeStyle(places[n]),
+  sizes: `(min-width: 1152px) ${Math.round(places[n].width * 11.2)}px, (min-width: 900px) ${places[n].width}vw, 46vw`,
 }));
 ---
 <section class="photo-wall" data-wall aria-labelledby="wall-title">
@@ -35,7 +37,7 @@ const prints = wallItems(gallery).map((i, n) => ({
   </div>
   <div class="wall">
     {prints.map((print) => (
-      <figure class:list={["print", !print.caption && "bare"]}>
+      <figure class:list={["print", !print.caption && "bare"]} style={print.style}>
         <Picture src={print.src} formats={["avif", "webp"]} fallbackFormat="webp" widths={[240, 480, 800]}
           sizes={print.sizes} alt={print.alt} loading="lazy" />
         {print.caption && <figcaption>{print.caption}</figcaption>}
@@ -141,11 +143,9 @@ const prints = wallItems(gallery).map((i, n) => ({
   .print:nth-child(n+5) { display: none; }
 
   /* From 900 px a collage, like a wall: all prints in one grid cell, placed by margins.
+     The places come from wallPlaces (src/lib/wall.ts) as custom properties, one layout per number of prints.
      Margins in % refer to the wall's width, so the collage scales as one. The cell grows with the lowest print,
-     so the wall holds all of them and the stack keeps its spacing. Three prints or fewer make one row.
-     The places of 1 and 6 keep 1 % off the column's edges: the tilt would push their corners out.
-     No print covers a caption. The upper row lies on the lower one, and each print on its left neighbour.
-     A caption keeps its text out of the strip that the next print covers. */
+     so the wall holds all of them and the stack keeps its spacing. */
   @media (min-width: 900px) {
     .wall {
       grid-template-columns: minmax(0, 1fr);
@@ -155,17 +155,17 @@ const prints = wallItems(gallery).map((i, n) => ({
     .print {
       grid-area: 1 / 1;
       justify-self: start;
+      z-index: var(--z);
+      width: var(--width);
+      margin: var(--top) 0 0 var(--left);
     }
 
     .print:nth-child(n+5) { display: block; }
-    .print:nth-child(1) { z-index: 4; width: 35%; margin: 2.7% 0 0 1%; }
-    .print:nth-child(2) { z-index: 5; width: 30%; margin: 0 0 0 31%; }
-    .print:nth-child(3) { z-index: 6; width: 27%; margin: 4.5% 0 0 57%; }
-    .print:nth-child(4) { z-index: 1; width: 28%; margin: 33% 0 0 14%; }
-    .print:nth-child(5) { z-index: 2; width: 34%; margin: 30% 0 0 47%; rotate: 2.4deg; }
-    .print:nth-child(6) { z-index: 3; width: 21%; margin: 26% 0 0 78%; rotate: -3deg; }
-    .print:nth-child(1) figcaption { padding-right: 16%; }
-    .print:nth-child(2) figcaption { padding-right: 18%; }
-    .print:nth-child(5) figcaption { padding-right: 13%; }
+    .print:nth-child(5) { rotate: 2.4deg; }
+    .print:nth-child(6) { rotate: -3deg; }
+
+    figcaption {
+      padding-right: max(4px, var(--inset));
+    }
   }
 </style>

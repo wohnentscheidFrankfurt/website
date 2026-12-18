@@ -121,8 +121,9 @@
   The prints are no links and open no lightbox.
   Phones: two columns, the first four prints. From 900 px a collage of up to six overlapping prints.
   They share one grid cell and sit by margins in % of the wall's width, so the wall grows with its lowest print
-  and keeps the stack's spacing. The upper row lies on the lower one, each print on its left neighbour, so no print
-  covers a caption.
+  and keeps the stack's spacing. `wallPlaces` holds one layout per number of prints. One to three make one row,
+  four to six two. Below six each row stands in the middle; six is mockup B.
+  The upper row lies on the lower one, each print on its left neighbour, so no print covers a caption.
 - Every page has the band "Bleib informiert" above the footer (`src/components/StayInformed.astro`). Three
   columns: a sign-up form (see API), the address with the mail button, and the Signal button.
   The form posts to `/api/anmelden`. The pages `/danke/`, `/fehler/` and `/bestaetigen/` are dead ends:
@@ -486,7 +487,7 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
   without JavaScript, hover and reduced motion. The landscape flyer: its shape by window width, countdown and flyer
   in one screen, no sideways scroll, the English image. The photo wall: title, link, alt texts and captions read
   from the event files (`tests/wall.mjs`), four prints on phones, the collage inside the column with no caption
-  covered. The countdown checks weight and width of its numbers,
+  covered. Walls of one to five prints are built in the page from its first print, so they need no such content. The countdown checks weight and width of its numbers,
   of "Läuft gerade" and of the date line. The red logo is the h1, red, and half on the drawing at five widths.
 - `tests/map.spec.mjs`: the map page is served, has no robots meta and loads nothing from other origins.
   Tiles come from a `page.route` stub. Once online the same for the English map, plus the `hreflang` pair;

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { ENGLISH_MAP } from "./english-map.mjs";
 import { expectedWall } from "./wall.mjs";
+import { placeStyle, wallPlaces } from "../src/lib/wall.ts";
 
 const DESKTOP = "desktop-chrome";
 const hero = (page) => page.locator("[data-hero]");
@@ -672,8 +673,67 @@ test("phones show at most four prints, two per row", async ({ page }, testInfo) 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
-// From 900 px a collage: the prints overlap, tilted, but no print reaches past the column, and six fill it.
+// The desktop collage as drawn: the prints, the column, sideways scroll, covered captions, needless insets.
 // No print covers a caption: probes at the start, middle and end of each caption line hit that caption's print.
+// A caption inset (padding-right beyond 4 px) is needed only where another print covers the caption's right strip.
+async function collage(page) {
+  await wall(page).scrollIntoViewIfNeeded();
+  return page.evaluate(() => {
+    const main = document.querySelector("main");
+    const r = main.getBoundingClientRect();
+    const s = getComputedStyle(main);
+    const figures = [...document.querySelectorAll("section[data-wall] figure")].filter((el) => el.getClientRects().length > 0);
+    const boxes = figures.map((el) => el.getBoundingClientRect().toJSON());
+    const covered = [];
+    const needless = [];
+    for (const [i, figure] of figures.entries()) {
+      const caption = figure.querySelector("figcaption");
+      if (!caption) continue;
+      const range = document.createRange();
+      range.selectNodeContents(caption);
+      for (const line of range.getClientRects()) {
+        const y = line.top + line.height / 2;
+        for (const x of [line.left + 4, (line.left + line.right) / 2, line.right - 4]) {
+          if (!figure.contains(document.elementFromPoint(x, y))) covered.push(i + 1);
+        }
+      }
+      const inset = parseFloat(getComputedStyle(caption).paddingRight);
+      const c = caption.getBoundingClientRect();
+      const strip = { left: c.right - inset, right: c.right, top: c.top, bottom: c.bottom };
+      const hits = (b) => b.left < strip.right && strip.left < b.right && b.top < strip.bottom && strip.top < b.bottom;
+      if (inset > 4.5 && !boxes.some((b, j) => j !== i && hits(b))) needless.push(i + 1);
+    }
+    return {
+      prints: boxes,
+      column: { left: r.left + parseFloat(s.paddingLeft), right: r.right - parseFloat(s.paddingRight) },
+      // Layout boxes, without the tilt: how far each print reaches below the wall's bottom.
+      below: figures.map((el) => {
+        const box = el.parentElement;
+        return el.offsetTop + el.offsetHeight - (box.offsetTop + box.offsetHeight);
+      }),
+      scroll: document.documentElement.scrollWidth - window.innerWidth,
+      covered,
+      needless,
+    };
+  });
+}
+
+const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+function expectInside({ prints, column, scroll, covered, needless, below }) {
+  for (const box of prints) {
+    expect(box.left).toBeGreaterThanOrEqual(column.left);
+    expect(box.right).toBeLessThanOrEqual(column.right);
+  }
+  // The wall holds its prints, so the next block keeps its distance. offset* round to whole pixels.
+  for (const reach of below) expect(reach).toBeLessThanOrEqual(1);
+  if (prints.length > 1) expect(prints.some((a, i) => prints.slice(i + 1).some((b) => overlap(a, b)))).toBe(true);
+  expect(covered).toEqual([]);
+  expect(needless).toEqual([]);
+  expect(scroll).toBeLessThanOrEqual(0);
+}
+
+// From 900 px a collage: the prints overlap, tilted, but no print reaches past the column, and six fill it.
 for (const width of [900, 1000, 1440]) {
   test(`the wall is a collage inside the column at ${width} px`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== DESKTOP, "the window is resized");
@@ -681,47 +741,60 @@ for (const width of [900, 1000, 1440]) {
     test.skip(!spec, "no past event with a gallery");
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await wall(page).scrollIntoViewIfNeeded();
-    const { prints, column, scroll, covered } = await page.evaluate(() => {
-      const main = document.querySelector("main");
-      const r = main.getBoundingClientRect();
-      const s = getComputedStyle(main);
-      const covered = [];
-      for (const caption of document.querySelectorAll("section[data-wall] figcaption")) {
-        const range = document.createRange();
-        range.selectNodeContents(caption);
-        for (const line of range.getClientRects()) {
-          const y = line.top + line.height / 2;
-          for (const x of [line.left + 4, (line.left + line.right) / 2, line.right - 4]) {
-            const hit = document.elementFromPoint(x, y);
-            if (!caption.parentElement.contains(hit)) covered.push(caption.textContent.trim());
-          }
-        }
-      }
-      return {
-        covered,
-        prints: [...document.querySelectorAll("section[data-wall] figure")]
-          .filter((el) => el.getClientRects().length > 0)
-          .map((el) => el.getBoundingClientRect().toJSON()),
-        column: { left: r.left + parseFloat(s.paddingLeft), right: r.right - parseFloat(s.paddingRight) },
-        scroll: document.documentElement.scrollWidth - window.innerWidth,
-      };
-    });
-    expect(prints).toHaveLength(spec.items.length);
-    for (const box of prints) {
-      expect(box.left).toBeGreaterThanOrEqual(column.left);
-      expect(box.right).toBeLessThanOrEqual(column.right);
-    }
-    const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-    if (prints.length > 1) expect(prints.some((a, i) => prints.slice(i + 1).some((b) => overlap(a, b)))).toBe(true);
-    if (prints.length === 6) {
+    const drawn = await collage(page);
+    expect(drawn.prints).toHaveLength(spec.items.length);
+    expectInside(drawn);
+    if (drawn.prints.length === 6) {
+      const { prints, column } = drawn;
       const span = column.right - column.left;
       expect(Math.min(...prints.map((b) => b.left)) - column.left).toBeLessThan(0.03 * span);
       expect(column.right - Math.max(...prints.map((b) => b.right))).toBeLessThan(0.03 * span);
     }
-    expect(covered).toEqual([]);
-    expect(scroll).toBeLessThanOrEqual(0);
   });
+}
+
+// A wall of one to five prints, whatever the content holds: the page's wall is cut down or filled up with copies of
+// its first print, placed by wallPlaces as PhotoWall places them. Every print gets a two-line caption, the worst case.
+// One to three prints make one row, four and five two. Each row stands in the middle of the column.
+const LONG_CAPTION = "Eine Bildunterschrift, lang genug für zwei Zeilen";
+for (const count of [1, 2, 3, 4, 5]) {
+  for (const width of [900, 1440]) {
+    test(`a wall of ${count} prints is balanced at ${width} px`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== DESKTOP, "the window is resized");
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      test.skip((await wall(page).count()) === 0, "no wall");
+      await page.evaluate(({ count, styles, text }) => {
+        const box = document.querySelector("section[data-wall] .wall");
+        while (box.children.length > count) box.lastElementChild.remove();
+        while (box.children.length < count) box.append(box.firstElementChild.cloneNode(true));
+        [...box.children].forEach((print, i) => {
+          print.setAttribute("style", styles[i]);
+          print.classList.remove("bare");
+          const caption = print.querySelector("figcaption") ?? print.appendChild(document.createElement("figcaption"));
+          // Copy the scoped style attribute of the print, so the new caption gets the component's rules.
+          for (const a of print.attributes) if (a.name.startsWith("data-astro-cid")) caption.setAttribute(a.name, "");
+          caption.textContent = text;
+        });
+      }, { count, styles: wallPlaces(count).map(placeStyle), text: LONG_CAPTION });
+      const drawn = await collage(page);
+      expect(drawn.prints).toHaveLength(count);
+      expectInside(drawn);
+      const span = drawn.column.right - drawn.column.left;
+      const rows = [];
+      for (const box of [...drawn.prints].sort((a, b) => a.top - b.top)) {
+        const row = rows.find((r) => box.top - r[0].top < 0.15 * span);
+        if (row) row.push(box);
+        else rows.push([box]);
+      }
+      expect(rows).toHaveLength(count <= 3 ? 1 : 2);
+      for (const row of rows) {
+        const left = Math.min(...row.map((b) => b.left)) - drawn.column.left;
+        const right = drawn.column.right - Math.max(...row.map((b) => b.right));
+        expect(Math.abs(left - right)).toBeLessThan(0.05 * span);
+      }
+    });
+  }
 }
 
 // The start page promotes the map "Sozialraum Frankfurt". The English start page does so only while the
