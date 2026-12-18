@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { ENGLISH_MAP } from "./english-map.mjs";
 import { expectedWall } from "./wall.mjs";
+import { ARTICLES } from "./articles.mjs";
 import { placeStyle, wallPlaces } from "../src/lib/wall.ts";
 
 const DESKTOP = "desktop-chrome";
@@ -821,6 +822,63 @@ const TEASERS = {
     band: "#stay-informed",
   },
 };
+// "Neu im Blog": the three newest articles after the photo wall (or after "Mitmachen" without a wall).
+// Expected cards come from the article files (tests/articles.mjs). No articles, no block.
+const newBlog = (page) => page.locator("section[data-new-blog]");
+const BLOG = {
+  de: { home: "/", title: "Neu im Blog", all: "Alle Artikel", overview: "/blog/" },
+  en: { home: "/en/", title: "New on the blog", all: "All articles", overview: "/en/blog/" },
+};
+
+for (const [lang, spec] of Object.entries(BLOG)) {
+  test(`the start page ${spec.home} shows the newest articles in "${spec.title}"`, async ({ page }) => {
+    await page.goto(spec.home);
+    const expected = ARTICLES.slice(0, 3);
+    if (expected.length === 0) {
+      await expect(newBlog(page)).toHaveCount(0);
+      return;
+    }
+    await expect(newBlog(page).getByRole("heading", { level: 2 })).toHaveText(spec.title);
+    const all = newBlog(page).getByRole("link", { name: spec.all, exact: true });
+    await expect(all).toHaveAttribute("href", spec.overview);
+    const cards = newBlog(page).locator("article.card");
+    const hrefs = await cards.evaluateAll((els) => els.map((el) => el.querySelector("a").getAttribute("href")));
+    const path = (id) => (lang === "en" ? `/en/blog/${id}/` : `/blog/${id}/`);
+    expect(hrefs).toEqual(expected.map(({ id }) => path(id)));
+    // Titles are h3 below the h2. The pictures load lazily.
+    await expect(newBlog(page).locator("article h3")).toHaveCount(expected.length);
+    const loading = await cards.locator("img").evaluateAll((els) => els.map((el) => el.getAttribute("loading")));
+    expect(loading).toEqual(expected.map(() => "lazy"));
+    // The block follows the photo wall, without a wall "Mitmachen".
+    const before = (await expectedWall(page, lang)) ? "[data-wall]" : `#${ANCHOR[lang]}`;
+    await page.goto(spec.home);
+    expect(await newBlog(page).evaluate((el, sel) => Boolean(el.previousElementSibling?.matches(sel)), before)).toBe(true);
+  });
+
+  test(`"${spec.title}" on ${spec.home} puts the newest left, the others stacked right`, async ({ page }, testInfo) => {
+    test.skip(ARTICLES.length < 3, "needs three articles");
+    await page.goto(spec.home);
+    const boxes = await newBlog(page).locator("article.card").evaluateAll((els) => els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, w: r.width, h: r.height };
+    }));
+    const [first, second, third] = boxes;
+    if (testInfo.project.name === DESKTOP) {
+      expect(second.x).toBeGreaterThan(first.x + first.w - 1);
+      expect(third.x).toBeCloseTo(second.x, 0);
+      expect(third.y).toBeGreaterThanOrEqual(second.y + second.h - 1);
+      expect(first.y).toBeCloseTo(second.y, 0);
+      expect(first.y + first.h).toBeCloseTo(third.y + third.h, 0);
+    } else {
+      // One column, one below the other.
+      expect(second.x).toBeCloseTo(first.x, 0);
+      expect(third.x).toBeCloseTo(first.x, 0);
+      expect(second.y).toBeGreaterThanOrEqual(first.y + first.h - 1);
+      expect(third.y).toBeGreaterThanOrEqual(second.y + second.h - 1);
+    }
+  });
+}
+
 const promoted = (home) => home === "/" || ENGLISH_MAP;
 
 for (const [home, spec] of Object.entries(TEASERS)) {
@@ -841,9 +899,10 @@ for (const [home, spec] of Object.entries(TEASERS)) {
     await expect(teaser.locator("img")).toHaveAttribute("alt", spec.alt);
     await expect(teaser.getByText(spec.credit, { exact: true })).toBeVisible();
     await expect(teaser.getByRole("link", { name: "basemap.de" })).toHaveAttribute("href", "https://basemap.de");
-    // Order: "Mitmachen", the photo wall if there is one, then the teaser as the last block of the stack,
+    // Order: the blog block (if there are articles), then the teaser as the last block of the stack,
     // the last block of main.
-    const before = (await expectedWall(page, home === "/" ? "de" : "en")) ? "[data-wall]" : `#${spec.join}`;
+    const before = ARTICLES.length > 0 ? "[data-new-blog]"
+      : (await expectedWall(page, home === "/" ? "de" : "en")) ? "[data-wall]" : `#${spec.join}`;
     await page.goto(home);
     const order = await page.evaluate((before) => {
       const teaser = document.querySelector("section.map-teaser");
@@ -861,7 +920,8 @@ for (const [home, spec] of Object.entries(TEASERS)) {
 for (const [home, spec] of Object.entries(TEASERS)) {
   test(`the blocks of ${home} stand --space-l apart`, async ({ page }) => {
     const photos = (await expectedWall(page, home === "/" ? "de" : "en")) ? ["[data-wall]"] : [];
-    const blocks = ["[data-hero]", "[data-next]", `#${spec.join}`, ...photos,
+    const blog = ARTICLES.length > 0 ? ["[data-new-blog]"] : [];
+    const blocks = ["[data-hero]", "[data-next]", `#${spec.join}`, ...photos, ...blog,
       ...(promoted(home) ? ["section.map-teaser"] : []), spec.band];
     await page.goto(home);
     const { width, gaps } = await page.evaluate((sels) => {

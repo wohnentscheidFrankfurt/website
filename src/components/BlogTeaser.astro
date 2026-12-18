@@ -1,0 +1,82 @@
+---
+// "Neu im Blog" on the start page: the three newest articles. Without an article there is no block.
+// From 900 px the newest stands left and is as high as the two others together, which are stacked right.
+// Phones: one below the other.
+import { getCollection } from "astro:content";
+import BlogCard from "./BlogCard.astro";
+import { sortArticles } from "../lib/blog";
+import { route, type Lang } from "../i18n/routes";
+import { ui } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang].start;
+const [first, ...others] = sortArticles(await getCollection("blog")).slice(0, 3);
+---
+{first && (
+  <section class="new-blog" data-new-blog aria-labelledby="new-blog-title">
+    <div class="head">
+      <h2 id="new-blog-title">{t.blogTitle}</h2>
+      <a class="more" href={route(lang, "blog")}>{t.allArticles}</a>
+    </div>
+    <div class="cards">
+      <BlogCard article={first} lang={lang} size="tile" feature columns={2} heading="h3" />
+      {others.map((article) => <BlogCard article={article} lang={lang} size="row" columns={2} heading="h3" />)}
+    </div>
+  </section>
+)}
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+
+  /* As big as "Mitmachen" and the photo wall. */
+  h2 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    line-height: 1;
+  }
+
+  .more {
+    color: var(--ink);
+    font-family: var(--slab);
+    font-stretch: var(--wide);
+    font-weight: 800;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    text-underline-offset: 4px;
+  }
+
+  .more:hover {
+    color: var(--hover);
+  }
+
+  .more:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .cards {
+    display: grid;
+    gap: 40px 32px;
+    margin-top: 32px;
+  }
+
+  /* The newest spans both rows, so it is as high as the two others together. */
+  @media (min-width: 900px) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cards > :global(.feature) {
+      grid-row: span 2;
+    }
+  }
+</style>

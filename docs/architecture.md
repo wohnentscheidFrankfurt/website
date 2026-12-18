@@ -109,7 +109,7 @@
   There is no "copy image": it needed a PNG through a canvas and Safari's own clipboard path, for few browsers.
   Add it if people miss it.
 - The blocks of the start page, in this order: hero, the flyer or the next events, "Mitmachen", the photo wall,
-  the map teaser. A block without content is left out.
+  "Neu im Blog", the map teaser. A block without content is left out.
 - Below the flyer the start page shows "Mitmachen" (`src/components/Join.astro`, id `mitmachen`): text and a
   black button that opens a mail with subject "Mitmachen". The menu item "Mitmachen" links to `/#mitmachen`.
   It is never marked current. `scroll-margin-top` keeps the heading clear of the sticky header.
@@ -124,6 +124,9 @@
   and keeps the stack's spacing. `wallPlaces` holds one layout per number of prints. One to three make one row,
   four to six two. Below six each row stands in the middle; six is mockup B.
   The upper row lies on the lower one, each print on its left neighbour, so no print covers a caption.
+- "Neu im Blog" (`src/components/BlogTeaser.astro`) shows the three newest articles (`sortArticles`) with `BlogCard`,
+  titles h3, pictures lazy. "Alle Artikel" links to the blog overview. From 900 px the newest is a `feature` tile
+  (picture on top, teaser) left and as high as the two rows stacked right. Phones: one column.
 - Every page has the band "Bleib informiert" above the footer (`src/components/StayInformed.astro`). Three
   columns: a sign-up form (see API), the address with the mail button, and the Signal button.
   The form posts to `/api/anmelden`. The pages `/danke/`, `/fehler/` and `/bestaetigen/` are dead ends:

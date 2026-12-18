@@ -2,7 +2,8 @@
 // Card of a blog article: one link with the cover, the title and the day. The link's name is the title.
 // size: "lead" has the text on the picture, "row" has the picture on the left, "tile" has it on top and no teaser.
 // On phones a row has its picture on top too. The grid around the cards sets their place (src/views/Blog.astro).
-// "Read more" below an article shows tiles.
+// "Read more" below an article shows tiles. A tile with `feature` also shows the teaser and keeps its picture on top
+// (the newest article on the start page, half the line from 900 px).
 // A chart is shown whole on light grey. The credit of the cover stands in the article, not on the card.
 import { Picture } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
@@ -17,8 +18,10 @@ interface Props {
   columns?: number;
   /** Level of the title: h2 below the page title, h3 below a section heading. */
   heading?: "h2" | "h3";
+  /** A tile with the teaser, the picture always on top. Its columns apply from 900 px, below it fills the line. */
+  feature?: boolean;
 }
-const { article, lang, size, columns = 1, heading: Heading = "h2" } = Astro.props;
+const { article, lang, size, columns = 1, heading: Heading = "h2", feature = false } = Astro.props;
 const d = localizedArticle(article.data, lang);
 const id = `card-${article.id}`;
 const lead = size === "lead";
@@ -28,7 +31,7 @@ const lead = size === "lead";
 const ratio = d.cover.width / d.cover.height;
 const drawn = (box: number) => (d.coverKind === "photo" ? Math.max(1, ratio / box) : Math.min(1, ratio / box));
 const width = (page: string, cards: number, box: number) => {
-  const beside = size === "row" || (size === "tile" && cards === 1);
+  const beside = size === "row" || (size === "tile" && cards === 1 && !feature);
   const card = `(${page} - ${32 * cards}px) / ${cards}`;
   return `calc((${card}${beside ? " - 20px" : ""}) * ${((beside ? 11 / 24 : 1) * drawn(box)).toFixed(3)})`;
 };
@@ -37,13 +40,13 @@ const wide = lead ? 25 / 12 : 3 / 2;
 const tall = lead && d.coverKind === "photo";
 const sizes = [
   `(min-width: 1120px) ${width("1120px", columns, wide)}`,
-  `(min-width: ${size === "row" ? 900 : 640}px) ${width("100vw", columns, wide)}`,
+  `(min-width: ${size === "row" || feature ? 900 : 640}px) ${width("100vw", columns, wide)}`,
   ...(size === "row" ? [`(min-width: 640px) ${width("100vw", 1, wide)}`] : []),
   ...(tall ? [`(min-width: 480px) ${width("100vw", 1, 4 / 5)}`] : []),
   `calc((100vw - 32px) * ${drawn(tall ? 2 / 3 : 3 / 2).toFixed(3)})`,
 ].join(", ");
 ---
-<article class:list={["card", size]} data-card={size} data-kind={d.coverKind}>
+<article class:list={["card", size, feature && "feature"]} data-card={size} data-kind={d.coverKind}>
   <a href={articlePath(lang, article.id)} aria-labelledby={id}>
     <span class="pic">
       <Picture src={d.cover} alt={d.coverAlt} formats={["avif", "webp"]} fallbackFormat="webp"
@@ -53,7 +56,7 @@ const sizes = [
     </span>
     <div class="text">
       <Heading id={id} class="title" style={lead && `--widest: ${widestWord(d.title)}`}>{d.title}</Heading>
-      {size !== "tile" && <p>{d.teaser}</p>}
+      {(size !== "tile" || feature) && <p>{d.teaser}</p>}
       <time datetime={d.date.toISOString().slice(0, 10)}>{longDay(d.date, lang)}</time>
     </div>
   </a>
@@ -86,7 +89,7 @@ const sizes = [
   }
   .tile { container-type: inline-size; }
   @container (min-width: 608px) {
-    .tile a { --beside: minmax(0, 11fr) minmax(0, 13fr); }
+    .tile:not(.feature) a { --beside: minmax(0, 11fr) minmax(0, 13fr); }
   }
   .row .title, .tile .title {
     margin: 0; font-family: var(--slab); font-stretch: var(--wide); font-weight: 700; font-size: 1.5rem;

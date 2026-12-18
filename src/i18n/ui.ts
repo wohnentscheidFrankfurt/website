@@ -41,6 +41,8 @@ export interface Ui {
     none: string;
     side: string;
     allEvents: string;
+    blogTitle: string;
+    allArticles: string;
   };
   countdown: {
     before: string;
@@ -150,6 +152,8 @@ const de: Ui = {
     none: "Neue Termine folgen bald.",
     side: "Hier stehen unsere nächsten Termine. Alle Termine und den Rückblick findet ihr unter Veranstaltungen.",
     allEvents: "Alle Veranstaltungen",
+    blogTitle: "Neu im Blog",
+    allArticles: "Alle Artikel",
   },
   countdown: {
     before: "noch",
@@ -272,6 +276,8 @@ const en: Ui = {
     none: "New dates will follow soon.",
     side: "Here are our next dates. You can find all dates and past events under Events.",
     allEvents: "All events",
+    blogTitle: "New on the blog",
+    allArticles: "All articles",
   },
   countdown: {
     before: "in",

@@ -49,7 +49,7 @@ live only in the archive clone `../website-archiv` (`docs/architecture.md`, Depl
 - `src/components/`: header, menu, heart, footer (three columns), event card, flyer with countdown and share sticker,
   "Mitmachen" (`Join`), language switch (`LangSwitch`), band "Bleib informiert" above the footer (`StayInformed`),
   map teaser on the start page (`MapTeaser`; English only while the English map is online), the Instagram mark of footer and phone menu (`InstagramIcon`),
-  the event gallery with its PhotoSwipe lightbox (`Gallery`), the photo wall of the last meeting on the start page (`PhotoWall`), the press clipping (`PressClip`),
+  the event gallery with its PhotoSwipe lightbox (`Gallery`), the photo wall of the last meeting on the start page (`PhotoWall`), the three newest articles on the start page (`BlogTeaser`), the press clipping (`PressClip`),
   the blog card (`BlogCard`), the blocks of an article (`article/`: `Figure`, `Collage`, `Years`, `Bars`, `Quote`, `Sources`).
 - `src/content/events/`: one Markdown file per event. `src/lib/events.ts`: date logic.
 - `src/content/press.yaml`: one entry per report about us. `src/lib/press.ts`: its schema, order and date line.
