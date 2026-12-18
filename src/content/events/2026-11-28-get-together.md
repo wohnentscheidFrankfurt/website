@@ -9,7 +9,7 @@ address: "Gärtnerweg 62, 60322 Frankfurt, Nähe Alte Oper"
 image: "../../assets/events/2026-11-28-get-together/sharepic.jpg"
 imageAlt: "Bild: Logo Wohnentscheid Frankfurt. Im Hintergrund die Villa Gründergeist hinter Bäumen. Ein rotes Band verbindet fünf Kreise mit kleinen Zeichnungen: Doktorhut, Häuser, Wohnblock, Haus mit Solardach, Altbau mit Sprechblasen. Text: Get Together. Anders Wohnen. 28.11., Samstag, 14 Uhr. Villa Gründergeist."
 callout: "28. November | 14 Uhr | Villa Gründergeist"
-wallTitle: "Get Together"
+wallTitle: "Recap vom Get Together am 28.11."
 review: "Danke an alle, die am 28. November beim Get Together waren! Mistelfink hat Musik gemacht. An den AG-Inseln gab es viele Gespräche. Und ihr habt bunte Punkte für das Stimmungsbild geklebt. Wir machen weiter. Kommt wieder!"
 gallery:
   - kind: photo
@@ -64,7 +64,7 @@ en:
   image: "../../assets/events/2026-11-28-get-together/sharepic-en.jpg"
   imageAlt: "Picture: Logo Wohnentscheid Frankfurt. In the background the Villa Gründergeist behind trees. A red band connects five circles with small drawings: graduation cap, houses, apartment block, house with solar roof, old building with speech bubbles. Text: Get Together. Housing for All. 28 Nov, Saturday, 2 pm. Villa Gründergeist."
   callout: "28 November | 2 pm | Villa Gründergeist"
-  wallTitle: "Get Together"
+  wallTitle: "Recap of the Get Together on 28 November"
   review: "Thank you to everyone who came to the Get Together on 28 November! Mistelfink played music. There were many talks at the working group tables. And you put colourful dots on the posters to show your opinion. We continue. Come again!"
   gallery:
     - alt: "The hall of the Villa Gründergeist with people on chairs. High windows at the back."
