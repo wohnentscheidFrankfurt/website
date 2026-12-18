@@ -36,7 +36,7 @@ const events = defineCollection({
         callout: z.string().optional(),
         review: z.string().optional(),
         body: z.string().optional(),
-        gallery: z.array(z.object({ alt: z.string(), caption: z.string().optional(), wall: z.boolean().optional() })).optional(),
+        gallery: z.array(z.object({ alt: z.string(), caption: z.string().optional() })).optional(),
         flyer: image().optional(),
         flyerAlt: z.string().min(1).optional(),
         flyerWide: image().optional(),
