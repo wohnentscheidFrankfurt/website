@@ -175,15 +175,15 @@
     - a text has no `<Sources>` block, or one without a link (`sourcesProblems`),
     - a quote does not begin with the quotation mark of its language (`openingMark`).
 - Spacing: one scale with two steps in `src/styles/global.css`. The frame sets the space, not the block.
-  - `--space-l: clamp(96px, 12vw, 160px)`: the start page. Its blocks below the hero stand this far apart
-    (`.stack-l`), and it ends this far before the band (`Base` prop `space="l"`). Landing pages leave much air
-    (genz-regelt.de, campact.de).
+  - `--space-l: clamp(96px, 12vw, 160px)`: the start page. The hero and the blocks below it stand this far
+    apart (`.stack-l`), and it ends this far before the band (`Base` prop `space="l"`). Landing pages leave much
+    air (genz-regelt.de, campact.de).
   - `--space-m`, half of it (48–80 px): every other page. Its sections stand this far apart (`.stack-m`), and it
     ends this far before the band or the footer. Pages you read leave less air, so the text holds together.
   - `main` is a flow root with the step as bottom padding. Blocks have no outer margin, and their last child no
     bottom margin. So a new block fits without new numbers. Inside blocks, spacing is the block's own.
-  - Exceptions: the top of a page (32 px from the header to the heading) and the hero, which keeps the next
-    events 40 px close.
+  - Exception: the top of a page (32 px from the header to the heading). The flyer gets no closer to the hero
+    than the other blocks, even if the countdown then needs a scroll on a laptop.
   - `tests/spacing.spec.mjs` measures the page end on every page, in both languages.
     Of the articles it takes the samples (see Checks).
 - Impressum (`/impressum/`) and Datenschutz (`/datenschutz/`) are plain text pages. They share the class `.prose`

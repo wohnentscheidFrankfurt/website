@@ -136,16 +136,6 @@ test("without a flyer the next events list is compact and links to the event", a
   expect((await target.boundingBox()).y).toBeGreaterThanOrEqual(header.y + header.height - 1);
 });
 
-test("first event is visible without scrolling on desktop", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== DESKTOP, "1400 × 900 window");
-  test.skip(await showsFlyer(page), "the start page shows a flyer");
-  await page.evaluate(() => document.fonts.ready);
-  const first = next(page).locator("article").first();
-  const target = (await first.count()) ? first : next(page).getByText("Neue Termine folgen bald.");
-  const box = await target.boundingBox();
-  expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize().height);
-});
-
 test("without a flyer the button leads to all events", async ({ page }) => {
   test.skip(await showsFlyer(page), "the start page shows a flyer");
   await page.getByRole("link", { name: "Alle Veranstaltungen" }).click();
@@ -360,18 +350,6 @@ test("flyer does not grow under reduced motion", async ({ page }, testInfo) => {
   expect(await flyer(page).evaluate((el) => getComputedStyle(el).transform)).toBe("none");
 });
 
-test("countdown and top of the flyer are visible without scrolling on desktop", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== DESKTOP, "1400 × 900 window");
-  test.skip(!(await showsFlyer(page)), "no upcoming event with a flyer");
-  // One day before the start, so the clock shows on any day the build still shows the flyer.
-  const { start } = await times(page);
-  await openAt(page, new Date(+start - 24 * 60 * MINUTE));
-  await page.evaluate(() => document.fonts.ready);
-  await expect(timer(page)).toBeInViewport({ ratio: 1 });
-  const box = await flyer(page).boundingBox();
-  expect(box.y + 40).toBeLessThanOrEqual(page.viewportSize().height);
-});
-
 test("flyer is centred and at most 440 px wide", async ({ page }, testInfo) => {
   test.skip(!(await showsFlyer(page)), "no upcoming event with a flyer");
   const box = await flyer(page).boundingBox();
@@ -577,10 +555,10 @@ for (const [home, spec] of Object.entries(TEASERS)) {
   });
 }
 
-// The blocks of the start page below the flyer stand --space-l apart: clamp(96px, 12vw, 160px).
-// It also holds before the band.
+// The hero and the blocks of the start page stand --space-l apart: clamp(96px, 12vw, 160px).
+// It also holds before the band. The flyer or the next events get no closer to the hero.
 for (const [home, spec] of Object.entries(TEASERS)) {
-  const blocks = ["[data-next]", `#${spec.join}`, ...(promoted(home) ? ["section.map-teaser"] : []), spec.band];
+  const blocks = ["[data-hero]", "[data-next]", `#${spec.join}`, ...(promoted(home) ? ["section.map-teaser"] : []), spec.band];
   test(`the blocks of ${home} stand --space-l apart`, async ({ page }) => {
     await page.goto(home);
     const { width, gaps } = await page.evaluate((sels) => {
