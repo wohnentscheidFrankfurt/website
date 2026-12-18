@@ -5,7 +5,9 @@
 // role="timer" is not live, so screen readers do not hear every update.
 // On the flyer's right edge a sticker: a save link to a JPEG of the flyer. The script makes it a share button where the browser
 // can share files.
-import { Picture, getImage } from "astro:assets";
+// With a landscape image (flyerWide) the picture shows it from 900 px window width, the upright one below.
+// The picture is built by hand: Astro's <Picture> has no sources for a second image.
+import { getImage } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import { formatDateBar, formatTimeLine } from "../lib/events";
 import { flyerFor, localized, shareFileName } from "../lib/event-english";
@@ -28,6 +30,15 @@ const linkName = `${text.title} – ${formatDateBar(d.start, lang)}`;
 // The shared file: the flyer re-encoded at its own size, without metadata. Under 600 KB for chats.
 const jpeg = await getImage({ src: image.src, format: "jpeg", quality: 80 });
 const fileName = shareFileName(event.id, lang, lang === "en" && d.en.flyer !== undefined);
+// The upright flyer: at most 440 px wide. The landscape flyer: at most the column, 1088 px.
+const FORMATS = ["avif", "webp"] as const;
+const UPRIGHT = { widths: [440, 880, 1060], sizes: "(min-width: 472px) 440px, calc(100vw - 32px)" };
+const WIDE = { widths: [900, 1400, 1800, 2400], sizes: "min(1088px, calc(100vw - 32px))" };
+const sources = (src: typeof image.src, set: typeof UPRIGHT) =>
+  Promise.all(FORMATS.map((format) => getImage({ src, format, widths: set.widths, sizes: set.sizes })));
+const wide = image.wide ? await sources(image.wide, WIDE) : [];
+const upright = await sources(image.src, UPRIGHT);
+const fallback = await getImage({ src: image.src, format: "webp", widths: UPRIGHT.widths, sizes: UPRIGHT.sizes });
 ---
 <div class="countdown" role="timer" data-countdown data-start={d.start.toISOString()}
   data-end={d.end?.toISOString()}
@@ -43,10 +54,20 @@ const fileName = shareFileName(event.id, lang, lang === "en" && d.en.flyer !== u
   </p>
   <p class="running" data-running hidden>{c.running}</p>
 </div>
-<div class="flyer-box">
+<div class:list={["flyer-box", { wide: wide.length > 0 }]}>
   <a class="flyer" data-flyer href={`${route(lang, "events")}#${event.id}`} aria-label={linkName}>
-    <Picture src={image.src} formats={["avif", "webp"]} fallbackFormat="webp" widths={[440, 880, 1060]}
-      sizes="(min-width: 472px) 440px, calc(100vw - 32px)" loading="eager" alt={image.alt} />
+    <picture>
+      {wide.map((img) => (
+        <source media="(min-width: 900px)" type={`image/${img.options.format}`} srcset={img.srcSet.attribute}
+          sizes={WIDE.sizes} width={img.attributes.width} height={img.attributes.height} />
+      ))}
+      {upright.map((img) => (
+        <source type={`image/${img.options.format}`} srcset={img.srcSet.attribute} sizes={UPRIGHT.sizes} />
+      ))}
+      <img src={fallback.src} srcset={fallback.srcSet.attribute} sizes={UPRIGHT.sizes}
+        width={fallback.attributes.width} height={fallback.attributes.height}
+        loading="eager" decoding="async" alt={image.alt} />
+    </picture>
   </a>
   <!-- A sticker on the flyer's right edge. It shows a short word; aria-label says what it does. -->
   <a class="share" data-share href={jpeg.src} download={fileName} aria-label={ui[lang].flyer.save}
@@ -229,6 +250,7 @@ const fileName = shareFileName(event.id, lang, lang === "en" && d.en.flyer !== u
   /* Like the b-side "Mittagstisch": rounded corners, it grows a little with a soft shadow on hover.
      Red stays in the logo and the drawings, so the focus ring is ink. */
   .flyer {
+    --grow: 1.05;
     display: block;
     max-width: 440px;
     margin: 0 auto;
@@ -250,7 +272,7 @@ const fileName = shareFileName(event.id, lang, lang === "en" && d.en.flyer !== u
 
   @media (hover: hover) {
     .flyer:hover {
-      transform: scale(1.05);
+      transform: scale(var(--grow));
       box-shadow: 0 12px 32px rgb(0 0 0 / 0.25);
     }
   }
@@ -300,6 +322,31 @@ const fileName = shareFileName(event.id, lang, lang === "en" && d.en.flyer !== u
       right: -104px;
       bottom: auto;
       top: 48px;
+    }
+  }
+
+  /* The landscape flyer, from 900 px: as wide as the column, but so small that countdown and flyer fit into the
+     window below the 64 px header, with 24 px air. The countdown is 134 px high with its margin (measured from
+     900 px up, with and without the web fonts). Never under 560 px.
+     It grows only 2 % on hover: 1 % on each side stays inside the 16 px gutter.
+     The sticker's middle sits on the flyer's top right corner, which the image keeps free. Its right edge reaches
+     past the flyer only as far as the window has room: 24 px stay for its shadow, its hover scale and a scrollbar.
+     At 900 px that leaves the phone's 8 px. */
+  @media (min-width: 900px) {
+    .flyer-box.wide {
+      --countdown: 134px;
+      max-width: none;
+      width: clamp(560px, (100svh - 64px - var(--countdown) - 24px) * 1.6, 100%);
+    }
+
+    .wide .flyer {
+      --grow: 1.02;
+      max-width: none;
+    }
+
+    .wide .share {
+      top: -56px;
+      right: clamp(-56px, (100% - 100vw) / 2 + 24px, -8px);
     }
   }
 

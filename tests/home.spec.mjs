@@ -29,6 +29,25 @@ async function showsFlyer(page) {
 // Upcoming events whose Markdown sets a flyer, in date order.
 const withFlyer = (ids) => ids.filter((id) => /^flyer:/m.test(readFileSync(`src/content/events/${id}.md`, "utf8")));
 
+// Does the flyer on the page have a landscape image? Read from the Markdown of its event, like withFlyer.
+// The English page shows a landscape image exactly when the German one does (rules in src/lib/event-english.ts).
+async function showsWide(page) {
+  const id = (await flyer(page).getAttribute("href")).split("#")[1];
+  return /^flyerWide:/m.test(readFileSync(`src/content/events/${id}.md`, "utf8"));
+}
+
+// From this window width the landscape flyer shows. The sticky header is 64 px high.
+const WIDE = 900;
+const HEADER = 64;
+const MIN_WIDE = 560;
+
+// The flyer image once the browser has picked and loaded a source for the current window.
+async function loadedFlyer(page) {
+  const img = flyer(page).locator("picture img");
+  await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
+  return img.evaluate((el) => ({ ratio: el.naturalWidth / el.naturalHeight, src: el.currentSrc }));
+}
+
 // Start and end of the countdown, read from the page.
 async function times(page) {
   const { start, end } = await timer(page).evaluate((el) => ({ start: el.dataset.start, end: el.dataset.end }));
@@ -164,7 +183,9 @@ test("flyer links to its event and has the full text as alt", async ({ page }) =
   await expect(img).toBeVisible();
   expect(await img.getAttribute("loading")).not.toBe("lazy");
   const types = await flyer(page).locator("picture source").evaluateAll((els) => els.map((e) => e.type));
-  expect(types).toEqual(["image/avif", "image/webp"]);
+  // A landscape flyer adds its own two sources in front, for wide windows.
+  const pair = ["image/avif", "image/webp"];
+  expect(types).toEqual((await showsWide(page)) ? [...pair, ...pair] : pair);
   expect(await img.getAttribute("src")).toMatch(/\.webp$/);
   // No side text and no button while a flyer shows.
   await expect(next(page).locator(".side")).toHaveCount(0);
@@ -350,18 +371,95 @@ test("flyer does not grow under reduced motion", async ({ page }, testInfo) => {
   expect(await flyer(page).evaluate((el) => getComputedStyle(el).transform)).toBe("none");
 });
 
-test("flyer is centred and at most 440 px wide", async ({ page }, testInfo) => {
+// Upright: at most 440 px wide. Landscape (from 900 px): at most as wide as the column, at least 560 px.
+test("flyer is centred and as wide as its shape allows", async ({ page }, testInfo) => {
   test.skip(!(await showsFlyer(page)), "no upcoming event with a flyer");
+  const wide = (await showsWide(page)) && page.viewportSize().width >= WIDE;
   const box = await flyer(page).boundingBox();
   const main = await page.locator("main").evaluate((el) => {
     const r = el.getBoundingClientRect();
     const pad = parseFloat(getComputedStyle(el).paddingLeft);
     return { left: r.left + pad, width: r.width - 2 * pad };
   });
-  expect(box.width).toBeLessThanOrEqual(441);
+  if (wide) {
+    expect(box.width).toBeLessThanOrEqual(main.width + 1);
+    expect(box.width).toBeGreaterThanOrEqual(MIN_WIDE);
+  } else {
+    expect(box.width).toBeLessThanOrEqual(441);
+  }
   expect(Math.abs(box.x + box.width / 2 - (main.left + main.width / 2))).toBeLessThanOrEqual(1);
   // On phones the flyer fills the content column.
   if (testInfo.project.name !== DESKTOP) expect(box.width).toBeGreaterThanOrEqual(Math.min(main.width, 440) - 1);
+});
+
+// The landscape flyer: from 900 px window width instead of the upright one. Phones keep the upright one.
+for (const home of ["/", "/en/"]) {
+  test(`the flyer is landscape from 900 px and upright below on ${home}`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== DESKTOP, "the window is resized");
+    await page.goto(home);
+    test.skip((await flyer(page).count()) === 0, "no upcoming event with a flyer");
+    test.skip(!(await showsWide(page)), "the flyer has no landscape image");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(home);
+    expect((await loadedFlyer(page)).ratio).toBeCloseTo(1.6, 2);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(home);
+    expect((await loadedFlyer(page)).ratio).toBeCloseTo(1060 / 1500, 2);
+  });
+
+  // Countdown and flyer fill one screen below the sticky header. The flyer stays at least 560 px wide.
+  for (const [width, height] of [[1440, 900], [1280, 720], [1024, 768]]) {
+    test(`countdown and landscape flyer fit one screen at ${width} x ${height} on ${home}`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== DESKTOP, "the window is resized");
+      await page.setViewportSize({ width, height });
+      await page.goto(home);
+      test.skip((await flyer(page).count()) === 0, "no upcoming event with a flyer");
+      test.skip(!(await showsWide(page)), "the flyer has no landscape image");
+      await loadedFlyer(page);
+      // Scroll the countdown to just below the header.
+      await page.evaluate((header) => {
+        const top = document.querySelector("[data-countdown]").getBoundingClientRect().top;
+        window.scrollBy(0, top - header);
+      }, HEADER);
+      const fit = await page.evaluate(() => ({
+        countdown: document.querySelector("[data-countdown]").getBoundingClientRect(),
+        flyer: document.querySelector("a[data-flyer]").getBoundingClientRect(),
+        inner: window.innerHeight,
+      }));
+      expect(fit.flyer.bottom - fit.countdown.top).toBeLessThanOrEqual(fit.inner - HEADER);
+      expect(fit.flyer.bottom).toBeLessThanOrEqual(fit.inner);
+      expect(fit.flyer.width).toBeGreaterThanOrEqual(MIN_WIDE);
+    });
+  }
+
+  // At 900 to 1000 px the landscape flyer is as wide as the column. Hover and sticker must not reach past the window.
+  for (const width of [900, 1000]) {
+    test(`the landscape flyer causes no sideways scroll at ${width} px on ${home}`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== DESKTOP, "the window is resized and hovered");
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(home);
+      test.skip((await flyer(page).count()) === 0, "no upcoming event with a flyer");
+      test.skip(!(await showsWide(page)), "the flyer has no landscape image");
+      const scroll = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(await scroll()).toBeLessThanOrEqual(0);
+      await flyer(page).hover({ position: { x: 40, y: 200 } });
+      await page.waitForTimeout(400);
+      expect(await flyer(page).evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
+      expect(await scroll()).toBeLessThanOrEqual(0);
+      await page.locator("main a[data-share]").hover();
+      await page.waitForTimeout(300);
+      expect(await scroll()).toBeLessThanOrEqual(0);
+    });
+  }
+}
+
+// The landscape flyer grows less on hover than the upright one: 2 %, so it stays inside the gutter.
+test("the landscape flyer grows by 2 % on hover", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== DESKTOP, "hover with a mouse");
+  test.skip(!(await showsFlyer(page)), "no upcoming event with a flyer");
+  test.skip(!(await showsWide(page)), "the flyer has no landscape image");
+  await flyer(page).hover({ position: { x: 40, y: 200 } });
+  await expect.poll(() => flyer(page).evaluate((el) => getComputedStyle(el).transform)).toBe("matrix(1.02, 0, 0, 1.02, 0, 0)");
 });
 
 // Like b-side: the red logo stands in the drawing's upper left, half on it, half above it. It stays on the screen.
@@ -462,6 +560,22 @@ test.describe("English start page", () => {
     await expect(flyer(page)).toHaveAccessibleName(name);
     // The English flyer file, not the German one.
     expect(await flyer(page).locator("picture img").getAttribute("src")).toContain("flyer-en");
+  });
+
+  // An English landscape image (en.flyerWide) shows on the English page, never the German one.
+  test("the English page shows the English landscape flyer", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== DESKTOP, "landscape needs a wide window");
+    test.skip(!(await showsFlyer(page)), "no upcoming event with a flyer");
+    const id = (await flyer(page).getAttribute("href")).split("#")[1];
+    test.skip(!/^ {2}flyerWide:/m.test(readFileSync(`src/content/events/${id}.md`, "utf8")), "no English landscape image");
+    const german = await loadedFlyer(page);
+    await page.goto("/en/");
+    const english = await loadedFlyer(page);
+    expect(english.ratio).toBeCloseTo(1.6, 2);
+    expect(english.src).not.toBe(german.src);
+    // Not the same image at another size either: the file names differ before the hash.
+    const stem = (src) => new URL(src).pathname.split("/").pop().split(".")[0];
+    expect(stem(english.src)).not.toBe(stem(german.src));
   });
 
   test("countdown reads in English", async ({ page }) => {

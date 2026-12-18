@@ -84,6 +84,8 @@
   with the next deploy after its day.
 - The start page shows the flyer of the first upcoming event with a `flyer` (`src/components/Flyer.astro`).
   It links to the event's anchor on `/veranstaltungen/`. The anchor is the file name without `.md`.
+  With a landscape image (`flyerWide`) the `<picture>` shows it from 900 px window width, the upright one below.
+  Astro's `<Picture>` knows one image only, so `Flyer.astro` builds the sources with `getImage`.
   Without such a flyer it shows up to three upcoming events in compact rows, each linked the same way.
 - The countdown above the flyer runs in the browser (`countdown()` in `src/lib/events.ts`). It updates every 30 s
   and when the tab shows again.
@@ -306,6 +308,9 @@ stands beside the drawing. The intro's bottom lines up with the drawing's bottom
 
 Flyer: like the b-side lunch banner. At most 440 px wide, centred, rounded corners. On devices with hover it scales
 to 1.05 with a soft shadow. Under reduced motion it does not scale. The focus ring is ink.
+The landscape flyer (from 900 px) is as wide as the column, but so small that countdown and flyer fit into the window
+below the 64 px header, with 24 px air. The countdown is 134 px high with its margin (measured). Never under 560 px.
+It scales only to 1.02 on hover, so it stays inside the gutter.
 The link's name is the event title and the date. The image's alt holds the whole flyer text.
 
 Share sticker: a turquoise circle (#16cccc, the opposite of the flyer's red) on the flyer's right edge, black
@@ -315,6 +320,9 @@ Only icon and word tilt: a tilted box would grow sideways and make phones scroll
 right edge. From 720 px it sits beside the flyer, 48 px below its top, where the page has room. On phones there is no room
 beside it: there it stays inside the 16 px gutter and hangs far below the bottom edge. Either way it covers only a strip
 at the flyer's edge, so all its text stays readable. Tests check that.
+On the landscape flyer it sits on the top right corner, the corner the image keeps free. Its middle lies on the corner
+where the window has room. In narrower windows it moves in, down to the phone's 8 px past the edge at 900 px.
+It covers none of the countdown.
 
 Link preview and icons: every page built by Astro carries Open Graph tags (`Base.astro`), noindex pages too.
 A shared link then shows the start page drawing with the red logo, title and intro, instead of a guessed image.
@@ -448,7 +456,7 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
   no horizontal scroll at 390 and 320 px, on `/` and `/en/`. The switch: visible, clickable, lands on the
   counterpart at 1400 and 390 px, last link of the phone menu and inside its focus trap.
 - `tests/events.spec.mjs`: events page, date-independent, also the English page (headings, 12 h times, body,
-  callout, captions).
+  callout, captions). The ratio of every landscape flyer (1.6).
 - `tests/gallery.spec.mjs`: the lightbox on the kick-off: opens the clicked picture, keys and buttons, Esc, focus
   back, focus trap both ways, caption (place, touches), sepia, colors, labels in both languages, error text, animation and reduced motion, Back,
   without JavaScript. The tape in the grid: only flip charts, four tears, over the edge, tilt in turns, inside the page, a tap on it opens the picture.
@@ -462,9 +470,10 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
   authority links, text column, no horizontal scroll at 320 px.
 - `tests/share.spec.mjs`: the share button with a stand-in for the share sheet (only the file, closed sheet, refused
   share, double tap, file not ready yet, page shown again), no JPEG load without file sharing, the save link without file sharing and without JavaScript, file name and
-  size, place below the flyer.
+  size, place at the flyer (beside or below the upright one, on the corner of the landscape one).
 - `tests/home.spec.mjs`: start page: hero layout, flyer or event rows, countdown states (with a fixed clock),
-  without JavaScript, hover and reduced motion. The countdown checks weight and width of its numbers,
+  without JavaScript, hover and reduced motion. The landscape flyer: its shape by window width, countdown and flyer
+  in one screen, no sideways scroll, the English image. The countdown checks weight and width of its numbers,
   of "Läuft gerade" and of the date line. The red logo is the h1, red, and half on the drawing at five widths.
 - `tests/map.spec.mjs`: the map page is served, has no robots meta and loads nothing from other origins.
   Tiles come from a `page.route` stub. Once online the same for the English map, plus the `hreflang` pair;

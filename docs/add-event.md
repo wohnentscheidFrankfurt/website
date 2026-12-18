@@ -16,7 +16,8 @@
 5. After the event, add the optional fields `review` (text) and `gallery` (`kind: photo` or `flipchart`, `src`, `alt`,
    `caption`). Photos go in `src/assets/events/<file-name>/`.
    Strip the metadata (EXIF, GPS) and keep the long edge at about 2000 px. Pictures in one row share one aspect ratio.
-   Remove the flyer then: the fields `flyer`, `flyerAlt`, `en.flyer`, `en.flyerAlt` and the files.
+   Remove the flyer then: the fields `flyer`, `flyerAlt`, `flyerWide`, `en.flyer`, `en.flyerAlt`, `en.flyerWide`
+   and the files.
    A past event renders no flyer, and an image that is imported but not rendered reaches `dist/` as its original.
    A test catches that.
 6. Optional flyer: set `flyer` and `flyerAlt`, both or none. The build fails if only one is set.
@@ -25,6 +26,11 @@
    Keep text off the bottom 6 % of the flyer and off the right 5 % of its upper half: the share sticker covers a bit
    there (phones and wide screens).
    The sticker on the flyer shares or saves this image. Nothing to do for it.
+   Optional landscape flyer: `flyerWide`, the file `flyer-wide.png`. It needs `flyer`.
+   The start page shows it from 900 px window width, the upright one below. Sharing keeps the upright one.
+   Size 1600 × 1000, saved at 3200 × 2000. A test checks the ratio of 1.6.
+   Keep its top right corner free, a square of about 10 % of the width: the share sticker sits there.
+   It has no own alt text: `flyerAlt` serves both shapes. So the alt text names no positions ("darunter", "daneben").
 7. Add the `en:` block. It is required.
    `title` and `imageAlt` are always needed.
    `en.image` is optional: the English picture, `sharepic-en.jpg`. Without it the English page shows the German one.
@@ -36,6 +42,8 @@
    Markdown body is not empty. The build fails when it is missing.
    With a flyer, `en.flyerAlt` is needed. `en.flyer` is optional: an English image, cropped like the German one.
    Without it the English page shows the German flyer.
+   `en.flyerWide` is the English landscape flyer, `flyer-wide-en.png`. It needs `flyerWide`.
+   With `en.flyer` and `flyerWide` it is required: the English page never shows a German landscape flyer.
    The English text follows the tone rules in `docs/architecture.md`, section Languages.
 8. Run `npm run build && npm test`, then `./deploy.sh`.
 

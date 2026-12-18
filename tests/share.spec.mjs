@@ -201,19 +201,43 @@ test.describe("without JavaScript", () => {
   }
 });
 
-// Where the page has room beside the flyer, the sticker sits on its right side. Phones lack that room: there it hangs
-// below the flyer's lower right corner.
+// Upright flyer: where the page has room beside the flyer, the sticker sits on its right side. Phones lack that room:
+// there it hangs below the flyer's lower right corner.
+// Landscape flyer (from 900 px): the sticker sits on its top right corner, the corner the image keeps free.
 const SIDE = 720;
+const WIDE = 900;
+
+// Does the flyer on the page have a landscape image? Read from the Markdown of its event.
+async function hasWide(page) {
+  const id = (await flyer(page).getAttribute("href")).split("#")[1];
+  return /^flyerWide:/m.test(readFileSync(`src/content/events/${id}.md`, "utf8"));
+}
+
+// Does the sticker sit on the landscape flyer's top right corner? Its box covers the corner, its centre lies within
+// 64 px of it.
+function expectOnCorner(f, l) {
+  const corner = { x: f.x + f.width, y: f.y };
+  expect(l.x).toBeLessThan(corner.x);
+  expect(l.x + l.width).toBeGreaterThan(corner.x);
+  expect(l.y).toBeLessThan(corner.y);
+  expect(l.y + l.height).toBeGreaterThan(corner.y);
+  const dx = l.x + l.width / 2 - corner.x;
+  const dy = l.y + l.height / 2 - corner.y;
+  expect(Math.hypot(dx, dy)).toBeLessThanOrEqual(64);
+}
 
 for (const path of PAGES) {
   test(`${path} puts a turquoise sticker on the flyer's right edge`, async ({ page }) => {
     await openStart(page, path);
     const f = await flyer(page).boundingBox();
     const l = await shareLink(page).boundingBox();
+    const width = page.viewportSize().width;
     // The flyer's right edge lies under the sticker.
     expect(l.x).toBeLessThan(f.x + f.width);
     expect(l.x + l.width).toBeGreaterThan(f.x + f.width);
-    if (page.viewportSize().width >= SIDE) {
+    if ((await hasWide(page)) && width >= WIDE) {
+      expectOnCorner(f, l);
+    } else if (width >= SIDE) {
       // Beside the flyer, in its upper half. It covers only the flyer's right strip, so no text hides behind it.
       expect(f.x + f.width - l.x).toBeLessThan(f.width * 0.05);
       expect(l.y).toBeGreaterThanOrEqual(f.y);
@@ -241,6 +265,32 @@ test("the sticker stays inside the window beside the flyer", async ({ page }) =>
   expect(scrollWidth).toBeLessThanOrEqual(SIDE);
 });
 
+// The landscape flyer at the narrowest window that shows it, and at a short and a wide window.
+for (const [width, height] of [[WIDE, 800], [1280, 600], [1440, 900]]) {
+  for (const path of PAGES) {
+    test(`${path} puts the sticker on the landscape flyer's corner at ${width} x ${height}`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== DESKTOP, "the window is resized");
+      await page.setViewportSize({ width, height });
+      await openStart(page, path);
+      test.skip(!(await hasWide(page)), "the flyer has no landscape image");
+      const f = await flyer(page).boundingBox();
+      const l = await shareLink(page).boundingBox();
+      expectOnCorner(f, l);
+      expect(l.x + l.width + 4).toBeLessThanOrEqual(width); // 4 px: its shadow
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect(await stickerOnTop(page)).toBe(true);
+      // It covers none of the countdown's words and numbers.
+      const parts = await page.locator("[data-countdown] [data-clock] .unit, [data-countdown] .noch").evaluateAll(
+        (els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+      const s = await shareLink(page).evaluate((el) => el.getBoundingClientRect().toJSON());
+      for (const p of parts) {
+        const apart = p.right <= s.left || s.right <= p.left || p.bottom <= s.top || s.bottom <= p.top;
+        expect(apart).toBe(true);
+      }
+    });
+  }
+}
+
 test("the sticker causes no sideways scroll at 320 px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await openStart(page, "/");
@@ -255,7 +305,8 @@ test("the hovered flyer does not cover the sticker", async ({ page }, testInfo) 
   await shareLink(page).scrollIntoViewIfNeeded();
   const rest = await flyer(page).boundingBox();
   const sticker = await shareLink(page).boundingBox();
-  await flyer(page).hover({ position: { x: 20, y: sticker.y + sticker.height / 2 - rest.y } });
+  // On the landscape flyer the sticker's middle lies on the flyer's top edge: hover 20 px lower then.
+  await flyer(page).hover({ position: { x: 20, y: Math.max(20, sticker.y + sticker.height / 2 - rest.y) } });
   // Wait until the scale transition has ended: the box is bigger and stays the same over two polls.
   let last = 0;
   await expect.poll(async () => {

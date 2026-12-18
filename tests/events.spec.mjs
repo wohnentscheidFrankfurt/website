@@ -1,5 +1,8 @@
 // Checks of the events page. They do not depend on the day the site is built.
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { test, expect } from "@playwright/test";
+import sharp from "sharp";
 
 const GET_TOGETHER = "2026-11-28-get-together";
 const KICKOFF = "2026-10-03-auftakt";
@@ -157,6 +160,18 @@ for (const path of ["/veranstaltungen/", "/en/events/"]) test(`card pictures are
     expect(p.w).toBeGreaterThan(0);
     expect(Math.abs(p.w - p.h)).toBeLessThanOrEqual(1);
     expect(p.srcset).toContain(" 1440w");
+  }
+});
+
+// A landscape flyer (flyerWide, en.flyerWide) is 1.6 wide per high: 1600 x 1000, saved at 3200 x 2000.
+// Read from the Markdown, so past events and English images count too.
+test("every landscape flyer is 1.6 wide per high", async () => {
+  const dir = "src/content/events";
+  const files = readdirSync(dir).filter((f) => f.endsWith(".md"))
+    .flatMap((f) => [...readFileSync(path.join(dir, f), "utf8").matchAll(/^ *flyerWide: "(.+)"$/gm)].map((m) => path.join(dir, m[1])));
+  for (const file of files) {
+    const { width, height } = await sharp(file).metadata();
+    expect(Math.abs(width / height - 1.6), file).toBeLessThanOrEqual(0.01);
   }
 });
 

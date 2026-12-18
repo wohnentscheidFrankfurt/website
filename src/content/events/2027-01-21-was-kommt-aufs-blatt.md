@@ -8,7 +8,8 @@ image: "../../assets/events/2027-01-21-was-kommt-aufs-blatt/sharepic.jpg"
 imageAlt: "Bild: Ein weißes Blatt liegt schräg auf rotbraunem Grund. Darauf zwei leere Kästchen zum Ankreuzen mit leeren Zeilen. Text: Was kommt aufs Blatt? 21.1., Donnerstag, 19 Uhr. Villa Gründergeist."
 callout: "21. Januar | 19 Uhr | Villa Gründergeist und online"
 flyer: "../../assets/events/2027-01-21-was-kommt-aufs-blatt/flyer.png"
-flyerAlt: "Plakat: Was kommt aufs Blatt? Auf einem weißen Blatt stehen drei Punkte mit Kästchen zum Ankreuzen: Forderungen konkret machen. Texte kommentieren. Auswahl fürs Unterschriftenblatt vorbereiten. Darunter eine Karte mit dem Weg von der U-Bahn-Station Alte Oper (U6, U7) zur Villa Gründergeist am Gärtnerweg: 5 min zu Fuß. Daneben: 21.1., Donnerstag, 19 Uhr. Ein Foto vom Eingang der Villa. Villa Gründergeist, Gärtnerweg 62, Nähe Alte Oper. Ein Foto von einem Stoffhasen. Babyfon an, Laptop auf. Auch online, z. B. für Eltern. Link auf Anfrage: info@wohnentscheid-frankfurt.de. Karte: © OpenStreetMap-Mitwirkende"
+flyerWide: "../../assets/events/2027-01-21-was-kommt-aufs-blatt/flyer-wide.png"
+flyerAlt: "Plakat: Was kommt aufs Blatt? Auf einem weißen Blatt stehen drei Punkte mit Kästchen zum Ankreuzen: Forderungen konkret machen. Texte kommentieren. Auswahl fürs Unterschriftenblatt vorbereiten. Eine Karte mit dem Weg von der U-Bahn-Station Alte Oper (U6, U7) zur Villa Gründergeist am Gärtnerweg: 5 min zu Fuß. 21.1., Donnerstag, 19 Uhr. Ein Foto vom Eingang der Villa. Villa Gründergeist, Gärtnerweg 62, Nähe Alte Oper. Ein Foto von einem Stoffhasen. Babyfon an, Laptop auf. Auch online, z. B. für Eltern. Link auf Anfrage: info@wohnentscheid-frankfurt.de. Karte: © OpenStreetMap-Mitwirkende"
 en:
   title: "What goes on the sheet?"
   subtitle: "The choice for the signature sheet"
@@ -23,7 +24,8 @@ en:
 
     Come and bring your friends!
   flyer: "../../assets/events/2027-01-21-was-kommt-aufs-blatt/flyer-en.png"
-  flyerAlt: "Poster: What goes on the sheet? A white sheet shows three points with boxes to tick: Make our demands concrete. Comment on the texts. Prepare the choice for the signature sheet. Below is a map with the way from the underground station Alte Oper (U6, U7) to the Villa Gründergeist on Gärtnerweg: 5 min walk. Next to it: 21 Jan, Thursday, 7 pm. A photo of the entrance of the villa. Villa Gründergeist, Gärtnerweg 62, near Alte Oper. A photo of a toy rabbit. Baby monitor on, laptop open. Also online, for example for parents. Ask us for the link: info@wohnentscheid-frankfurt.de. Map: © OpenStreetMap contributors"
+  flyerWide: "../../assets/events/2027-01-21-was-kommt-aufs-blatt/flyer-wide-en.png"
+  flyerAlt: "Poster: What goes on the sheet? A white sheet shows three points with boxes to tick: Make our demands concrete. Comment on the texts. Prepare the choice for the signature sheet. A map with the way from the underground station Alte Oper (U6, U7) to the Villa Gründergeist on Gärtnerweg: 5 min walk. 21 Jan, Thursday, 7 pm. A photo of the entrance of the villa. Villa Gründergeist, Gärtnerweg 62, near Alte Oper. A photo of a toy rabbit. Baby monitor on, laptop open. Also online, for example for parents. Ask us for the link: info@wohnentscheid-frankfurt.de. Map: © OpenStreetMap contributors"
 ---
 
 Fünf Arbeitsgruppen haben Inhalte für Forderungen zusammengetragen und eine immer größere Schwarmintelligenz aufgebaut.
