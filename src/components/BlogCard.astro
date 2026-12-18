@@ -83,7 +83,7 @@ const sizes = [
   time { display: block; margin-top: 8px; font-size: 0.9375rem; line-height: 1.4; }
 
   /* Row and tile: --beside puts the text to the right of the picture. A tile does so when it has the line for itself. */
-  .row a, .tile a { display: grid; grid-template-columns: var(--beside, minmax(0, 1fr)); gap: 14px 20px; align-items: center; }
+  .row a, .tile a { display: grid; grid-template-columns: var(--beside, minmax(0, 1fr)); gap: 14px 20px; align-items: var(--align, center); }
   @media (min-width: 640px) {
     .row { --beside: minmax(0, 11fr) minmax(0, 13fr); }
   }

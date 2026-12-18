@@ -126,7 +126,8 @@
   The upper row lies on the lower one, each print on its left neighbour, so no print covers a caption.
 - "Neu im Blog" (`src/components/BlogTeaser.astro`) shows the three newest articles (`sortArticles`) with `BlogCard`,
   titles h3, pictures lazy. "Alle Artikel" links to the blog overview. From 900 px the newest is a `feature` tile
-  (picture on top, teaser) left and as high as the two rows stacked right. Phones: one column.
+  (picture on top, teaser) left. The two rows stand stacked right, 40 px apart, top-aligned with the feature picture. Alone,
+  the newest takes the full line. Phones: one column.
 - Every page has the band "Bleib informiert" above the footer (`src/components/StayInformed.astro`). Three
   columns: a sign-up form (see API), the address with the mail button, and the Signal button.
   The form posts to `/api/anmelden`. The pages `/danke/`, `/fehler/` and `/bestaetigen/` are dead ends:
@@ -134,7 +135,7 @@
   The QR codes `src/assets/brand/signal-qr-1x.png` and `-2x.png` encode the Signal link. A new link needs new ones.
   They were redrawn from Signal's export: module grid read from the finder patterns, 2 or 4 px per module,
   two-colour palette PNG of about 1 KB. They are served unscaled, so the modules stay sharp.
-- The start page shows a teaser for the map (`src/components/MapTeaser.astro`) below the photo wall, as the
+- The start page shows a teaser for the map (`src/components/MapTeaser.astro`) below "Neu im Blog", as the
   last block. It links to the map of its language. The English start page shows it only while the English map is
   online. Its texts are in `ui.ts` (`mapTeaser`), the heading is the map's name in both languages.
   The images `src/assets/map/teaser.png` and `teaser-en.png` are screenshots of the maps. To refresh one, run
@@ -490,13 +491,16 @@ Projects: `desktop-chrome` and `chrome-390` use the system Chrome, `webkit-iphon
   without JavaScript, hover and reduced motion. The landscape flyer: its shape by window width, countdown and flyer
   in one screen, no sideways scroll, the English image. The photo wall: title, link, alt texts and captions read
   from the event files (`tests/wall.mjs`), four prints on phones, the collage inside the column with no caption
-  covered. Walls of one to five prints are built in the page from its first print, so they need no such content. The countdown checks weight and width of its numbers,
+  covered. Walls of one to five prints are built in the page from its first print, so they need no such content.
+  "Neu im Blog": cards and order from the article files (`tests/articles.mjs`), the newest left and the others
+  stacked right at 900 and 1400 px with long titles injected, one column on phones. The countdown checks weight and width of its numbers,
   of "Läuft gerade" and of the date line. The red logo is the h1, red, and half on the drawing at five widths.
 - `tests/map.spec.mjs`: the map page is served, has no robots meta and loads nothing from other origins.
   Tiles come from a `page.route` stub. Once online the same for the English map, plus the `hreflang` pair;
   before, `/en/sozialraum-frankfurt/` is a 404.
 - Checks that depend on the English map read `ENGLISH_MAP` from `tests/english-map.mjs`: true when `dist/` holds the
   English map. So `npm test` checks the state that was built. The teaser, "Mitmachen" and the privacy texts follow it.
+- `tests/unit/wall.spec.ts`: the logic of `src/lib/wall.ts`: which event and prints the wall shows, its title, the places.
 - `tests/unit/map.spec.ts`: the integration's checks. `tests/unit/tiles-proxy.spec.ts`: starts a real Caddy with
   `server/Caddyfile` against an echo server and checks what reaches upstream (needs Caddy: `brew install caddy`).
   `tests/unit/short-links.spec.ts`: the same with the short addresses. Both use the harness `tests/unit/caddy.ts`.

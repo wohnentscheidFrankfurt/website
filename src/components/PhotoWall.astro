@@ -20,6 +20,8 @@ const d = event.data;
 const gallery = d.gallery ?? [];
 const text = localized(d, lang).gallery;
 // Places in the desktop collage (src/lib/wall.ts). Phones: half the column.
+// COLUMN: the content column is 1088 px wide, so 1 % of it is 10.88 px.
+const COLUMN = 1088;
 const items = wallItems(gallery);
 const places = wallPlaces(items.length);
 const prints = items.map((i, n) => ({
@@ -27,7 +29,7 @@ const prints = items.map((i, n) => ({
   alt: text[i].alt,
   caption: text[i].caption,
   style: placeStyle(places[n]),
-  sizes: `(min-width: 1152px) ${Math.round(places[n].width * 11.2)}px, (min-width: 900px) ${places[n].width}vw, 46vw`,
+  sizes: `(min-width: 1152px) ${Math.round(places[n].width * COLUMN / 100)}px, (min-width: 900px) ${places[n].width}vw, 46vw`,
 }));
 ---
 <section class="photo-wall" data-wall aria-labelledby="wall-title">

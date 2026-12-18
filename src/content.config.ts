@@ -1,7 +1,7 @@
 import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { englishProblems } from "./lib/event-english.ts";
+import { englishIssues } from "./lib/event-english.ts";
 import { articleEntry } from "./lib/blog.ts";
 import { pressEntry } from "./lib/press.ts";
 
@@ -47,7 +47,7 @@ const events = defineCollection({
       message: "flyer and flyerAlt go together: set both or none",
     })
     .superRefine((e, ctx) => {
-      for (const message of englishProblems(e)) ctx.addIssue({ code: "custom", message, path: ["en"] });
+      for (const { message, path } of englishIssues(e)) ctx.addIssue({ code: "custom", message, path });
     }),
 });
 

@@ -23,9 +23,11 @@ const [first, ...others] = sortArticles(await getCollection("blog")).slice(0, 3)
     </div>
     <div class="cards">
       <BlogCard article={first} lang={lang} size="tile" feature columns={2} heading="h3" />
-      <div class="rows">
-        {others.map((article) => <BlogCard article={article} lang={lang} size="row" columns={2} heading="h3" />)}
-      </div>
+      {others.length > 0 && (
+        <div class="rows">
+          {others.map((article) => <BlogCard article={article} lang={lang} size="row" columns={2} heading="h3" />)}
+        </div>
+      )}
     </div>
   </section>
 )}
@@ -76,16 +78,18 @@ const [first, ...others] = sortArticles(await getCollection("blog")).slice(0, 3)
     display: grid;
     align-content: start;
     gap: 40px;
-  }
-
-  /* Their pictures start at the top of their cards, so the first one stands level with the newest picture. */
-  .rows :global(.row a) {
-    align-items: start;
+    /* Their pictures start at the top of their cards (BlogCard reads --align), so the first one stands level with the newest picture. */
+    --align: start;
   }
 
   @media (min-width: 900px) {
     .cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Alone, the newest takes the full line. */
+    .cards:not(:has(.rows)) {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

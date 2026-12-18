@@ -27,24 +27,36 @@ export interface EventFields {
   en: EnglishFields;
 }
 
+export interface Problem {
+  message: string;
+  /** Block of the front matter the rule is about, for the build error. */
+  path: string[];
+}
+
 /** One message per broken rule. Empty when the English block is complete. */
 export function englishProblems(data: EventFields): string[] {
+  return englishIssues(data).map((p) => p.message);
+}
+
+/** The broken rules with the front matter path each one belongs to. */
+export function englishIssues(data: EventFields): Problem[] {
   const { en } = data;
-  const problems: string[] = [];
+  const problems: Problem[] = [];
+  const add = (message: string, path = ["en"]) => problems.push({ message, path });
   const galleryLength = data.gallery?.length ?? 0;
   if ((en.gallery?.length ?? 0) !== galleryLength) {
-    problems.push(`en.gallery needs ${galleryLength} entries, one per gallery entry`);
+    add(`en.gallery needs ${galleryLength} entries, one per gallery entry`);
   }
-  if (data.callout && !en.callout) problems.push("en.callout is required when callout is set");
-  if (data.review && !en.review) problems.push("en.review is required when review is set");
-  if (data.flyer && !en.flyerAlt) problems.push("en.flyerAlt is required when flyer is set");
-  if (en.flyer && !en.flyerAlt) problems.push("en.flyer needs en.flyerAlt");
-  if (en.flyer && !data.flyer) problems.push("en.flyer needs flyer");
-  if (data.flyerWide && !data.flyer) problems.push("flyerWide needs flyer");
-  if (en.flyerWide && !data.flyerWide) problems.push("en.flyerWide needs flyerWide");
-  if (en.flyer && data.flyerWide && !en.flyerWide) problems.push("en.flyer and flyerWide need en.flyerWide");
-  if (data.wallTitle && !en.wallTitle) problems.push("en.wallTitle is required when wallTitle is set");
-  if ((data.gallery ?? []).filter((g) => g.wall).length > 6) problems.push("at most 6 gallery entries have wall: true");
+  if (data.callout && !en.callout) add("en.callout is required when callout is set");
+  if (data.review && !en.review) add("en.review is required when review is set");
+  if (data.flyer && !en.flyerAlt) add("en.flyerAlt is required when flyer is set");
+  if (en.flyer && !en.flyerAlt) add("en.flyer needs en.flyerAlt");
+  if (en.flyer && !data.flyer) add("en.flyer needs flyer");
+  if (data.flyerWide && !data.flyer) add("flyerWide needs flyer", ["flyerWide"]);
+  if (en.flyerWide && !data.flyerWide) add("en.flyerWide needs flyerWide");
+  if (en.flyer && data.flyerWide && !en.flyerWide) add("en.flyer and flyerWide need en.flyerWide");
+  if (data.wallTitle && !en.wallTitle) add("en.wallTitle is required when wallTitle is set");
+  if ((data.gallery ?? []).filter((g) => g.wall).length > 6) add("at most 6 gallery entries have wall: true", ["gallery"]);
   return problems;
 }
 

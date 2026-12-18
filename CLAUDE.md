@@ -54,7 +54,7 @@ live only in the archive clone `../website-archiv` (`docs/architecture.md`, Depl
 - `src/content/events/`: one Markdown file per event. `src/lib/events.ts`: date logic.
 - `src/content/press.yaml`: one entry per report about us. `src/lib/press.ts`: its schema, order and date line.
 - `src/content/blog/`: front matter of one article per file. `src/articles/<id>/`: its texts, `de.astro` and `en.astro`.
-  `src/assets/blog/<id>/`: its pictures. `src/lib/blog.ts`: schema, order, build checks and measures.
+  `src/assets/blog/<id>/`: its pictures. `src/lib/blog.ts`: schema, order, build checks and measures. `src/lib/wall.ts`: the choices of the photo wall (event, prints, places).
   `scripts/article-preview.mjs`: makes the link preview pictures of an article.
 - `src/lib/nav.ts`: menu items. The desktop bar and the phone menu both read them. `src/lib/social.ts`: our
   Instagram and GitHub addresses. `src/lib/glide.ts`: the glide on links to the current page (curve and duration
@@ -64,6 +64,7 @@ live only in the archive clone `../website-archiv` (`docs/architecture.md`, Depl
   units and `set-secrets.sh`, the source of the live files.
 - `tests/`: Playwright checks (desktop Chrome, Chrome at 390 px with touch, iPhone in WebKit). `tests/api/`: `node:test` checks of the API.
   `tests/articles.mjs` reads the articles for the checks of the blog: a new article needs no new test.
+  `tests/wall.mjs` reads the photo wall for the checks of the start page.
 - `docs/`: the living docs. They describe the project as it is now; Git keeps the past. `architecture.md`
   (reference and explanation: build, checks, server, deploy), `add-event.md`, `add-press.md`, `add-article.md` and `newsletter-qr.md` (how-to).
 - `dist/`, `node_modules/`, `test-results/`: not in Git.

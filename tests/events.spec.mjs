@@ -168,7 +168,7 @@ for (const path of ["/veranstaltungen/", "/en/events/"]) test(`card pictures are
 test("every landscape flyer is 1.6 wide per high", async () => {
   const dir = "src/content/events";
   const files = readdirSync(dir).filter((f) => f.endsWith(".md"))
-    .flatMap((f) => [...readFileSync(path.join(dir, f), "utf8").matchAll(/^ *flyerWide: "(.+)"$/gm)].map((m) => path.join(dir, m[1])));
+    .flatMap((f) => [...readFileSync(path.join(dir, f), "utf8").matchAll(/^ *flyerWide: "?([^"\n]+)"?\s*$/gm)].map((m) => path.join(dir, m[1])));
   for (const file of files) {
     const { width, height } = await sharp(file).metadata();
     expect(Math.abs(width / height - 1.6), file).toBeLessThanOrEqual(0.01);

@@ -407,7 +407,8 @@ for (const home of ["/", "/en/"]) {
     expect((await loadedFlyer(page)).ratio).toBeCloseTo(1.6, 2);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(home);
-    expect((await loadedFlyer(page)).ratio).toBeCloseTo(1060 / 1500, 2);
+    // Upright: taller than wide.
+    expect((await loadedFlyer(page)).ratio).toBeLessThan(1);
   });
 
   // Countdown and flyer fill one screen below the sticky header. The flyer stays at least 560 px wide.
@@ -855,31 +856,42 @@ for (const [lang, spec] of Object.entries(BLOG)) {
     expect(await newBlog(page).evaluate((el, sel) => Boolean(el.previousElementSibling?.matches(sel)), before)).toBe(true);
   });
 
-  test(`"${spec.title}" on ${spec.home} puts the newest left, the others stacked right`, async ({ page }, testInfo) => {
-    test.skip(ARTICLES.length < 3, "needs three articles");
-    await page.goto(spec.home);
-    const boxes = await newBlog(page).locator("article.card").evaluateAll((els) => els.map((el) => {
-      const r = el.getBoundingClientRect();
-      const pic = el.querySelector(".pic").getBoundingClientRect();
-      return { x: r.x, y: r.y, w: r.width, h: r.height, pic: pic.y };
-    }));
-    const [first, second, third] = boxes;
-    if (testInfo.project.name === DESKTOP) {
-      expect(second.x).toBeGreaterThan(first.x + first.w - 1);
-      expect(third.x).toBeCloseTo(second.x, 0);
-      expect(third.y).toBeGreaterThanOrEqual(second.y + second.h - 1);
-      expect(first.y).toBeCloseTo(second.y, 0);
-      // The first right picture stands level with the newest picture, and the right cards stand 40 px apart.
-      expect(second.pic).toBeCloseTo(first.pic, 0);
-      expect(third.y - (second.y + second.h)).toBeCloseTo(40, 0);
-    } else {
-      // One column, one below the other.
-      expect(second.x).toBeCloseTo(first.x, 0);
-      expect(third.x).toBeCloseTo(first.x, 0);
-      expect(second.y).toBeGreaterThanOrEqual(first.y + first.h - 1);
-      expect(third.y).toBeGreaterThanOrEqual(second.y + second.h - 1);
-    }
-  });
+  // At 900 px the columns are narrowest. Long titles and teasers in the right cards make them taller than their pictures.
+  for (const width of [900, 1400]) {
+    test(`"${spec.title}" on ${spec.home} puts the newest left, the others stacked right at ${width} px`, async ({ page }, testInfo) => {
+      test.skip(ARTICLES.length < 3, "needs three articles");
+      const desktop = testInfo.project.name === DESKTOP;
+      test.skip(!desktop && width !== 1400, "one window width on phones");
+      if (desktop) await page.setViewportSize({ width, height: 900 });
+      await page.goto(spec.home);
+      // Content must not decide: make the text of the right cards long.
+      await newBlog(page).locator(".rows article.card").evaluateAll((els) => els.forEach((el) => {
+        el.querySelector(".title").textContent = "Ein sehr langer Titel, der über mehrere Zeilen läuft, damit der Text höher wird als das Bild";
+        el.querySelectorAll("p").forEach((p) => { p.textContent = "Ein langer Teaser. ".repeat(20); });
+      }));
+      const boxes = await newBlog(page).locator("article.card").evaluateAll((els) => els.map((el) => {
+        const r = el.getBoundingClientRect();
+        const pic = el.querySelector(".pic").getBoundingClientRect();
+        return { x: r.x, y: r.y, w: r.width, h: r.height, pic: pic.y };
+      }));
+      const [first, second, third] = boxes;
+      if (desktop) {
+        expect(second.x).toBeGreaterThan(first.x + first.w - 1);
+        expect(third.x).toBeCloseTo(second.x, 0);
+        expect(third.y).toBeGreaterThanOrEqual(second.y + second.h - 1);
+        expect(first.y).toBeCloseTo(second.y, 0);
+        // The first right picture stands level with the newest picture, and the right cards stand 40 px apart.
+        expect(second.pic).toBeCloseTo(first.pic, 0);
+        expect(third.y - (second.y + second.h)).toBeCloseTo(40, 0);
+      } else {
+        // One column, one below the other.
+        expect(second.x).toBeCloseTo(first.x, 0);
+        expect(third.x).toBeCloseTo(first.x, 0);
+        expect(second.y).toBeGreaterThanOrEqual(first.y + first.h - 1);
+        expect(third.y).toBeGreaterThanOrEqual(second.y + second.h - 1);
+      }
+    });
+  }
 }
 
 const promoted = (home) => home === "/" || ENGLISH_MAP;

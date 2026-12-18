@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { englishProblems, flyerFor, imageFor, englishBody, mailParts, localized, shareFileName } from "../../src/lib/event-english.ts";
+import { englishIssues, englishProblems, flyerFor, imageFor, englishBody, mailParts, localized, shareFileName } from "../../src/lib/event-english.ts";
 
 const en = { title: "T", imageAlt: "A" };
 const base = { en };
@@ -167,4 +167,12 @@ test("flyerFor: English without en.flyer uses the German wide image", () => {
 test("flyerFor: English with en.flyer but no en.flyerWide has no wide image", () => {
   const d = { flyer: "de.png", flyerWide: "de-w.png", flyerAlt: "de", en: { flyer: "en.png", flyerAlt: "en" } };
   expect(flyerFor(d, "en")).toEqual({ src: "en.png", wide: undefined, alt: "en" });
+});
+
+test("rules name the block of the front matter they are about", () => {
+  expect(englishIssues({ ...base, flyerWide: "w" }).map((p) => p.path)).toEqual([["flyerWide"]]);
+  const seven = Array.from({ length: 7 }, () => ({ wall: true }));
+  const en7 = { ...en, gallery: seven.map(() => ({ alt: "a" })) };
+  expect(englishIssues({ ...base, gallery: seven, en: en7 }).map((p) => p.path)).toEqual([["gallery"]]);
+  expect(englishIssues({ ...base, callout: "x" }).map((p) => p.path)).toEqual([["en"]]);
 });
